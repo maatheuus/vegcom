@@ -66,7 +66,7 @@ export function LocationPrompt({
         initial={{ opacity: 0, y: 12, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ type: "spring", damping: 22, stiffness: 280 }}
-        className="absolute inset-x-4 bottom-6 z-[1003] mx-auto max-w-md rounded-[1.75rem] border border-green-200 bg-white p-5 shadow-[0_18px_44px_rgba(27,78,48,0.24)] max-md:hidden sm:bottom-8"
+        className="absolute inset-x-4 bottom-6 z-[1003] mx-auto max-w-md rounded-3xl border border-green-200 bg-white p-5 shadow-[0_18px_44px_rgba(27,78,48,0.24)] max-md:hidden sm:bottom-8"
         aria-live="polite"
       >
         <button
@@ -82,12 +82,12 @@ export function LocationPrompt({
             <MapPinned className="size-5" />
           </span>
           <div>
-            <p className="font-lora text-black-100 text-xl font-semibold italic">
+            <p className="font-maitree text-xl font-bold text-green-500">
               {hasLocationError
                 ? "Não conseguimos usar sua localização"
                 : "Encontre o vegano perto de você"}
             </p>
-            <p className="font-maitree mt-1 text-sm leading-relaxed text-green-500">
+            <p className="mt-1 text-sm leading-relaxed text-green-500">
               {state === "denied"
                 ? "A permissão está bloqueada no navegador. Você pode liberá-la ou continuar no mapa do Brasil."
                 : state === "error"

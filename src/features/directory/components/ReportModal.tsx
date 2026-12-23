@@ -183,7 +183,7 @@ export function ReportModal({
               <button
                 type="button"
                 onClick={handleClose}
-                className="rounded-full p-1 text-green-500 transition-colors hover:bg-green-100 hover:text-green-600 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none"
+                className="rounded-full p-1 text-green-500 transition-colors hover:bg-green-100 hover:text-green-500 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none"
                 aria-label="Fechar"
               >
                 <X className="h-5 w-5" />
@@ -245,7 +245,8 @@ export function ReportModal({
                         htmlFor="report-description"
                         className="mt-4 mb-1.5 block text-xs font-medium text-green-500"
                       >
-                        Observações <span className="italic">(opcional)</span>
+                        Observações{" "}
+                        <span className="font-normal">(opcional)</span>
                       </label>
                       <textarea
                         id="report-description"
@@ -254,7 +255,7 @@ export function ReportModal({
                         placeholder="Conte mais detalhes sobre o problema..."
                         rows={3}
                         maxLength={500}
-                        className="w-full resize-none rounded-xl border border-green-200 bg-white px-3 py-2.5 text-sm text-green-800! placeholder:text-green-800 placeholder:opacity-80 focus:ring-0! focus:outline-none!"
+                        className="w-full resize-none rounded-xl border border-green-200 bg-white px-3 py-2.5 text-sm text-green-500! placeholder:text-green-500 placeholder:opacity-80 focus:ring-0! focus:outline-none!"
                       />
                     </>
                   )}
@@ -286,7 +287,7 @@ export function ReportModal({
                   <button
                     type="button"
                     onClick={handleClose}
-                    className="rounded-xl px-4 py-2 text-sm font-medium text-green-200 transition-colors hover:bg-green-50 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none"
+                    className="inline-flex min-h-11 items-center rounded-full px-5 text-sm font-bold text-green-500 transition-colors hover:bg-green-100 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none"
                   >
                     Cancelar
                   </button>
@@ -295,11 +296,11 @@ export function ReportModal({
                     onClick={handleSubmit}
                     disabled={isSubmitDisabled}
                     className={clsx(
-                      "inline-flex items-center gap-2 rounded-xl px-5 py-2 text-sm font-semibold transition-all duration-200",
+                      "inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-bold transition-colors duration-150",
                       "focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:outline-none",
                       isSubmitDisabled
                         ? "cursor-not-allowed bg-green-200 text-white"
-                        : "bg-green-600 text-white hover:bg-green-700 active:bg-green-800",
+                        : "bg-green-500 text-white hover:bg-green-200",
                     )}
                   >
                     {isSubmitting ? "Enviando..." : "Enviar relato"}
@@ -313,7 +314,7 @@ export function ReportModal({
                     className="h-14 w-14 text-green-500"
                     aria-hidden
                   />
-                  <p className="font-lora text-lg font-bold text-green-500">
+                  <p className="font-maitree text-lg font-bold text-green-500">
                     Relato recebido. Nossa equipe vai verificar.
                   </p>
                 </div>
@@ -348,7 +349,7 @@ export function ReportModal({
                           onChange={(event) =>
                             setFollowUpEmail(event.target.value)
                           }
-                          className="mt-1.5 w-full rounded-lg! border border-green-200 bg-white px-3 py-2 text-sm text-green-800 focus-visible:ring-0! focus-visible:outline-none"
+                          className="mt-1.5 w-full rounded-lg! border border-green-200 bg-white px-3 py-2 text-sm text-green-500 focus-visible:ring-0! focus-visible:outline-none"
                         />
                       </label>
                     )}
@@ -360,7 +361,7 @@ export function ReportModal({
                         onChange={(event) =>
                           setHasFollowUpConsent(event.target.checked)
                         }
-                        className="accent-accent mt-0.5 size-4 rounded border-green-200 text-green-600 focus:ring-green-500"
+                        className="accent-accent mt-0.5 size-4 rounded border-green-200 text-green-500 focus:ring-green-500"
                       />
                       {/* A span, since the map's dialog styles make every label
                           a bold serif heading. */}
@@ -377,7 +378,7 @@ export function ReportModal({
                     <button
                       type="button"
                       onClick={handleClose}
-                      className="rounded-xl px-4 py-2 text-sm font-medium text-green-200 transition-colors hover:bg-green-50 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none"
+                      className="inline-flex min-h-11 items-center rounded-full px-5 text-sm font-bold text-green-500 transition-colors hover:bg-green-100 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none"
                     >
                       Não, obrigado
                     </button>
@@ -387,10 +388,10 @@ export function ReportModal({
                     onClick={hasFollowedUp ? handleClose : handleFollowUp}
                     disabled={isFollowUpDisabled}
                     className={clsx(
-                      "rounded-xl px-5 py-2 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:outline-none",
+                      "inline-flex min-h-11 items-center rounded-full px-5 text-sm font-bold focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:outline-none",
                       isFollowUpDisabled
                         ? "cursor-not-allowed bg-green-200 text-white"
-                        : "bg-green-600 text-white hover:bg-green-700",
+                        : "bg-green-500 text-white hover:bg-green-200",
                     )}
                   >
                     {hasFollowedUp

@@ -50,7 +50,7 @@ export function PlaceFormFields({
       </FormField>
 
       {coords ? (
-        <div className="flex items-center gap-2 rounded-xl bg-green-50 px-3 py-2.5 text-xs text-green-700">
+        <div className="flex items-center gap-2 rounded-xl bg-green-50 px-3 py-2.5 text-xs text-green-500">
           <MapPin className="h-4 w-4 shrink-0 text-green-500" aria-hidden />
           <span>
             Posição escolhida:{" "}
@@ -61,19 +61,19 @@ export function PlaceFormFields({
           <button
             type="button"
             onClick={onReposition}
-            className="ml-auto shrink-0 rounded-lg px-2 py-1 font-semibold text-green-600 underline underline-offset-2 transition-colors hover:bg-green-100 hover:text-green-800 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none"
+            className="ml-auto shrink-0 rounded-lg px-2 py-1 font-semibold text-green-500 underline underline-offset-2 transition-colors hover:bg-green-100 hover:text-green-500 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none"
           >
             Ajustar no mapa
           </button>
         </div>
       ) : (
-        <div className="flex items-center gap-2 rounded-xl border border-dashed border-green-200 bg-green-50/50 px-3 py-2.5 text-xs text-green-700">
+        <div className="flex items-center gap-2 rounded-xl border border-dashed border-green-200 bg-green-50/50 px-3 py-2.5 text-xs text-green-500">
           <MapPin className="h-4 w-4 shrink-0 text-green-500" aria-hidden />
           <span>Nenhuma posição ainda. Busque o endereço acima</span>
           <button
             type="button"
             onClick={onReposition}
-            className="ml-auto shrink-0 rounded-lg px-2 py-1 font-semibold text-green-600 underline underline-offset-2 transition-colors hover:bg-green-100 hover:text-green-800 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none"
+            className="ml-auto shrink-0 rounded-lg px-2 py-1 font-semibold text-green-500 underline underline-offset-2 transition-colors hover:bg-green-100 hover:text-green-500 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none"
           >
             Marcar no mapa
           </button>
@@ -202,7 +202,7 @@ export function PlaceFormFields({
           />
         </FormField>
         <FormField label="Instagram" htmlFor="place-instagram">
-          <div className="flex items-center rounded-xl border border-green-200 bg-white text-sm text-green-800 focus-within:border-green-500 focus-within:ring-2 focus-within:ring-green-500/20">
+          <div className="flex items-center rounded-xl border border-green-200 bg-white text-sm text-green-500 focus-within:border-green-500 focus-within:ring-2 focus-within:ring-green-500/20">
             <span className="pl-3 text-green-500" aria-hidden>
               @
             </span>
@@ -215,7 +215,7 @@ export function PlaceFormFields({
               placeholder="perfil"
               autoCapitalize="none"
               autoCorrect="off"
-              className="min-w-0 flex-1 rounded-xl bg-transparent px-1 py-2.5 pr-3 placeholder:text-green-300 focus:border-0! focus:ring-0! focus:outline-none!"
+              className="min-w-0 flex-1 rounded-xl bg-transparent px-1 py-2.5 pr-3 placeholder:text-green-200/60 focus:border-0! focus:ring-0! focus:outline-none!"
             />
           </div>
         </FormField>

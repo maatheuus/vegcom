@@ -17,7 +17,7 @@ export function MapExpandToggle({ isExpanded, onToggle }: MapExpandToggleProps) 
           onClick={onToggle}
           className={clsx(
             "absolute top-4 left-4 z-[1100] hidden items-center gap-2 rounded-full border border-green-200 bg-white px-4 py-2.5 text-sm font-semibold text-green-500 shadow-[0_8px_24px_rgba(27,78,48,0.14)] transition-[background-color,color,scale] duration-150 md:inline-flex",
-            "hover:text-black-100 hover:bg-green-100",
+            "hover:text-green-500 hover:bg-green-100",
             "focus-visible:ring-2 focus-visible:ring-green-200 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.96]",
           )}
           aria-label="Voltar ao mapa normal"

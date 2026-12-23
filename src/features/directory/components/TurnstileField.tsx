@@ -81,7 +81,7 @@ export function TurnstileField({ mode, onToken }: TurnstileFieldProps) {
       aria-label="Verificação de segurança"
     >
       {mode === "visible" && (
-        <p className="mb-2 text-xs text-green-600">
+        <p className="mb-2 text-xs text-green-200">
           Confirme a verificação de segurança para enviar outro relato hoje.
         </p>
       )}

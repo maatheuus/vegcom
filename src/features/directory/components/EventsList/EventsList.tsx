@@ -325,7 +325,7 @@ function LocationNotice({
       <button
         type="button"
         onClick={onRequest}
-        className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-green-500 px-4 text-xs font-bold text-white transition-colors hover:bg-green-200"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-green-500 px-5 text-sm font-bold text-white transition-colors hover:bg-green-200"
       >
         <LocateFixed className="size-3.5" aria-hidden />
         Usar minha localização

@@ -326,7 +326,7 @@ export function MapResultsSheet({
             className={clsx(
               "mt-2.5 block truncate pr-28 text-green-500",
               selection
-                ? "font-lora text-lg leading-tight font-bold"
+                ? "font-maitree text-lg leading-tight font-bold"
                 : "text-sm font-bold",
             )}
           >

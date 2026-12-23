@@ -13,7 +13,7 @@ const MapContent = dynamic(
       <div className="flex h-full w-full items-center justify-center bg-green-50">
         <div className="flex flex-col items-center gap-3">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-green-500 border-t-transparent" />
-          <p className="text-sm text-green-600/60">Carregando mapa...</p>
+          <p className="text-sm text-green-200">Carregando mapa...</p>
         </div>
       </div>
     ),

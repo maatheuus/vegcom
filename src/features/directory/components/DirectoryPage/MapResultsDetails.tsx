@@ -35,7 +35,7 @@ export const CATEGORY_ICONS: Record<PlaceCategory, LucideIcon> = {
 };
 
 const primaryActionClassName =
-  "inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-green-500 px-4 text-sm font-bold text-white transition-[background-color,scale] duration-150 hover:bg-green-700 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.96]";
+  "inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-green-500 px-4 text-sm font-bold text-white transition-[background-color,scale] duration-150 hover:bg-green-200 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.96]";
 
 /** Phone results sheet: one place, with "Como chegar" as the main action. */
 export function PlaceDetails({
@@ -57,7 +57,7 @@ export function PlaceDetails({
   return (
     <div className="flex flex-col gap-4 px-2 pb-4">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-700">
+        <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-500">
           <Icon className="size-3" aria-hidden />
           {CATEGORY_SINGULAR_LABELS[place.category]}
         </span>
@@ -91,13 +91,15 @@ export function PlaceDetails({
       )}
       {place.verification === "needs_review" && (
         <p
-          className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm leading-relaxed text-amber-800"
+          className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-800"
           role="status"
         >
           Relatos recentes indicam que este lugar pode ter mudado. Estamos
           verificando.
         </p>
       )}
+
+      <PlaceInfoList details={place.details} />
 
       {place.status !== "rejected" && (
         <a
@@ -116,12 +118,8 @@ export function PlaceDetails({
       )}
 
       {place.details.description && (
-        <p className="text-sm leading-relaxed text-green-800">
-          {place.details.description}
-        </p>
+        <AboutSection description={place.details.description} />
       )}
-
-      <PlaceInfoList details={place.details} />
 
       {!!place.details.tags?.length && (
         <div className="flex flex-wrap gap-1.5" role="list" aria-label="Tags">
@@ -129,7 +127,7 @@ export function PlaceDetails({
             <span
               key={tag}
               role="listitem"
-              className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-green-600"
+              className="rounded-full border border-green-100 bg-white px-2.5 py-1 text-xs font-medium text-green-500"
             >
               {tag}
             </span>
@@ -226,15 +224,7 @@ export function EventDetails({
       )}
 
       {hasAbout && (
-        <section className="flex flex-col gap-1.5">
-          <h3 className="text-xs font-bold tracking-[0.14em] text-green-200 uppercase">
-            Sobre
-          </h3>
-          {event.description && (
-            <p className="text-sm leading-relaxed whitespace-pre-line text-green-500">
-              {event.description}
-            </p>
-          )}
+        <AboutSection description={event.description}>
           {event.link && (
             <a
               href={event.link}
@@ -246,8 +236,31 @@ export function EventDetails({
               <ExternalLink className="size-3.5 shrink-0" aria-hidden />
             </a>
           )}
-        </section>
+        </AboutSection>
       )}
     </div>
+  );
+}
+
+/** "Sobre": the description of a place or an event, in every details view. */
+export function AboutSection({
+  description,
+  children,
+}: {
+  description?: string | null;
+  children?: React.ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-1.5">
+      <h3 className="text-xs font-bold tracking-[0.14em] text-green-200 uppercase">
+        Sobre
+      </h3>
+      {description && (
+        <p className="text-sm leading-relaxed whitespace-pre-line text-green-500">
+          {description}
+        </p>
+      )}
+      {children}
+    </section>
   );
 }

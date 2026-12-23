@@ -99,7 +99,7 @@ export function MapFiltersSheet({
             <button
               type="button"
               onClick={() => onOpenChange(false)}
-              className="min-h-12 w-full rounded-full bg-green-500 text-sm font-bold text-white transition-[background-color,scale] duration-150 hover:bg-green-200 active:scale-[0.98]"
+              className="min-h-11 w-full rounded-full bg-green-500 text-sm font-bold text-white transition-[background-color,scale] duration-150 hover:bg-green-200 active:scale-[0.98]"
             >
               {resultCount === 0
                 ? "Nenhum resultado"

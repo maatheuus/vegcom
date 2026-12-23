@@ -40,7 +40,7 @@ function EventMarkersComponent({ events, onEventSelect }: EventMarkersProps) {
                 closeOnClick={isDraft ? false : undefined}
               >
                 <div className="min-w-0 text-green-500">
-                  <p className="text-xs font-bold tracking-wide text-green-200 uppercase">
+                  <p className="text-xs font-bold tracking-[0.14em] text-green-200 uppercase">
                     {event.monthly
                       ? `Todo dia ${new Date(event.date).getUTCDate()} de cada mês`
                       : new Date(event.date).toLocaleDateString("pt-BR", {
@@ -50,7 +50,7 @@ function EventMarkersComponent({ events, onEventSelect }: EventMarkersProps) {
                           timeZone: "UTC",
                         })}
                   </p>
-                  <h3 className="font-maitree text-black-100 mt-2 line-clamp-2 text-xl leading-tight font-bold break-words">
+                  <h3 className="font-maitree mt-2 line-clamp-2 text-lg leading-tight font-bold break-words text-green-500">
                     {event.title}
                   </h3>
                   <p className="mt-2! mb-0! flex items-start gap-2 text-sm leading-snug font-medium text-green-500">
@@ -65,7 +65,7 @@ function EventMarkersComponent({ events, onEventSelect }: EventMarkersProps) {
                         <button
                           type="button"
                           onClick={() => addToCalendar(event)}
-                          className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-green-500 px-3.5 text-sm font-semibold whitespace-nowrap text-white transition-[background-color,scale] duration-150 hover:bg-green-700 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.96]"
+                          className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-green-500 px-3.5 text-sm font-semibold whitespace-nowrap text-white transition-[background-color,scale] duration-150 hover:bg-green-200 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.96]"
                         >
                           <CalendarPlus className="size-4 shrink-0" />
                           Adicionar na agenda

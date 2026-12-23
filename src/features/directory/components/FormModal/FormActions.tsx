@@ -21,7 +21,7 @@ export function FormActions({
       <button
         type="button"
         onClick={onCancel}
-        className="w-full rounded-xl px-4 py-3 text-sm font-medium text-green-600 transition-colors hover:bg-green-50 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none sm:w-auto sm:py-2"
+        className="inline-flex min-h-11 w-full items-center justify-center rounded-full px-5 text-sm font-bold text-green-500 transition-colors hover:bg-green-100 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none sm:w-auto"
       >
         Cancelar
       </button>
@@ -29,11 +29,11 @@ export function FormActions({
         type="submit"
         disabled={isBlocked}
         className={clsx(
-          "inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-all duration-200 sm:w-auto sm:py-2",
+          "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-5 text-sm font-bold transition-colors duration-150 sm:w-auto",
           "focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:outline-none",
           isBlocked
             ? "cursor-not-allowed border border-green-200 bg-green-100 text-green-500"
-            : "active:bg-black-100 bg-green-500 text-white hover:bg-green-200",
+            : "bg-green-500 text-white hover:bg-green-200",
         )}
       >
         {pendingLabel ? (

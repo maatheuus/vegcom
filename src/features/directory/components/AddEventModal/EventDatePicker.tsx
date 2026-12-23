@@ -24,14 +24,14 @@ export function EventDatePicker({ id, value, onChange }: EventDatePickerProps) {
         <button
           id={id}
           type="button"
-          className="flex w-full items-center justify-between rounded-xl border border-green-200 bg-white px-3 py-2.5 text-left text-sm text-green-800 focus:border-green-500 focus:ring-2 focus:ring-green-500/20 focus:outline-none"
+          className="flex w-full items-center justify-between rounded-xl border border-green-200 bg-white px-3 py-2.5 text-left text-sm text-green-500 focus:border-green-500 focus:ring-2 focus:ring-green-500/20 focus:outline-none"
         >
-          <span className={clsx(!selectedDate && "text-green-700")}>
+          <span className={clsx(!selectedDate && "text-green-200")}>
             {selectedDate
               ? format(selectedDate, "dd/MM/yyyy")
               : "Selecione a data"}
           </span>
-          <CalendarDays className="size-4 text-green-600" aria-hidden />
+          <CalendarDays className="size-4 text-green-200" aria-hidden />
         </button>
       </PopoverTrigger>
       <PopoverContent

@@ -29,7 +29,7 @@ export function PickLocationBanner({
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-200 opacity-60" />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-500" />
             </span>
-            <p className="font-maitree text-sm font-medium text-green-500">
+            <p className="text-sm font-medium text-green-500">
               {isChecking
                 ? "Confirmando se a posição fica no Brasil..."
                 : isRepositioning

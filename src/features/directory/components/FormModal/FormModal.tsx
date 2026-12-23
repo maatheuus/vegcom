@@ -34,14 +34,14 @@ export function FormModal({
         aria-label={title}
       >
         <div className="flex items-center justify-between border-b border-green-100 px-5 py-4">
-          <div className="flex items-center gap-2 text-green-700">
+          <div className="flex items-center gap-2 text-green-500">
             {icon}
             <h2 className="text-base font-semibold">{title}</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-1 text-green-200 transition-colors hover:bg-green-100 hover:text-green-600 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none"
+            className="rounded-full p-1 text-green-200 transition-colors hover:bg-green-100 hover:text-green-500 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none"
             aria-label="Fechar"
           >
             <X className="h-5 w-5" />

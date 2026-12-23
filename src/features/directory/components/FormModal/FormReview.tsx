@@ -42,7 +42,7 @@ export function FormReview({
               <dt className="text-xs font-medium text-green-500">
                 {item.label}
               </dt>
-              <dd className="text-sm font-bold break-words text-green-800">
+              <dd className="text-sm font-bold break-words text-green-500">
                 {item.value}
               </dd>
             </div>
@@ -53,7 +53,7 @@ export function FormReview({
           <button
             type="button"
             onClick={onAdjustLocation}
-            className="mt-3 w-full rounded-xl border border-green-200 px-4 py-2.5 text-sm font-semibold text-green-600 transition-colors hover:bg-green-50 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none"
+            className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-full border border-green-200 bg-white px-4 text-sm font-bold text-green-500 transition-colors hover:bg-green-100 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none"
           >
             {adjustLabel}
           </button>
@@ -71,7 +71,7 @@ export function FormReview({
           type="button"
           onClick={onBack}
           disabled={isPending}
-          className="w-full rounded-xl px-4 py-3 text-sm font-medium text-green-600 transition-colors hover:bg-green-50 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:py-2"
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-full px-5 text-sm font-bold text-green-500 transition-colors hover:bg-green-100 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
         >
           Voltar
         </button>
@@ -80,11 +80,11 @@ export function FormReview({
           onClick={onConfirm}
           disabled={isPending}
           className={clsx(
-            "inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-all duration-200 sm:w-auto sm:py-2",
+            "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-5 text-sm font-bold transition-colors duration-150 sm:w-auto",
             "focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:outline-none",
             isPending
               ? "cursor-not-allowed border border-green-200 bg-green-100 text-green-500"
-              : "active:bg-black-100 bg-green-500 text-white hover:bg-green-200",
+              : "bg-green-500 text-white hover:bg-green-200",
           )}
         >
           {pendingLabel ? (

@@ -54,7 +54,7 @@ export function EventFormFields({
           <div>
             <label
               htmlFor="event-monthly"
-              className="text-black-100 text-sm font-semibold"
+              className="text-sm font-semibold text-green-500"
             >
               Evento mensal
             </label>

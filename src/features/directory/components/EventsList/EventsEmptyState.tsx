@@ -2,14 +2,14 @@ import { Calendar, Plus } from "lucide-react";
 
 export function EventsEmptyState({ onAdd }: { onAdd: () => void }) {
   return (
-    <div className="mt-8 flex min-h-80 flex-col items-center justify-center rounded-[2rem] border border-dashed border-green-200 bg-white px-6 text-center">
+    <div className="mt-8 flex min-h-80 flex-col items-center justify-center rounded-3xl border border-dashed border-green-200 bg-white px-6 text-center">
       <span className="flex size-16 items-center justify-center rounded-full bg-green-100 text-green-500">
         <Calendar className="size-8" />
       </span>
-      <h2 className="font-lora text-black-100 mt-5 text-2xl italic">
+      <h2 className="font-maitree mt-5 text-xl font-bold text-green-500">
         Ainda não há eventos por aqui
       </h2>
-      <p className="font-maitree mt-2 max-w-sm text-sm leading-relaxed text-green-500">
+      <p className="mt-2 max-w-sm text-sm leading-relaxed text-green-500">
         Ajude a tornar esta agenda viva: compartilhe uma feira, oficina ou
         encontro que vale a pena conhecer.
       </p>
