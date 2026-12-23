@@ -19,6 +19,7 @@ export interface CommentUser {
   id: number;
   name: string;
   email: string;
+  avatarUrl?: string | null;
 }
 
 export interface CommentData {
