@@ -1,14 +1,9 @@
-import Link from "next/link";
+import BackButton from "@/shared/ui/BackButton";
 
 export default function PrivacyPage() {
   return (
     <main className="mx-auto max-w-3xl px-6 py-16 text-green-900">
-      <Link
-        href="/"
-        className="text-sm font-medium text-green-700 underline underline-offset-4"
-      >
-        Voltar para a VegCom
-      </Link>
+      <BackButton />
       <h1 className="font-lora mt-8 text-3xl font-bold">
         Privacidade nos relatos de lugares
       </h1>

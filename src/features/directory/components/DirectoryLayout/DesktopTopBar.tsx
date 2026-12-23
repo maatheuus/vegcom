@@ -1,5 +1,5 @@
 import BrandLogo from "@/shared/icons/outlined/Logo";
-import Link from "next/link";
+import BackButton from "@/shared/ui/BackButton";
 import type { Tab } from "../../types";
 import { DirectoryTabs } from "./DirectoryTabs";
 
@@ -24,12 +24,9 @@ export function DesktopTopBar({ activeTab, onTabChange }: DesktopTopBarProps) {
           </p>
         </div>
       </div>
-      <Link
-        href="/"
-        className="mr-3 ml-auto rounded-full border border-green-200 px-4 py-2 text-sm font-bold text-green-500 transition hover:bg-green-100"
-      >
-        Voltar à comunidade
-      </Link>
+      <div className="mr-3 ml-auto">
+        <BackButton />
+      </div>
       <DirectoryTabs
         variant="topbar"
         activeTab={activeTab}
