@@ -7,7 +7,7 @@ import clsx from "clsx";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import DesktopMenu from "./DesktopMenu";
 import { menuConfig } from "./menuConfig";
 import { MobileMenuTrigger } from "./MobileMenu";
@@ -16,6 +16,7 @@ import { MobileMenuDrawer } from "./MobileMenuDrawer";
 export default function Menu() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [hasScrolled, setHasScrolled] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
   const { data: user } = useGetUser();
 
   const isLoggedIn = Boolean(user);
@@ -29,11 +30,25 @@ export default function Menu() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    if (!isMenuOpen) return;
+
+    const handleClickOutside = (event: PointerEvent) => {
+      if (navRef.current && !navRef.current.contains(event.target as Node)) {
+        setIsMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handleClickOutside);
+    return () => document.removeEventListener("pointerdown", handleClickOutside);
+  }, [isMenuOpen]);
+
   const userName = user?.name.split(" ").slice(0, 2).join(" ");
 
   return (
     <div className="body__container-lg sticky top-4 z-[99] mx-auto mb-16 h-auto w-full md:mb-18">
       <motion.nav
+        ref={navRef}
         id="main-nav"
         initial={false}
         animate={{ height: isMenuOpen ? "auto" : "3.625rem" }}
