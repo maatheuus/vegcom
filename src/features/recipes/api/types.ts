@@ -21,6 +21,7 @@ export enum PrepTimeCategory {
 }
 
 export enum ReviewStatus {
+  DRAFT = "DRAFT",
   IN_REVIEW = "IN_REVIEW",
   PUBLISHED = "PUBLISHED",
   REJECTED = "REJECTED",

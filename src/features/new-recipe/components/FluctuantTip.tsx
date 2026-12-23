@@ -101,7 +101,8 @@ const FluctuantTip = memo(function FluctuantTip({
           setIsOpen(false);
         }}
         onDragEnd={() => setTimeout(() => setIsDragging(false), 100)}
-        className="pointer-events-auto fixed z-[9999] cursor-grab touch-none"
+        // Above the page header (z-50) but below dialogs and the photo preview (z-[99]).
+        className="pointer-events-auto fixed z-[90] cursor-grab touch-none"
         style={{ right: 30, bottom: 100 }}
       >
         <div className="relative" ref={buttonRef}>

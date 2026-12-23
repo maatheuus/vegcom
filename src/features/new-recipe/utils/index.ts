@@ -34,6 +34,16 @@ export const formatPreparationTime = (
   return "—";
 };
 
+/**
+ * Maps a stored category (uppercase, e.g. "DESSERTS") or an AI MealType
+ * ("DESSERT") to the value of the category select options.
+ */
+export const toCategoryOptionValue = (category?: string) => {
+  if (!category) return "";
+  const value = category.toLowerCase();
+  return value === "dessert" ? "desserts" : value;
+};
+
 export type NewRecipeFormValues = z.infer<typeof newRecipeFormSchema>;
 export type NewRecipeForm = UseFormReturn<NewRecipeFormValues>;
 
@@ -66,8 +76,8 @@ export const recipeToFormValues = (
     recipe_preparationMinutes: minutes || "0",
     recipe_preparationTime: recipe.cookTime ?? "",
     recipe_servings: recipe.quantity ?? "",
-    recipe_category: recipe.category ?? "",
-    recipe_difficulty: recipe.difficulty ?? "",
+    recipe_category: toCategoryOptionValue(recipe.category),
+    recipe_difficulty: recipe.difficulty?.toLowerCase() ?? "",
     recipe_ingredients: (recipe.steps?.ingredients ?? []).map(toListItem),
     recipe_instructions: (recipe.steps?.instructions ?? []).map(toListItem),
     recipe_cookingNotes: (recipe.steps?.cookingNotes ?? []).map(toListItem),

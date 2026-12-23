@@ -8,11 +8,13 @@ import {
   CopyIcon,
   LeafIcon,
   LightbulbIcon,
+  PaperPlaneTiltIcon,
   SnowflakeIcon,
   UsersIcon,
 } from "@phosphor-icons/react";
 import { useState } from "react";
 import { recipeToPlainText } from "../utils/plainText";
+import PublishRecipeModal from "./PublishRecipeModal";
 
 interface Ingredient {
   name: string;
@@ -27,6 +29,9 @@ export interface GeneratedRecipe {
   cookTimeMinutes: number;
   prepTimeMinutes: number;
   diet: string;
+  /** Missing on recipes generated before the publish feature. */
+  category?: string;
+  difficulty?: string;
   ingredients: Ingredient[];
   steps: string[];
   tips?: string[];
@@ -40,6 +45,7 @@ interface RecipeEmbedProps {
 export default function RecipeEmbed({ recipe }: RecipeEmbedProps) {
   const [isCopied, setIsCopied] = useState(false);
   const [areStepsOpen, setAreStepsOpen] = useState(false);
+  const [isPublishOpen, setIsPublishOpen] = useState(false);
 
   const handleCopyRecipe = async () => {
     try {
@@ -229,6 +235,23 @@ export default function RecipeEmbed({ recipe }: RecipeEmbedProps) {
             </div>
           )}
         </div>
+      )}
+
+      <button
+        type="button"
+        onClick={() => setIsPublishOpen(true)}
+        className="font-lora flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-green-500 px-4 py-2.5 text-sm font-semibold text-green-50 transition-colors hover:bg-green-600 focus-visible:ring-2 focus-visible:ring-green-200 focus-visible:outline-none"
+      >
+        <PaperPlaneTiltIcon size={16} />
+        Publicar receita
+      </button>
+
+      {isPublishOpen && (
+        <PublishRecipeModal
+          recipe={recipe}
+          open={isPublishOpen}
+          onOpenChange={setIsPublishOpen}
+        />
       )}
     </div>
   );

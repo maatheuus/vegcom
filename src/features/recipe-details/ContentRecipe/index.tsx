@@ -33,7 +33,7 @@ export default function ContentRecipe({ recipe }: Props) {
           {recipe.description}
         </Text>
 
-        <RecipeGallery images={edittedImages} />
+        {edittedImages.length > 0 && <RecipeGallery images={edittedImages} />}
 
         <Details
           cookTime={recipe.cookTime}

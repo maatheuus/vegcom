@@ -1,10 +1,11 @@
 "use client";
 
 import { useToast } from "@/shared/hooks/use-toast";
+import ImageCarouselModal from "@/shared/ui/ImageCarouselModal";
 import { Input } from "@/shared/ui/Input";
 import { CloudArrowUpIcon } from "@phosphor-icons/react";
 import Image from "next/image";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { useWatch } from "react-hook-form";
 import type { Props } from "./ImageUploadArea";
 import {
@@ -27,6 +28,7 @@ export default function CoverPhotoUpload({ form }: Props) {
   const images =
     useWatch({ control: form.control, name: "recipe_images" }) ?? [];
   const coverImage = images[0];
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   const handleFileChange = useCallback(
     async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -74,13 +76,20 @@ export default function CoverPhotoUpload({ form }: Props) {
       <div className="relative overflow-hidden rounded-xl border border-green-200 bg-green-50/30">
         {coverImage ? (
           <>
-            <Image
-              src={coverImage.preview}
-              width={120}
-              height={120}
-              alt="Foto de capa"
-              className="h-76 w-full object-cover"
-            />
+            <button
+              type="button"
+              onClick={() => setIsPreviewOpen(true)}
+              aria-label="Ver foto de capa em tela cheia"
+              className="relative block h-76 w-full cursor-zoom-in"
+            >
+              <Image
+                src={coverImage.preview}
+                fill
+                sizes="(max-width: 768px) 100vw, 768px"
+                alt="Foto de capa"
+                className="object-cover"
+              />
+            </button>
 
             <label className="absolute right-3 bottom-3 cursor-pointer rounded-lg bg-white/90 px-3 py-1.5 text-xs font-medium text-green-800 shadow transition hover:bg-white">
               Trocar foto
@@ -107,6 +116,15 @@ export default function CoverPhotoUpload({ form }: Props) {
           </label>
         )}
       </div>
+
+      <ImageCarouselModal
+        isOpen={isPreviewOpen}
+        onClose={setIsPreviewOpen}
+        images={images.map((image) => ({
+          src: image.preview,
+          alt: image.name || "Foto da receita",
+        }))}
+      />
 
       {/* <div className="flex items-start gap-3 rounded-xl border border-green-100 bg-green-50/50 px-4 py-3">
         <LightbulbIcon size={18} className="mt-0.5 shrink-0 text-green-600" />

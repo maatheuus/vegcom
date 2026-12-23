@@ -11,8 +11,10 @@ import clsx from "clsx";
 import { memo } from "react";
 
 import {
+  AlienIcon,
   ArrowRightIcon,
   ClockCountdownIcon,
+  NotePencilIcon,
   PencilSimpleIcon,
   XCircleIcon,
 } from "@phosphor-icons/react";
@@ -32,6 +34,15 @@ interface Props extends React.ComponentProps<"div"> {
 }
 
 const REVIEW_STATUS_CONFIG = {
+  [ReviewStatus.DRAFT]: {
+    label: "Rascunho",
+    tooltip:
+      "Só você vê esta receita. Adicione pelo menos uma foto em Editar receita para enviá-la para revisão.",
+    bgColor: "bg-gray-50",
+    textColor: "text-gray-600",
+    borderColor: "border-gray-200",
+    Icon: NotePencilIcon,
+  },
   [ReviewStatus.IN_REVIEW]: {
     label: "Em Análise",
     tooltip:
@@ -67,6 +78,7 @@ const RecipeDetailsHeader = memo(function RecipeDetailsHeader({
     id: recipeId,
     userId: recipeUserId,
     title: recipeTitle,
+    aiBadge,
   } = recipe || {};
   const isOwner = !!userData && !!recipeUserId && userData.id === recipeUserId;
 
@@ -100,10 +112,20 @@ const RecipeDetailsHeader = memo(function RecipeDetailsHeader({
               />
             )}
             <SaveRecipeButton user={userData} recipeId={recipeId!} />
-            <ShareDropdown title={title ?? recipeTitle ?? ""} recipeSlug={recipeSlug} />
+            <ShareDropdown
+              title={title ?? recipeTitle ?? ""}
+              recipeSlug={recipeSlug}
+            />
           </Row>
         )}
       </div>
+
+      {aiBadge && (
+        <span className="font-maitree flex w-fit items-center gap-1.5 rounded-full border border-green-200 bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
+          <AlienIcon size={14} />
+          Criada com o Broto
+        </span>
+      )}
 
       {isOwner && isRecipePage && (
         <motion.div initial="rest" whileHover="hover" animate="rest">
@@ -124,10 +146,14 @@ const RecipeDetailsHeader = memo(function RecipeDetailsHeader({
                 variants={{ rest: { rotate: 0 }, hover: { rotate: -12 } }}
                 transition={{ type: "spring", stiffness: 400, damping: 20 }}
               >
-                <PencilSimpleIcon size={14} weight="bold" className="text-green-600" />
+                <PencilSimpleIcon
+                  size={14}
+                  weight="bold"
+                  className="text-green-600"
+                />
               </motion.div>
               <div>
-                <p className="font-lora text-[10px] uppercase tracking-widest text-green-500/70">
+                <p className="font-lora text-[10px] tracking-widest text-green-500/70 uppercase">
                   Você é o autor
                 </p>
                 <p className="font-lora text-sm font-semibold text-green-800">
@@ -138,7 +164,10 @@ const RecipeDetailsHeader = memo(function RecipeDetailsHeader({
 
             <motion.div
               className="relative flex items-center gap-1.5 text-xs font-medium text-green-600"
-              variants={{ rest: { x: 0, opacity: 0.6 }, hover: { x: 4, opacity: 1 } }}
+              variants={{
+                rest: { x: 0, opacity: 0.6 },
+                hover: { x: 4, opacity: 1 },
+              }}
               transition={{ type: "spring", stiffness: 400, damping: 25 }}
             >
               <span className="hidden sm:inline">Fazer alterações</span>
