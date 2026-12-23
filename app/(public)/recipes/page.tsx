@@ -127,7 +127,19 @@ export default async function Page({ searchParams }: PageProps) {
           </HeaderComponent>
         </Row>
 
-        <RecipeParent recipes={recipes} featuredRecipe={featuredRecipe} />
+        <RecipeParent
+          recipes={recipes}
+          featuredRecipe={featuredRecipe}
+          query={params.q}
+          isFiltered={
+            !!(
+              params.q ||
+              params.mealType ||
+              params.prepTime ||
+              params.highlight
+            )
+          }
+        />
       </section>
     </Layout.Default>
   );

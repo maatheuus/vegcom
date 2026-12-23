@@ -2,10 +2,7 @@
 
 import Button from "@/shared/ui/Button";
 import Text from "@/shared/ui/Text";
-import { useGSAP } from "@gsap/react";
 import { CookingPotIcon } from "@phosphor-icons/react/dist/ssr";
-import gsap from "gsap";
-import { useRef } from "react";
 
 interface Props {
   title?: string;
@@ -20,59 +17,15 @@ export default function RecipeEmptyState({
   actionLabel,
   actionLink,
 }: Props) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const iconRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-
-  useGSAP(
-    () => {
-      const tl = gsap.timeline();
-
-      tl.fromTo(
-        iconRef.current,
-        {
-          y: -20,
-          opacity: 0,
-          scale: 0.8,
-        },
-        {
-          y: 0,
-          opacity: 1,
-          scale: 1,
-          duration: 0.8,
-          ease: "elastic.out(1, 0.5)",
-        },
-      ).fromTo(
-        contentRef.current,
-        {
-          y: 20,
-          opacity: 0,
-        },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.5,
-          ease: "power2.out",
-        },
-        "-=0.4",
-      );
-    },
-    { scope: containerRef },
-  );
-
   return (
-    <div
-      ref={containerRef}
-      className="flex min-h-[300px] w-full flex-col items-center justify-center gap-6 bg-green-50/50 p-8 text-center"
-    >
-      <div
-        ref={iconRef}
-        className="flex h-20 w-20 items-center justify-center rounded-full bg-green-100/80 text-green-600 shadow-sm"
-      >
+    <div className="flex min-h-[300px] w-full flex-col items-center justify-center gap-6 bg-green-50/50 p-8 text-center">
+      {/* CSS enter animation: hidden from the first paint, so nothing
+          flashes before it runs. */}
+      <div className="animate-in fade-in-0 zoom-in-95 flex h-20 w-20 items-center justify-center rounded-full bg-green-100/80 text-green-600 shadow-sm ![animation-duration:400ms] [animation-timing-function:cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none">
         <CookingPotIcon size={40} weight="duotone" />
       </div>
 
-      <div ref={contentRef} className="max-w-md space-y-2 opacity-0">
+      <div className="animate-in fade-in-0 slide-in-from-bottom-2 max-w-md space-y-2 ![animation-duration:400ms] [animation-delay:80ms] [animation-timing-function:cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none">
         <Text
           as="h3"
           className="font-maitree text-xl font-semibold text-green-500 md:text-2xl"
@@ -87,7 +40,7 @@ export default function RecipeEmptyState({
           <div className="pt-4">
             <Button.Link
               href={actionLink}
-              className="bg-green-500 py-2 text-green-50 hover:bg-green-100 hover:text-green-500"
+              className="font-lora bg-green-500 py-2 text-green-50 hover:bg-green-100 hover:text-green-500"
             >
               {actionLabel}
             </Button.Link>
@@ -96,7 +49,7 @@ export default function RecipeEmptyState({
           <div className="pt-4">
             <Button.Link
               href="/new-recipe"
-              className="bg-green-500 py-2 text-green-50 hover:bg-green-100 hover:text-green-500"
+              className="font-lora bg-green-500 py-2 text-green-50 hover:bg-green-100 hover:text-green-500"
             >
               Adicionar receita
             </Button.Link>
