@@ -4,13 +4,13 @@ import { CalendarPlus, MapPinPlus, X, type LucideIcon } from "lucide-react";
 
 interface MapGuideCardProps {
   onAddPlace: () => void;
-  onViewEvents: () => void;
+  onAddEvent: () => void;
   onClose: () => void;
 }
 
 export function MapGuideCard({
   onAddPlace,
-  onViewEvents,
+  onAddEvent,
   onClose,
 }: MapGuideCardProps) {
   return (
@@ -48,7 +48,7 @@ export function MapGuideCard({
           icon={CalendarPlus}
           title="Adicionar evento"
           description="Feira, oficina ou encontro com data e local definidos."
-          onClick={onViewEvents}
+          onClick={onAddEvent}
         />
       </div>
     </aside>

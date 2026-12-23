@@ -28,16 +28,15 @@ interface EventsListProps {
   geolocation: ReturnType<typeof useGeolocation>;
   onViewOnMap: () => void;
   onViewEventOnMap: (event: DirectoryEvent) => void;
-  openAddModal?: boolean;
-  onAddModalRequestHandled?: () => void;
+  /** Adding a place happens on the map. */
+  onAddPlace: () => void;
 }
 
 export function EventsList({
   geolocation,
   onViewOnMap,
   onViewEventOnMap,
-  openAddModal = false,
-  onAddModalRequestHandled,
+  onAddPlace,
 }: EventsListProps) {
   const { searchParams } = useUrlParams();
   const upcoming = useAllEvents("upcoming");
@@ -63,12 +62,6 @@ export function EventsList({
   const position = geolocation.position;
   // Beyond phones the chosen event shows beside the list, not in a sheet.
   const isWide = !useIsMobile();
-
-  useEffect(() => {
-    if (!openAddModal) return;
-    setIsAddModalOpen(true);
-    onAddModalRequestHandled?.();
-  }, [onAddModalRequestHandled, openAddModal]);
 
   useEffect(() => {
     replaceUrlParams({
@@ -308,6 +301,7 @@ export function EventsList({
       <AddEventModal
         isOpen={isAddModalOpen || Boolean(editingEvent)}
         event={editingEvent}
+        onSwitchToPlace={onAddPlace}
         onClose={() => {
           setIsAddModalOpen(false);
           setEditingEvent(null);

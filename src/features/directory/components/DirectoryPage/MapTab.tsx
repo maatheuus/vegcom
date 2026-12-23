@@ -14,6 +14,7 @@ import { useIsMobile } from "../../hooks/useIsMobile";
 import { replaceUrlParams } from "../../hooks/useUrlParams";
 import { useMapContentFilters } from "../../hooks/useMapContentFilters";
 import type { DirectoryEvent, Place } from "../../types";
+import { AddEventModal } from "../AddEventModal/AddEventModal";
 import { AddPlaceModal } from "../AddPlaceModal/AddPlaceModal";
 import { LocationPrompt } from "../LocationPrompt";
 import type { MapBounds, MapFocusPoint } from "../MapContent";
@@ -44,22 +45,23 @@ interface MapTabProps {
   geolocation: ReturnType<typeof useGeolocation>;
   isExpanded: boolean;
   onToggleExpanded: () => void;
-  onViewEvents: () => void;
   onOpenAgenda: () => void;
   /** Goes up each time the agenda's "Ver no mapa" is used. */
   showEventsRequest: number;
   /** One event's "Ver no mapa" in the agenda: zoom to it. */
   focusEventRequest: { event: DirectoryEvent; request: number } | null;
+  /** Goes up when the agenda's add-event form switches to adding a place. */
+  addPlaceRequest: number;
 }
 
 export function MapTab({
   geolocation,
   isExpanded,
   onToggleExpanded,
-  onViewEvents,
   onOpenAgenda,
   showEventsRequest,
   focusEventRequest,
+  addPlaceRequest,
 }: MapTabProps) {
   const searchParams = useSearchParams();
   const { position: userPosition, state: geoState } = geolocation;
@@ -79,6 +81,7 @@ export function MapTab({
   );
   const locationCheckRequestId = useRef(0);
   const [isAddPlaceOpen, setIsAddPlaceOpen] = useState(false);
+  const [isAddEventOpen, setIsAddEventOpen] = useState(false);
   const [isRepositioning, setIsRepositioning] = useState(false);
   const [isMapGuideOpen, setIsMapGuideOpen] = useState(false);
   const [focusEventsRequest, setFocusEventsRequest] = useState(0);
@@ -99,6 +102,8 @@ export function MapTab({
   // Starts at 0, not at the prop: a request made before the map first
   // mounted still has to be handled.
   const [handledFocusEvent, setHandledFocusEvent] = useState(0);
+  // Starts at 0 so a request made before the map mounted is still handled.
+  const [handledAddPlace, setHandledAddPlace] = useState(0);
   const { data: places = [] } = usePlaces();
   const { data: upcomingEventsPage } = useEvents({
     page: 1,
@@ -291,6 +296,11 @@ export function MapTab({
     setIsAddPlaceOpen(true);
   };
 
+  if (addPlaceRequest !== handledAddPlace) {
+    setHandledAddPlace(addPlaceRequest);
+    startAddingPlace();
+  }
+
   // Volta ao mapa mantendo o que já foi preenchido no formulário.
   const startRepositioning = () => {
     locationCheckRequestId.current += 1;
@@ -463,7 +473,10 @@ export function MapTab({
       {isGuideVisible && (
         <MapGuideCard
           onAddPlace={startAddingPlace}
-          onViewEvents={onViewEvents}
+          onAddEvent={() => {
+            setIsMapGuideOpen(false);
+            setIsAddEventOpen(true);
+          }}
           onClose={() => setIsMapGuideOpen(false)}
         />
       )}
@@ -507,6 +520,12 @@ export function MapTab({
         onCoordsChange={handleModalCoordsChange}
         onReposition={startRepositioning}
         onClose={closeAddPlace}
+        onSwitchToEvent={() => setIsAddEventOpen(true)}
+      />
+      <AddEventModal
+        isOpen={isAddEventOpen}
+        onClose={() => setIsAddEventOpen(false)}
+        onSwitchToPlace={startAddingPlace}
       />
     </div>
   );

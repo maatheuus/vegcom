@@ -13,9 +13,6 @@ interface FormReviewProps {
   pendingLabel?: string;
   onConfirm: () => void;
   onBack: () => void;
-  /** Opcional: volta ao mapa para reposicionar o pin (usado no cadastro de local). */
-  onAdjustLocation?: () => void;
-  adjustLabel?: string;
 }
 
 export function FormReview({
@@ -25,8 +22,6 @@ export function FormReview({
   pendingLabel,
   onConfirm,
   onBack,
-  onAdjustLocation,
-  adjustLabel = "Ajustar no mapa",
 }: FormReviewProps) {
   const isPending = Boolean(pendingLabel);
 
@@ -48,16 +43,6 @@ export function FormReview({
             </div>
           ))}
         </dl>
-
-        {onAdjustLocation && (
-          <button
-            type="button"
-            onClick={onAdjustLocation}
-            className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-full border border-green-200 bg-white px-4 text-sm font-bold text-green-500 transition-colors hover:bg-green-100 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none"
-          >
-            {adjustLabel}
-          </button>
-        )}
 
         {note && (
           <p className="mt-3 rounded-xl bg-green-50 px-3 py-2.5 text-xs leading-relaxed text-green-200">

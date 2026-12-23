@@ -44,9 +44,15 @@ interface AddEventModalProps {
   isOpen: boolean;
   onClose: () => void;
   event?: DirectoryEvent | null;
+  onSwitchToPlace?: () => void;
 }
 
-export function AddEventModal({ isOpen, onClose, event }: AddEventModalProps) {
+export function AddEventModal({
+  isOpen,
+  onClose,
+  event,
+  onSwitchToPlace,
+}: AddEventModalProps) {
   const [form, setForm] = useState(() => getInitialEventForm(event));
   const [isReviewing, setIsReviewing] = useState(false);
   const [reviewCoords, setReviewCoords] = useState<EventCoordinates | null>(
@@ -147,14 +153,18 @@ export function AddEventModal({ isOpen, onClose, event }: AddEventModalProps) {
       return;
     }
 
-    setReviewCoords(coordinates);
-    setIsReviewing(true);
+    // Only an approximate pin needs a look before saving.
+    if (coordinates.isApproximate) {
+      setReviewCoords(coordinates);
+      setIsReviewing(true);
+      return;
+    }
+    await save(coordinates);
   };
 
-  const handleConfirm = async () => {
-    if (!reviewCoords || isSaving) return;
+  const save = async (coordinates: EventCoordinates) => {
+    if (isSaving) return;
 
-    const coordinates = reviewCoords;
     const payload = buildEventPayload(form, coordinates);
 
     try {
@@ -228,6 +238,17 @@ export function AddEventModal({ isOpen, onClose, event }: AddEventModalProps) {
         title={isEditing ? "Editar Evento" : "Adicionar Evento"}
         icon={<CalendarDays className="h-5 w-5 text-green-500" aria-hidden />}
         onClose={onClose}
+        switchAction={
+          onSwitchToPlace && !isEditing && !isSuccess
+            ? {
+                label: "É um local?",
+                onClick: () => {
+                  onClose();
+                  onSwitchToPlace();
+                },
+              }
+            : undefined
+        }
       >
         {isSuccess ? (
           <FormSuccess
@@ -253,7 +274,7 @@ export function AddEventModal({ isOpen, onClose, event }: AddEventModalProps) {
               isEditing ? "Salvar alterações" : "Enviar para revisão"
             }
             pendingLabel={isSaving ? "Salvando..." : undefined}
-            onConfirm={handleConfirm}
+            onConfirm={() => reviewCoords && save(reviewCoords)}
             onBack={() => setIsReviewing(false)}
           />
         ) : (
@@ -269,10 +290,13 @@ export function AddEventModal({ isOpen, onClose, event }: AddEventModalProps) {
                 onCitySelect={handleCitySelect}
                 onAddressSelect={handleAddressSelect}
                 hasCityError={Boolean(form.city.trim()) && !isCitySelected}
+                isEditing={isEditing}
               />
             </div>
             <FormActions
-              submitLabel={isEditing ? "Salvar alterações" : "Revisar e enviar"}
+              submitLabel={
+                isEditing ? "Salvar alterações" : "Enviar para revisão"
+              }
               pendingLabel={pendingLabel}
               isDisabled={!isFormValid}
               onCancel={onClose}

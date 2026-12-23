@@ -17,8 +17,8 @@ export function DirectoryPage() {
   );
   const hasResolvedInitialTab = useRef(false);
   const [isMapExpanded, setIsMapExpanded] = useState(false);
-  const [isEventModalRequested, setIsEventModalRequested] = useState(false);
   const [showEventsRequest, setShowEventsRequest] = useState(0);
+  const [addPlaceRequest, setAddPlaceRequest] = useState(0);
   const [focusEventRequest, setFocusEventRequest] = useState<{
     event: DirectoryEvent;
     request: number;
@@ -61,11 +61,6 @@ export function DirectoryPage() {
     setParams({ tab: tab === "map" ? "map" : null, ...otherParams });
   };
 
-  const handleViewEvents = () => {
-    handleTabChange("events");
-    setIsEventModalRequested(true);
-  };
-
   return (
     <MotionConfig reducedMotion="user">
       <DirectoryLayout
@@ -79,10 +74,10 @@ export function DirectoryPage() {
               geolocation={geolocation}
               isExpanded={isMapExpanded}
               onToggleExpanded={() => setIsMapExpanded((current) => !current)}
-              onViewEvents={handleViewEvents}
               onOpenAgenda={() => handleTabChange("events")}
               showEventsRequest={showEventsRequest}
               focusEventRequest={focusEventRequest}
+              addPlaceRequest={addPlaceRequest}
             />
           </div>
         )}
@@ -101,8 +96,10 @@ export function DirectoryPage() {
               }));
               handleTabChange("map", { show: "events", event: null });
             }}
-            openAddModal={isEventModalRequested}
-            onAddModalRequestHandled={() => setIsEventModalRequested(false)}
+            onAddPlace={() => {
+              setAddPlaceRequest((current) => current + 1);
+              handleTabChange("map");
+            }}
           />
         )}
       </DirectoryLayout>

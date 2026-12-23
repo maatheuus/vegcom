@@ -4,11 +4,6 @@ import { toast } from "@/shared/hooks/use-toast";
 import { MapPin } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useCreatePlace } from "../../api/queries/getDirectoryApiClient";
-import {
-  CATEGORY_SINGULAR_LABELS,
-  DIET_LABELS,
-  PRICE_RANGE_LABELS,
-} from "../../constants";
 import { type AddressSuggestion, geocode } from "../../hooks/geocode";
 import { useReverseGeocode } from "../../hooks/useReverseGeocode";
 import {
@@ -17,7 +12,6 @@ import {
 } from "../../utils/errors";
 import { FormActions } from "../FormModal/FormActions";
 import { FormModal } from "../FormModal/FormModal";
-import { FormReview, type ReviewItem } from "../FormModal/FormReview";
 import { FormSuccess } from "../FormModal/FormSuccess";
 import { useLoginGate } from "../FormModal/useLoginGate";
 import { QuickLoginModal } from "../QuickLoginModal";
@@ -35,6 +29,7 @@ interface AddPlaceModalProps {
   onCoordsChange: (coords: [number, number]) => void;
   onReposition: () => void;
   onClose: () => void;
+  onSwitchToEvent?: () => void;
 }
 
 export function AddPlaceModal({
@@ -43,9 +38,9 @@ export function AddPlaceModal({
   onCoordsChange,
   onReposition,
   onClose,
+  onSwitchToEvent,
 }: AddPlaceModalProps) {
   const [form, setForm] = useState(EMPTY_PLACE_FORM);
-  const [isReviewing, setIsReviewing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [isUpdatingPosition, setIsUpdatingPosition] = useState(false);
   // Incrementado a cada busca/fechamento para descartar respostas antigas do geocode.
@@ -76,7 +71,6 @@ export function AddPlaceModal({
   const handleClose = () => {
     positionRequestId.current += 1;
     setForm(EMPTY_PLACE_FORM);
-    setIsReviewing(false);
     setIsSuccess(false);
     setIsUpdatingPosition(false);
     onClose();
@@ -85,7 +79,6 @@ export function AddPlaceModal({
   // Fecha o modal sem limpar o formulário: o usuário volta depois de mover o pin.
   const handleReposition = () => {
     positionRequestId.current += 1;
-    setIsReviewing(false);
     setIsUpdatingPosition(false);
     onReposition();
   };
@@ -118,14 +111,11 @@ export function AddPlaceModal({
     onCoordsChange([cityCoords.lat, cityCoords.lng]);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // The form already shows the address and pin, so it sends without a
+  // separate review step.
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!payload || isSubmitting || requireLogin()) return;
-    setIsReviewing(true);
-  };
-
-  const handleConfirm = async () => {
-    if (!payload || isSubmitting) return;
 
     try {
       await createPlace(payload);
@@ -160,32 +150,6 @@ export function AddPlaceModal({
     });
   };
 
-  const reviewItems: ReviewItem[] = payload
-    ? [
-        { label: "Nome", value: payload.name },
-        {
-          label: "Categoria",
-          value: CATEGORY_SINGULAR_LABELS[payload.category] ?? payload.category,
-        },
-        { label: "Dieta", value: DIET_LABELS[payload.diet] },
-        { label: "Endereço", value: payload.address },
-        { label: "Horário", value: payload.schedule },
-        {
-          label: "Faixa de preço",
-          value: payload.priceRange
-            ? (PRICE_RANGE_LABELS[payload.priceRange] ?? "")
-            : "",
-        },
-        { label: "Telefone", value: payload.phone },
-        { label: "Instagram", value: payload.instagram },
-        { label: "Descrição", value: payload.description },
-        {
-          label: "Posição no mapa",
-          value: `${payload.lat.toFixed(5)}, ${payload.lng.toFixed(5)}`,
-        },
-      ].filter((item): item is ReviewItem => Boolean(item.value))
-    : [];
-
   return (
     <>
       <FormModal
@@ -193,21 +157,23 @@ export function AddPlaceModal({
         title="Adicionar Local"
         icon={<MapPin className="h-5 w-5 text-green-500" aria-hidden />}
         onClose={handleClose}
+        switchAction={
+          onSwitchToEvent && !isSuccess
+            ? {
+                label: "É um evento?",
+                onClick: () => {
+                  handleClose();
+                  onSwitchToEvent();
+                },
+              }
+            : undefined
+        }
       >
         {isSuccess ? (
           <FormSuccess
             title="Local enviado para revisão!"
             description="Nossa equipe revisará as informações antes de publicar o local no mapa."
             onDone={handleClose}
-          />
-        ) : isReviewing ? (
-          <FormReview
-            items={reviewItems}
-            confirmLabel="Enviar para revisão"
-            pendingLabel={isSubmitting ? "Salvando..." : undefined}
-            onConfirm={handleConfirm}
-            onBack={() => setIsReviewing(false)}
-            onAdjustLocation={handleReposition}
           />
         ) : (
           <form
@@ -227,7 +193,7 @@ export function AddPlaceModal({
               />
             </div>
             <FormActions
-              submitLabel="Revisar e enviar"
+              submitLabel="Enviar para revisão"
               pendingLabel={isSubmitting ? "Salvando..." : undefined}
               isDisabled={!payload}
               onCancel={handleClose}

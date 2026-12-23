@@ -9,10 +9,11 @@ import { inputClassName } from "../FormModal/FormField";
 const MIN_QUERY_LENGTH = 4;
 
 interface AddressSearchFieldProps {
+  id?: string;
   onSelect: (suggestion: AddressSuggestion) => void;
 }
 
-export function AddressSearchField({ onSelect }: AddressSearchFieldProps) {
+export function AddressSearchField({ id, onSelect }: AddressSearchFieldProps) {
   const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -110,6 +111,7 @@ export function AddressSearchField({ onSelect }: AddressSearchFieldProps) {
         />
         <input
           ref={inputRef}
+          id={id}
           type="text"
           role="combobox"
           aria-expanded={isPanelOpen}

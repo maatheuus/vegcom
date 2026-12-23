@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { ArrowLeftRight, X } from "lucide-react";
 import styles from "../../directory.module.css";
 
 interface FormModalProps {
@@ -8,6 +8,8 @@ interface FormModalProps {
   title: string;
   icon: React.ReactNode;
   onClose: () => void;
+  /** Switches to the other add form (place ⇄ event). */
+  switchAction?: { label: string; onClick: () => void };
   children: React.ReactNode;
 }
 
@@ -16,6 +18,7 @@ export function FormModal({
   title,
   icon,
   onClose,
+  switchAction,
   children,
 }: FormModalProps) {
   if (!isOpen) return null;
@@ -33,11 +36,21 @@ export function FormModal({
         aria-modal
         aria-label={title}
       >
-        <div className="flex items-center justify-between border-b border-green-100 px-5 py-4">
-          <div className="flex items-center gap-2 text-green-500">
+        <div className="flex items-center gap-2 border-b border-green-100 px-5 py-4">
+          <div className="flex min-w-0 flex-1 items-center gap-2 text-green-500">
             {icon}
-            <h2 className="text-base font-semibold">{title}</h2>
+            <h2 className="truncate text-base font-semibold">{title}</h2>
           </div>
+          {switchAction && (
+            <button
+              type="button"
+              onClick={switchAction.onClick}
+              className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-green-200 bg-white px-3 text-xs font-bold text-green-500 transition-colors hover:bg-green-100 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none"
+            >
+              <ArrowLeftRight className="size-3.5" aria-hidden />
+              {switchAction.label}
+            </button>
+          )}
           <button
             type="button"
             onClick={onClose}
