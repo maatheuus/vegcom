@@ -11,6 +11,7 @@ import {
 } from "@/shared/ui/Dialog";
 import { Input } from "@/shared/ui/Input";
 import Text from "@/shared/ui/Text";
+import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
 import { useState, type Dispatch, type SetStateAction } from "react";
 
 interface DeleteChatModalProps {
@@ -26,6 +27,7 @@ export default function DeleteChatModal({
   handleIsDeleteModalOpen,
 }: DeleteChatModalProps) {
   const [confirmText, setConfirmText] = useState("");
+  const [copied, setCopied] = useState(false);
   const { mutate: deleteChat, isPending } = useDeleteChat();
 
   const handleChatDelete = (id: number) => {
@@ -35,6 +37,17 @@ export default function DeleteChatModal({
         window.location.href = "/chat";
       },
     });
+  };
+
+  const handleCopyName = async () => {
+    if (!chatName) return;
+    try {
+      await navigator.clipboard.writeText(chatName);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setConfirmText(chatName);
+    }
   };
 
   const isConfirmed =
@@ -53,12 +66,24 @@ export default function DeleteChatModal({
         </DialogHeader>
 
         <div className="py-2">
-          <Text
-            type={Text.Type.BodyFour}
-            className="font-maitree mb-2 text-green-800"
-          >
-            Digite <span className="font-bold">{chatName}</span> para confirmar
-          </Text>
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <Text
+              type={Text.Type.BodyFour}
+              className="font-maitree text-green-800"
+            >
+              Digite <span className="font-bold">{chatName}</span> para
+              confirmar
+            </Text>
+            <button
+              type="button"
+              onClick={handleCopyName}
+              aria-label={`Copiar "${chatName}"`}
+              className="font-maitree flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-sm text-green-500 transition-colors hover:bg-green-100 focus-visible:ring-2 focus-visible:ring-green-200 focus-visible:outline-none"
+            >
+              {copied ? <CheckIcon size={16} /> : <CopyIcon size={16} />}
+              <span aria-live="polite">{copied ? "Copiado" : "Copiar"}</span>
+            </button>
+          </div>
           <Input
             value={confirmText}
             onChange={(e) => setConfirmText(e.target.value)}

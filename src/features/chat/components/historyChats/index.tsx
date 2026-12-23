@@ -12,7 +12,6 @@ import type { GetChatsData } from "../../api/types";
 import ChatsCard from "./ChatsCard";
 import DeleteChatModal from "./modals/DeleteChat";
 import RenameChatModal from "./modals/RenameChat";
-import SheetMobile from "./SheetMobile";
 
 interface Props {
   chats: GetChatsData;
@@ -30,7 +29,6 @@ export default function HistoryChatPage({ chats: { data } }: Props) {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [chatIdToRename, setChatIdToRename] = useState<string | null>(null);
   const [chatIdToDelete, setChatIdToDelete] = useState<string | null>(null);
-  const [menuChatId, setMenuChatId] = useState<string | null>(null);
 
   const resolveTitle = (title?: string) =>
     title === "null" || !title ? "Nova conversa" : title;
@@ -99,7 +97,6 @@ export default function HistoryChatPage({ chats: { data } }: Props) {
               chats={visibleChats}
               handleIsRenameModalOpen={setIsRenameModalOpen}
               handleIsDeleteModalOpen={setIsDeleteModalOpen}
-              setMenuChatId={setMenuChatId}
               setChatIdToRename={setChatIdToRename}
               setChatIdToDelete={setChatIdToDelete}
             />
@@ -108,26 +105,21 @@ export default function HistoryChatPage({ chats: { data } }: Props) {
       </div>
 
       <RenameChatModal
-        chatName={resolveTitle(visibleChats.find((c) => c.id === Number(chatIdToRename))?.title)}
+        chatName={resolveTitle(
+          visibleChats.find((c) => c.id === Number(chatIdToRename))?.title,
+        )}
         chatIdToRename={chatIdToRename}
         isRenameModalOpen={isRenameModalOpen}
         handleIsRenameModalOpen={setIsRenameModalOpen}
       />
 
       <DeleteChatModal
-        chatName={resolveTitle(visibleChats.find((c) => c.id === Number(chatIdToDelete))?.title)}
+        chatName={resolveTitle(
+          visibleChats.find((c) => c.id === Number(chatIdToDelete))?.title,
+        )}
         chatIdToDelete={chatIdToDelete}
         isDeleteModalOpen={isDeleteModalOpen}
         handleIsDeleteModalOpen={setIsDeleteModalOpen}
-      />
-
-      <SheetMobile
-        menuChatId={menuChatId}
-        setMenuChatId={setMenuChatId}
-        setIsRenameModalOpen={setIsRenameModalOpen}
-        setIsDeleteModalOpen={setIsDeleteModalOpen}
-        setChatIdToRename={setChatIdToRename}
-        setChatIdToDelete={setChatIdToDelete}
       />
     </>
   );

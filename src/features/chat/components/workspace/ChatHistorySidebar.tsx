@@ -4,16 +4,14 @@ import { useGetChats } from "@/features/chat/api/queries/getChatApiClient";
 import DeleteChatModal from "@/features/chat/components/historyChats/modals/DeleteChat";
 import RenameChatModal from "@/features/chat/components/historyChats/modals/RenameChat";
 import useDebounce from "@/shared/hooks/useDebounce";
-import Button from "@/shared/ui/Button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/shared/ui/DropdownMenu";
 import { Input } from "@/shared/ui/Input";
 import Col from "@/shared/ui/Layout/Helpers/Col";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/shared/ui/sheet";
 import Text from "@/shared/ui/Text";
 import {
   AlienIcon,
@@ -22,6 +20,7 @@ import {
   PlusCircleIcon,
   TrashIcon,
 } from "@phosphor-icons/react";
+import clsx from "clsx";
 import { usePathname, useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
@@ -136,67 +135,83 @@ export default function ChatHistorySidebar({
           ) : (
             <div className="space-y-0.5">
               {visibleChats.map((chat) => {
-                const isActive = activeChatId === chat.id.toString();
+                const chatId = chat.id.toString();
+                const isActive = activeChatId === chatId;
+                const isMenuOpen = menuChatId === chatId;
+                const title =
+                  chat.title === "null" || chat.title === undefined
+                    ? "Nova conversa"
+                    : chat.title;
                 return (
                   <div
                     key={chat.id}
-                    onClick={() => openChat(chat.id.toString())}
-                    className={`group flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 transition-all duration-150 ${
+                    className={clsx(
+                      "group flex items-center gap-1 rounded-lg border pr-1 transition-colors duration-150",
                       isActive
-                        ? "border border-green-200 bg-green-100"
-                        : "hover:bg-green-100/60"
-                    }`}
+                        ? "border-green-200 bg-green-100"
+                        : isMenuOpen
+                          ? "border-transparent bg-green-100"
+                          : "border-transparent hover:bg-green-100/60",
+                    )}
                   >
-                    <div className="min-w-0 flex-1">
+                    <button
+                      type="button"
+                      onClick={() => openChat(chatId)}
+                      className="min-w-0 flex-1 cursor-pointer rounded-lg py-2 pl-2.5 text-left focus-visible:ring-2 focus-visible:ring-green-200 focus-visible:outline-none"
+                    >
                       <Text
                         type={Text.Type.BodyThree}
                         weight={Text.Weight.SemiBold}
                         className="font-maitree truncate font-semibold text-green-500"
                       >
-                        {chat.title === "null" || chat.title === undefined
-                          ? "Nova conversa"
-                          : chat.title}
+                        {title}
                       </Text>
-                    </div>
+                    </button>
 
-                    <div className="flex shrink-0 items-center gap-0.5">
-                      <div className="hidden items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 md:flex">
-                        <Button.Icon
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setChatIdToRename(chat.id.toString());
+                    {/* modal={false}: evita conflito de pointer-events com os Dialogs de renomear/excluir. */}
+                    <DropdownMenu
+                      modal={false}
+                      open={isMenuOpen}
+                      onOpenChange={(open) =>
+                        setMenuChatId(open ? chatId : null)
+                      }
+                    >
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          type="button"
+                          aria-label={`Opções da conversa ${title}`}
+                          className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-green-500 transition-colors hover:bg-green-200/15 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-green-200 focus-visible:outline-none data-[state=open]:bg-green-200/20 data-[state=open]:opacity-100 md:opacity-0 md:group-hover:opacity-100"
+                        >
+                          <DotsThreeIcon size={20} weight="bold" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      {/* z-[100]: a gaveta mobile do histórico fica em z-[99]. */}
+                      <DropdownMenuContent
+                        align="end"
+                        className="z-[100] w-44 border-green-500 bg-green-500 text-green-50"
+                      >
+                        <DropdownMenuItem
+                          onSelect={() => {
+                            setChatIdToRename(chatId);
                             setIsRenameModalOpen(true);
                           }}
-                          className="rounded p-1 text-green-200 hover:bg-green-200/20 hover:text-green-500"
-                          variant="text"
-                          icon={<PencilSimpleIcon size={13} />}
-                          type="button"
-                        />
-                        <Button.Icon
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setChatIdToDelete(chat.id.toString());
+                          className="font-lora gap-x-3 py-2.5 focus:!bg-green-200/80 focus:!text-green-50"
+                        >
+                          <PencilSimpleIcon size={16} />
+                          Renomear
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onSelect={() => {
+                            setChatIdToDelete(chatId);
                             setIsDeleteModalOpen(true);
                           }}
-                          className="rounded p-1 text-green-200 hover:bg-red-50 hover:text-red-500"
-                          variant="text"
-                          icon={<TrashIcon size={13} />}
-                        />
-                      </div>
-
-                      <div className="flex items-center md:hidden">
-                        <Button.Icon
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setMenuChatId(chat.id.toString());
-                          }}
-                          className="rounded p-1 text-green-200 hover:bg-green-100"
-                          variant="text"
-                          icon={<DotsThreeIcon size={16} />}
-                          type="button"
-                        />
-                      </div>
-                    </div>
+                          className="font-lora gap-x-3 py-2.5 text-red-200 focus:!bg-red-500/80 focus:!text-green-50"
+                        >
+                          <TrashIcon size={16} />
+                          Excluir
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 );
               })}
@@ -218,52 +233,6 @@ export default function ChatHistorySidebar({
         isDeleteModalOpen={isDeleteModalOpen}
         handleIsDeleteModalOpen={setIsDeleteModalOpen}
       />
-
-      {/* Mobile context menu sheet */}
-      <Sheet
-        open={!!menuChatId}
-        onOpenChange={(open) => !open && setMenuChatId(null)}
-      >
-        <SheetContent side="bottom" className="rounded-t-2xl">
-          <SheetHeader className="mb-4 text-left">
-            <SheetTitle className="font-lora text-lg text-green-800">
-              Opções da conversa
-            </SheetTitle>
-          </SheetHeader>
-          <div className="flex flex-col gap-2">
-            <SheetClose asChild>
-              <Button.Icon
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (menuChatId) {
-                    setChatIdToRename(menuChatId);
-                    setIsRenameModalOpen(true);
-                  }
-                }}
-                className="font-lora w-full justify-start rounded-lg bg-green-50 px-4 py-3 text-base text-green-700 hover:bg-green-100"
-                variant="text"
-                leftIcon={<PencilSimpleIcon size={20} />}
-                text="Renomear conversa"
-              />
-            </SheetClose>
-            <SheetClose asChild>
-              <Button.Icon
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (menuChatId) {
-                    setChatIdToDelete(menuChatId);
-                    setIsDeleteModalOpen(true);
-                  }
-                }}
-                className="font-lora w-full justify-start rounded-lg bg-red-50 px-4 py-3 text-base text-red-600 hover:bg-red-100"
-                variant="text"
-                leftIcon={<TrashIcon size={20} />}
-                text="Excluir conversa"
-              />
-            </SheetClose>
-          </div>
-        </SheetContent>
-      </Sheet>
     </>
   );
 }

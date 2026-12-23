@@ -30,8 +30,7 @@ export default function ChatViewTabs({
       <motion.button
         onClick={onToggleSidebar}
         whileTap={{ scale: 0.88 }}
-        whileHover={{ backgroundColor: "var(--color-green-100)" }}
-        className="flex cursor-pointer items-center rounded-lg p-0 text-green-500 lg:hidden"
+        className="flex size-9 cursor-pointer items-center justify-center rounded-lg text-green-500 transition-colors hover:bg-green-100 focus-visible:ring-2 focus-visible:ring-green-200 focus-visible:outline-none lg:hidden"
         type="button"
         aria-label="Abrir histórico"
       >

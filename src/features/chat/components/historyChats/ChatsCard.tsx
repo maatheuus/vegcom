@@ -1,6 +1,11 @@
 "use client";
 
-import Button from "@/shared/ui/Button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/shared/ui/DropdownMenu";
 import Text from "@/shared/ui/Text";
 import {
   ChatCircleIcon,
@@ -17,7 +22,6 @@ interface Props {
   chats: GetChatsDataResponse[];
   handleIsRenameModalOpen: (open: boolean) => void;
   handleIsDeleteModalOpen: (open: boolean) => void;
-  setMenuChatId: (id: string | null) => void;
   setChatIdToRename: (id: string | null) => void;
   setChatIdToDelete: (id: string | null) => void;
 }
@@ -27,79 +31,80 @@ export default function ChatsCard({
   chats,
   handleIsRenameModalOpen,
   handleIsDeleteModalOpen,
-  setMenuChatId,
   setChatIdToRename,
   setChatIdToDelete,
-  ...props
 }: Props) {
   const router = useRouter();
 
-  const openChatInTab = (id: string) => {
-    router.push(`/chat/${id}`);
-  };
+  return chats.map((chat) => {
+    const chatId = chat.id.toString();
+    const title = chat.title || "Nova conversa";
 
-  return chats.map((chat, idx) => (
-    <div
-      key={idx}
-      onClick={() => openChatInTab(chat.id.toString())}
-      className={`group flex cursor-pointer items-center gap-3 rounded-lg border border-green-100 bg-green-50 px-3 py-2 transition-all hover:shadow-sm ${className ?? ""}`}
-      {...props}
-    >
-      <div className="flex-shrink-0">
-        <ChatCircleIcon size={16} className="text-green-200" />
-      </div>
-
-      <div className="min-w-0 flex-1">
-        <Text
-          type={Text.Type.BodyFour}
-          className="font-lora truncate font-medium text-green-500 italic"
+    return (
+      <div
+        key={chat.id}
+        className={`group flex items-center gap-1 rounded-lg border border-green-100 bg-green-50 pr-2 transition-all hover:shadow-sm has-[[data-state=open]]:bg-green-100 ${className ?? ""}`}
+      >
+        <button
+          type="button"
+          onClick={() => router.push(`/chat/${chatId}`)}
+          className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg py-2 pl-3 text-left focus-visible:ring-2 focus-visible:ring-green-200 focus-visible:outline-none"
         >
-          {chat.title || "Nova conversa"}
-        </Text>
-        <Text type={Text.Type.BodyFive} className="font-maitree text-gray-500">
-          {format(chat.updatedAt, "dd/MM/yyyy HH:mm")}
-        </Text>
+          <ChatCircleIcon size={16} className="shrink-0 text-green-200" />
+          <div className="min-w-0 flex-1">
+            <Text
+              type={Text.Type.BodyFour}
+              className="font-lora truncate font-medium text-green-500 italic"
+            >
+              {title}
+            </Text>
+            <Text
+              type={Text.Type.BodyFive}
+              className="font-maitree text-gray-500"
+            >
+              {format(chat.updatedAt, "dd/MM/yyyy HH:mm")}
+            </Text>
+          </div>
+        </button>
+
+        {/* modal={false}: evita conflito de pointer-events com os Dialogs de renomear/excluir. */}
+        <DropdownMenu modal={false}>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              aria-label={`Opções da conversa ${title}`}
+              className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-green-500 transition-colors hover:bg-green-200/15 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-green-200 focus-visible:outline-none data-[state=open]:bg-green-200/20 data-[state=open]:opacity-100 md:opacity-0 md:group-hover:opacity-100"
+            >
+              <DotsThreeIcon size={20} weight="bold" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="end"
+            className="z-[100] w-44 border-green-500 bg-green-500 text-green-50"
+          >
+            <DropdownMenuItem
+              onSelect={() => {
+                setChatIdToRename(chatId);
+                handleIsRenameModalOpen(true);
+              }}
+              className="font-lora gap-x-3 py-2.5 focus:!bg-green-200/80 focus:!text-green-50"
+            >
+              <PencilSimpleIcon size={16} />
+              Renomear
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={() => {
+                setChatIdToDelete(chatId);
+                handleIsDeleteModalOpen(true);
+              }}
+              className="font-lora gap-x-3 py-2.5 text-red-200 focus:!bg-red-500/80 focus:!text-green-50"
+            >
+              <TrashIcon size={16} />
+              Excluir
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
-
-      <div className="flex items-center gap-1">
-        <div className="hidden items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 md:flex">
-          <Button.Icon
-            onClick={(e) => {
-              e.stopPropagation();
-              handleIsRenameModalOpen(true);
-              setChatIdToRename(chat.id.toString());
-            }}
-            className="rounded p-1 text-green-200 hover:bg-green-100"
-            variant="text"
-            icon={<PencilSimpleIcon size={16} />}
-            type="button"
-          />
-
-          <Button.Icon
-            onClick={(e) => {
-              e.stopPropagation();
-              handleIsDeleteModalOpen(true);
-              setChatIdToDelete(chat.id.toString());
-            }}
-            className="rounded p-1 text-green-200 hover:bg-red-50 hover:text-red-600"
-            variant="text"
-            icon={<TrashIcon size={16} />}
-          />
-        </div>
-
-        <div className="relative flex items-center gap-1 md:hidden">
-          <Button.Icon
-            onClick={(e) => {
-              e.stopPropagation();
-              setMenuChatId(chat.id.toString());
-            }}
-            className="rounded p-1 text-green-200 hover:bg-green-100"
-            variant="text"
-            icon={<DotsThreeIcon size={18} />}
-            type="button"
-          />
-        </div>
-      </div>
-    </div>
-  ));
+    );
+  });
 }
