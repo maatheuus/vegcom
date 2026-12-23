@@ -11,6 +11,7 @@ export { default as Arrow1CustomIcon } from "./custom/Arrow1";
 export { default as AsteriskCustomIcon } from "./custom/Asterisk";
 export { default as BoxArrowCustomIcon } from "./custom/BoxArrow";
 export { default as BoxBallCustomIcon } from "./custom/BoxBall";
+export { default as BrotoCustomIcon } from "./custom/Broto";
 export { default as Dialog1CustomIcon } from "./custom/Dialog1";
 export { default as Dialog2CustomIcon } from "./custom/Dialog2";
 export { default as Line9CustomIcon } from "./custom/Line9";

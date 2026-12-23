@@ -1,4 +1,9 @@
 import LogoLoader from "@/features/account/components/(recipes)/LogoLoader";
+import { BrotoCustomIcon } from "@icons";
+import {
+  BrotoAvatar,
+  BrotoMobileLabel,
+} from "@/features/chat/components/chat/ChatHandler/BrotoAvatar";
 import type { LastMessage } from "@/features/chat/api/types";
 import type { UsageStats } from "@/shared/api/ai/ai";
 import LoadingDots from "@/shared/components/ui/Loadings/LoadingDots";
@@ -12,7 +17,6 @@ import {
   TooltipTrigger,
 } from "@/shared/ui/Tooltip";
 import {
-  AlienIcon,
   ArrowRightIcon,
   CircleNotchIcon,
   InfoIcon,
@@ -198,7 +202,7 @@ export default function ChatWindow({
                 {groupedMessages.length === 0 && !isGenerating ? (
                   <div className="mt-12 space-y-2 text-center md:mt-16">
                     <div className="mx-auto w-fit rounded-full bg-green-500 p-2">
-                      <AlienIcon
+                      <BrotoCustomIcon
                         size={32}
                         className="text-green-50 opacity-90"
                       />
@@ -243,11 +247,15 @@ export default function ChatWindow({
                 )}
 
                 {isGenerating && streamingContent ? (
-                  <div className="animate-fadeIn w-full md:max-w-[85%]">
-                    <div className="w-full rounded-2xl text-green-900 md:w-fit md:bg-green-100 md:px-4 md:py-3">
-                      <MarkdownRenderer content={streamingContent} />
+                  <div className="animate-fadeIn flex w-full gap-3">
+                    <BrotoAvatar />
+                    <div className="w-full md:max-w-[85%]">
+                      <BrotoMobileLabel />
+                      <div className="w-full rounded-2xl text-green-900 md:w-fit md:bg-green-100 md:px-4 md:py-3">
+                        <MarkdownRenderer content={streamingContent} />
+                      </div>
+                      <LoadingDots className="px-0 md:px-4" />
                     </div>
-                    <LoadingDots className="px-0 md:px-4" />
                   </div>
                 ) : (
                   isGenerating && <LoadingDots haveBackground />

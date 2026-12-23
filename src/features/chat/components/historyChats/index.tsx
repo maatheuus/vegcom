@@ -1,10 +1,11 @@
 "use client";
 
 import useDebounce from "@/shared/hooks/useDebounce";
+import { BrotoCustomIcon } from "@icons";
 import EmptyState from "@/shared/ui/EmptyState";
 import { Input } from "@/shared/ui/Input";
 import Text from "@/shared/ui/Text";
-import { AlienIcon, PlusCircleIcon } from "@phosphor-icons/react";
+import { PlusCircleIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -86,7 +87,7 @@ export default function HistoryChatPage({ chats: { data } }: Props) {
       <div className="min-h-0 flex-1 overflow-y-auto py-2">
         {visibleChats.length === 0 ? (
           <EmptyState
-            icon={<AlienIcon size={28} />}
+            icon={<BrotoCustomIcon size={28} />}
             title="Perdido? Não há nada aqui, humano."
             size="compact"
             className="mt-8"

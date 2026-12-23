@@ -1,6 +1,7 @@
 "use client";
 
 import useDebounce from "@/shared/hooks/useDebounce";
+import { BrotoCustomIcon } from "@icons";
 import Button from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
 import Col from "@/shared/ui/Layout/Helpers/Col";
@@ -13,7 +14,6 @@ import {
 } from "@/shared/ui/sheet";
 import Text from "@/shared/ui/Text";
 import {
-  AlienIcon,
   ChatCircleIcon,
   DotsThreeIcon,
   PencilSimpleIcon,
@@ -100,7 +100,7 @@ export default function HistoryChatPage({ chats: { data } }: Props) {
         <div className="min-h-0 flex-1 overflow-y-auto py-2">
           {visibleChats.length === 0 ? (
             <div className="mt-8 px-4 text-center text-gray-500">
-              <AlienIcon
+              <BrotoCustomIcon
                 size={32}
                 className="mx-auto mb-3 text-green-500 opacity-50"
               />

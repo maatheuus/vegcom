@@ -1,6 +1,7 @@
 "use client";
 
 import { useGetChats } from "@/features/chat/api/queries/getChatApiClient";
+import { BrotoCustomIcon } from "@icons";
 import DeleteChatModal from "@/features/chat/components/historyChats/modals/DeleteChat";
 import RenameChatModal from "@/features/chat/components/historyChats/modals/RenameChat";
 import useDebounce from "@/shared/hooks/useDebounce";
@@ -14,7 +15,6 @@ import { Input } from "@/shared/ui/Input";
 import Col from "@/shared/ui/Layout/Helpers/Col";
 import Text from "@/shared/ui/Text";
 import {
-  AlienIcon,
   DotsThreeIcon,
   PencilSimpleIcon,
   PlusCircleIcon,
@@ -122,7 +122,10 @@ export default function ChatHistorySidebar({
           {visibleChats.length === 0 ? (
             <div className="mt-6 space-y-2 px-2 text-center">
               <div className="mx-auto w-fit rounded-full bg-green-500 p-2">
-                <AlienIcon size={24} className="text-green-50 opacity-90" />
+                <BrotoCustomIcon
+                  size={24}
+                  className="text-green-50 opacity-90"
+                />
               </div>
               <Text
                 type={Text.Type.BodyFour}

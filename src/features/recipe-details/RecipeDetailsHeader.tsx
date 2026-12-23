@@ -1,5 +1,6 @@
 "use client";
 
+import { BrotoCustomIcon } from "@icons";
 import {
   ReviewStatus,
   type DetailedRecipe,
@@ -13,7 +14,6 @@ import clsx from "clsx";
 import { memo } from "react";
 
 import {
-  AlienIcon,
   ClockCountdownIcon,
   NotePencilIcon,
   XCircleIcon,
@@ -170,7 +170,7 @@ const RecipeDetailsHeader = memo(function RecipeDetailsHeader({
           )}
           {aiBadge && (
             <span className="font-maitree flex w-fit items-center gap-1.5 rounded-full border border-green-200 bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
-              <AlienIcon size={14} />
+              <BrotoCustomIcon size={14} />
               Criada com o Broto
             </span>
           )}

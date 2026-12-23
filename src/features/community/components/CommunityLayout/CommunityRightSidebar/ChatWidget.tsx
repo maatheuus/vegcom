@@ -1,3 +1,4 @@
+import { BrotoCustomIcon } from "@icons";
 import { useGetUser } from "@/features/auth/api/queries/getAuthApiClient";
 import MarkdownRenderer from "@/features/chat/components/chat/ChatHandler/MarkdownRenderer";
 import { QuickLoginModal } from "@/features/directory/components/QuickLoginModal";
@@ -10,7 +11,6 @@ import Row from "@/shared/ui/Layout/Helpers/Row";
 import Text from "@/shared/ui/Text";
 import {
   ArrowBendUpRightIcon,
-  ChatCircleTextIcon,
   ChefHatIcon,
   CircleNotchIcon,
   LockSimpleIcon,
@@ -78,7 +78,7 @@ export default function ChatWidget() {
   return (
     <Col className="gap-y-3 rounded-xl border border-green-200/60 bg-green-50 p-3">
       <Row className="items-center gap-x-2">
-        <ChatCircleTextIcon size={15} className="text-green-500" />
+        <BrotoCustomIcon size={16} className="text-green-500" />
         <Text
           as="p"
           type={Text.Type.BodyFive}

@@ -1,4 +1,5 @@
 import { useCreateRecipeDraft } from "@/features/new-recipe/api/queries/getNewRecipesApiClient";
+import { BrotoCustomIcon } from "@icons";
 import {
   CATEGORIES,
   DIFFICULTIES,
@@ -27,7 +28,6 @@ import {
   SelectValue,
 } from "@/shared/ui/Select";
 import Textarea from "@/shared/ui/TextArea";
-import { AlienIcon } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import type { GeneratedRecipe } from "./RecipeEmbed";
@@ -251,7 +251,7 @@ export default function PublishRecipeModal({
             {aiBadge && (
               <p className="font-maitree flex items-start gap-2 text-xs text-green-700">
                 <span className="mt-px flex size-5 shrink-0 items-center justify-center rounded-full bg-green-500">
-                  <AlienIcon size={12} className="text-green-50" />
+                  <BrotoCustomIcon size={12} className="text-green-50" />
                 </span>
                 Obrigado por criar essa receita com o Broto! O selo ajuda a
                 comunidade a conhecer o assistente.

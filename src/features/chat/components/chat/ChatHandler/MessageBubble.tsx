@@ -21,6 +21,7 @@ import { useEffect, useState } from "react";
 import RecipeEmbed, { type GeneratedRecipe } from "../embeds/RecipeEmbed";
 import type { MessageGroup } from "../utils/groupMessages";
 import { buildChatShareMessage, messageToPlainText } from "../utils/plainText";
+import { BrotoAvatar, BrotoMobileLabel } from "./BrotoAvatar";
 import MarkdownRenderer from "./MarkdownRenderer";
 
 interface MessageBubbleProps {
@@ -111,9 +112,11 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
     <Row
       className={`gap-3 ${isUser ? "flex-row-reverse" : ""} animate-fadeIn w-full`}
     >
+      {!isUser && <BrotoAvatar />}
       <Col
         className={`group relative w-fit ${isUser ? "max-w-[85%] items-end" : "max-w-[85%] items-start max-md:w-full max-md:max-w-full"}`}
       >
+        {!isUser && <BrotoMobileLabel />}
         <div
           className={`relative rounded-2xl ${
             isUser
