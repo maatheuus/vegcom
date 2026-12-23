@@ -36,16 +36,25 @@ export interface GeneratedRecipe {
   steps: string[];
   tips?: string[];
   storage?: string;
+  /** Set once the recipe was saved as a draft from the chat. */
+  publishedRecipeSlug?: string;
 }
 
 interface RecipeEmbedProps {
   recipe: GeneratedRecipe;
+  messageId?: number;
+  recipeIndex?: number;
 }
 
-export default function RecipeEmbed({ recipe }: RecipeEmbedProps) {
+export default function RecipeEmbed({
+  recipe,
+  messageId,
+  recipeIndex,
+}: RecipeEmbedProps) {
   const [isCopied, setIsCopied] = useState(false);
   const [areStepsOpen, setAreStepsOpen] = useState(false);
   const [isPublishOpen, setIsPublishOpen] = useState(false);
+  const [isPublished, setIsPublished] = useState(!!recipe.publishedRecipeSlug);
 
   const handleCopyRecipe = async () => {
     try {
@@ -240,10 +249,17 @@ export default function RecipeEmbed({ recipe }: RecipeEmbedProps) {
       <button
         type="button"
         onClick={() => setIsPublishOpen(true)}
-        className="font-lora flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-green-500 px-4 py-2.5 text-sm font-semibold text-green-50 transition-colors hover:bg-green-600 focus-visible:ring-2 focus-visible:ring-green-200 focus-visible:outline-none"
+        disabled={isPublished}
+        className="font-lora flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-green-500 px-4 py-2.5 text-sm font-semibold text-green-50 transition-colors hover:bg-green-600 focus-visible:ring-2 focus-visible:ring-green-200 focus-visible:outline-none disabled:cursor-default disabled:bg-green-100 disabled:text-green-700"
       >
-        <PaperPlaneTiltIcon size={16} />
-        Publicar receita
+        {isPublished ? (
+          <CheckIcon size={16} />
+        ) : (
+          <PaperPlaneTiltIcon size={16} />
+        )}
+        {isPublished
+          ? "Receita já salva nas suas receitas"
+          : "Publicar receita"}
       </button>
 
       {isPublishOpen && (
@@ -251,6 +267,12 @@ export default function RecipeEmbed({ recipe }: RecipeEmbedProps) {
           recipe={recipe}
           open={isPublishOpen}
           onOpenChange={setIsPublishOpen}
+          source={
+            messageId !== undefined && recipeIndex !== undefined
+              ? { messageId, recipeIndex }
+              : undefined
+          }
+          onPublished={() => setIsPublished(true)}
         />
       )}
     </div>

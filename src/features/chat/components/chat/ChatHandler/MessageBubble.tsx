@@ -142,7 +142,12 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
           {generatedRecipes && generatedRecipes.length > 0 && !isUser && (
             <div className="mt-4 flex w-full flex-col gap-3">
               {generatedRecipes.map((recipe, index) => (
-                <RecipeEmbed key={index} recipe={recipe} />
+                <RecipeEmbed
+                  key={index}
+                  recipe={recipe}
+                  messageId={currentMessage.id}
+                  recipeIndex={index}
+                />
               ))}
             </div>
           )}

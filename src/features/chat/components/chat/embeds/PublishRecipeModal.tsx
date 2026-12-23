@@ -36,6 +36,9 @@ interface Props {
   recipe: GeneratedRecipe;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Chat message the recipe came from, so it stays marked as published. */
+  source?: { messageId: number; recipeIndex: number };
+  onPublished: () => void;
 }
 
 const toCookTime = (recipe: GeneratedRecipe) => {
@@ -64,6 +67,8 @@ export default function PublishRecipeModal({
   recipe,
   open,
   onOpenChange,
+  source,
+  onPublished,
 }: Props) {
   const router = useRouter();
   const { mutateAsync: createDraft, isPending } = useCreateRecipeDraft();
@@ -111,7 +116,10 @@ export default function PublishRecipeModal({
           cookingNotes,
         },
         aiBadge,
+        sourceMessageId: source?.messageId,
+        sourceRecipeIndex: source?.recipeIndex,
       });
+      onPublished();
       toast({
         title: "Rascunho salvo!",
         description: "Adicione uma foto para enviar a receita para revisão.",

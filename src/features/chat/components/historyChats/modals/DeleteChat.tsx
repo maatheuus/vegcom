@@ -12,6 +12,7 @@ import {
 import { Input } from "@/shared/ui/Input";
 import Text from "@/shared/ui/Text";
 import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
+import { usePathname, useRouter } from "next/navigation";
 import { useState, type Dispatch, type SetStateAction } from "react";
 
 interface DeleteChatModalProps {
@@ -29,12 +30,17 @@ export default function DeleteChatModal({
   const [confirmText, setConfirmText] = useState("");
   const [copied, setCopied] = useState(false);
   const { mutate: deleteChat, isPending } = useDeleteChat();
+  const router = useRouter();
+  const pathname = usePathname();
 
   const handleChatDelete = (id: number) => {
     deleteChat(id, {
       onSuccess: () => {
         handleIsDeleteModalOpen(false);
-        window.location.href = "/chat";
+        setConfirmText("");
+        // The chat list refreshes through the query invalidation; only leave
+        // the page when the deleted chat is the one open.
+        if (pathname === `/chat/${id}`) router.replace("/chat");
       },
     });
   };
@@ -92,16 +98,16 @@ export default function DeleteChatModal({
           />
         </div>
 
-        <DialogFooter>
+        <DialogFooter className="mt-2 gap-2 sm:gap-2">
           <DialogTrigger asChild>
             <Button
               onClick={() => {
                 handleIsDeleteModalOpen(false);
                 setConfirmText("");
               }}
-              className="font-maitree cursor-pointer"
-              type="submit"
-              variant="secondary"
+              className="font-maitree h-11 cursor-pointer border-gray-200 text-gray-600 hover:bg-gray-50 sm:h-9"
+              type="button"
+              variant="outline"
               disabled={isPending}
             >
               Cancelar
@@ -110,9 +116,8 @@ export default function DeleteChatModal({
           <DialogTrigger asChild>
             <Button
               onClick={() => handleChatDelete(Number(chatIdToDelete))}
-              className="font-maitree cursor-pointer border border-transparent transition-colors duration-200 hover:border-green-500"
-              type="submit"
-              variant="text"
+              className="font-maitree h-11 cursor-pointer bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-400 sm:h-9"
+              type="button"
               disabled={!isConfirmed || isPending}
             >
               {isPending ? "Deletando..." : "Deletar"}
