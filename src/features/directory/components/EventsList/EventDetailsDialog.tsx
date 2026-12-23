@@ -8,16 +8,19 @@ import {
 import { CalendarDays, ExternalLink, MapPin } from "lucide-react";
 import type { DirectoryEvent } from "../../types";
 
+// Event dates come as UTC midnight ("2026-08-11T00:00:00.000Z"), so they are
+// read in UTC; in Brazil's time zone they would show the day before.
 const FULL_DATE = new Intl.DateTimeFormat("pt-BR", {
   weekday: "long",
   day: "numeric",
   month: "long",
   year: "numeric",
+  timeZone: "UTC",
 });
 
-function formatEventDate(event: DirectoryEvent) {
+export function formatEventDate(event: DirectoryEvent) {
   if (event.monthly) {
-    return `Todo dia ${new Date(event.date).getDate()} de cada mês`;
+    return `Todo dia ${new Date(event.date).getUTCDate()} de cada mês`;
   }
 
   const formatted = FULL_DATE.format(new Date(event.date));

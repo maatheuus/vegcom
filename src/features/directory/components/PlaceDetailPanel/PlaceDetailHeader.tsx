@@ -4,24 +4,26 @@ import { CATEGORY_SINGULAR_LABELS } from "../../constants";
 import type { Place, PlaceStatus } from "../../types";
 import { DietTag } from "../DietTag";
 
-const STATUS_CONFIG: Record<PlaceStatus, { label: string; className: string }> =
-  {
-    pending: {
-      label: "Aguardando aprovação",
-      className: "bg-amber-100 text-amber-700",
-    },
-    rejected: { label: "Não aprovado", className: "bg-red-100 text-red-700" },
-    active: { label: "Ativo", className: "bg-green-100 text-green-700" },
-    closed: { label: "Fechado", className: "bg-red-100 text-red-700" },
-    moved: {
-      label: "Mudou de endereço",
-      className: "bg-amber-100 text-amber-700",
-    },
-    no_longer_vegan: {
-      label: "Sem opções veganas",
-      className: "bg-red-100 text-red-700",
-    },
-  };
+export const STATUS_CONFIG: Record<
+  PlaceStatus,
+  { label: string; className: string }
+> = {
+  pending: {
+    label: "Aguardando aprovação",
+    className: "bg-amber-100 text-amber-700",
+  },
+  rejected: { label: "Não aprovado", className: "bg-red-100 text-red-700" },
+  active: { label: "Ativo", className: "bg-green-100 text-green-700" },
+  closed: { label: "Fechado", className: "bg-red-100 text-red-700" },
+  moved: {
+    label: "Mudou de endereço",
+    className: "bg-amber-100 text-amber-700",
+  },
+  no_longer_vegan: {
+    label: "Sem opções veganas",
+    className: "bg-red-100 text-red-700",
+  },
+};
 
 interface PlaceDetailHeaderProps {
   place: Place;

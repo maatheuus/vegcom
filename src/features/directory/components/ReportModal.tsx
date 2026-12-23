@@ -176,7 +176,7 @@ export function ReportModal({
             aria-label="Informar problema"
           >
             <div className="flex items-center justify-between border-b border-green-100 px-5 py-4">
-              <div className="flex items-center gap-2 text-green-700">
+              <div className="flex items-center gap-2 text-green-500">
                 <AlertTriangle className="h-5 w-5 text-amber-500" aria-hidden />
                 <h2 className="text-base font-semibold">Informar Problema</h2>
               </div>
@@ -193,9 +193,9 @@ export function ReportModal({
             {!hasReceivedReport ? (
               <>
                 <div className="flex-1 overflow-y-auto px-5 py-4">
-                  <p className="mb-1 text-sm text-green-600">
+                  <p className="mb-1 text-sm text-green-200">
                     Relatar problema sobre:{" "}
-                    <strong className="text-green-800">{placeName}</strong>
+                    <strong className="text-green-500">{placeName}</strong>
                   </p>
                   <p className="mb-4 text-xs text-green-500">
                     Selecione o tipo de alteração que deseja sugerir:
@@ -225,13 +225,13 @@ export function ReportModal({
                         >
                           <span
                             className={clsx(
-                              "text-sm font-medium",
-                              isSelected ? "text-green-800" : "text-green-500",
+                              "text-sm text-green-500",
+                              isSelected ? "font-semibold" : "font-medium",
                             )}
                           >
                             {option.label}
                           </span>
-                          <span className="text-xs font-medium text-green-500">
+                          <span className="text-xs font-medium text-green-200">
                             {option.description}
                           </span>
                         </button>
@@ -243,7 +243,7 @@ export function ReportModal({
                     <>
                       <label
                         htmlFor="report-description"
-                        className="mt-4 mb-1.5 block text-xs font-medium text-green-700"
+                        className="mt-4 mb-1.5 block text-xs font-medium text-green-500"
                       >
                         Observações <span className="italic">(opcional)</span>
                       </label>
@@ -267,7 +267,7 @@ export function ReportModal({
                         }
                         onToken={setTurnstileToken}
                       />
-                      <p className="mt-3 text-xs leading-relaxed text-green-600">
+                      <p className="mt-3 text-xs leading-relaxed text-green-200">
                         Usamos um cookie necessário para prevenir fraude neste
                         formulário.{" "}
                         <Link
@@ -286,7 +286,7 @@ export function ReportModal({
                   <button
                     type="button"
                     onClick={handleClose}
-                    className="rounded-xl px-4 py-2 text-sm font-medium text-green-600 transition-colors hover:bg-green-50 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none"
+                    className="rounded-xl px-4 py-2 text-sm font-medium text-green-200 transition-colors hover:bg-green-50 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none"
                   >
                     Cancelar
                   </button>
@@ -313,23 +313,23 @@ export function ReportModal({
                     className="h-14 w-14 text-green-500"
                     aria-hidden
                   />
-                  <p className="text-lg font-semibold text-green-800">
+                  <p className="font-lora text-lg font-bold text-green-500">
                     Relato recebido. Nossa equipe vai verificar.
                   </p>
                 </div>
 
                 {hasFollowedUp ? (
-                  <p className="mt-8 text-center text-sm leading-relaxed text-green-700">
+                  <p className="mt-8 text-center text-sm leading-relaxed text-green-200">
                     {isAuthenticated
                       ? "Vamos avisar você nas notificações quando houver uma atualização."
                       : "Vamos avisar você por email quando houver uma atualização."}
                   </p>
                 ) : (
                   <div className="mt-8 rounded-xl border border-green-100 bg-green-50 p-4">
-                    <h3 className="text-sm font-semibold text-green-800">
+                    <h3 className="text-sm font-bold text-green-500">
                       Quer saber no que deu?
                     </h3>
-                    <p className="mt-1 text-sm leading-relaxed text-green-700">
+                    <p className="mt-1 text-sm leading-relaxed text-green-200">
                       {isAuthenticated
                         ? "A gente te avisa nas notificações quando verificarmos este lugar."
                         : "A gente te avisa por email quando verificarmos este lugar."}
@@ -338,7 +338,7 @@ export function ReportModal({
                     {!isAuthenticated && (
                       <label
                         htmlFor="report-follow-up-email"
-                        className="mt-4 block text-xs font-medium text-green-700"
+                        className="mt-4 block text-xs font-medium text-green-500"
                       >
                         Seu email
                         <input
@@ -353,7 +353,7 @@ export function ReportModal({
                       </label>
                     )}
 
-                    <label className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-green-700">
+                    <label className="mt-4 flex items-start gap-2">
                       <input
                         type="checkbox"
                         checked={hasFollowUpConsent}
@@ -362,8 +362,12 @@ export function ReportModal({
                         }
                         className="accent-accent mt-0.5 size-4 rounded border-green-200 text-green-600 focus:ring-green-500"
                       />
-                      Concordo em receber este único acompanhamento sobre este
-                      relato.
+                      {/* A span, since the map's dialog styles make every label
+                          a bold serif heading. */}
+                      <span className="font-sans text-xs leading-relaxed font-medium text-green-200">
+                        Concordo em receber este único acompanhamento sobre este
+                        relato.
+                      </span>
                     </label>
                   </div>
                 )}
@@ -373,7 +377,7 @@ export function ReportModal({
                     <button
                       type="button"
                       onClick={handleClose}
-                      className="rounded-xl px-4 py-2 text-sm font-medium text-green-600 transition-colors hover:bg-green-50 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none"
+                      className="rounded-xl px-4 py-2 text-sm font-medium text-green-200 transition-colors hover:bg-green-50 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none"
                     >
                       Não, obrigado
                     </button>

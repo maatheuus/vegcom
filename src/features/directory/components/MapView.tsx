@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import type { GeolocationState } from "../hooks/useGeolocation";
 import type { DirectoryEvent, Place } from "../types";
+import type { MapBounds, MapFocusPoint } from "./MapContent";
 
 const MapContent = dynamic(
   () => import("./MapContent").then((m) => ({ default: m.MapContent })),
@@ -32,6 +33,12 @@ interface MapViewProps {
   onLocationPick?: (lat: number, lng: number) => void;
   focusEventsRequest?: number;
   focusPendingRequest?: number;
+  focusUserRequest?: number;
+  focusResultsRequest?: number;
+  bottomInset?: number;
+  focusPoint?: MapFocusPoint | null;
+  onEventSelect?: (event: DirectoryEvent) => void;
+  onBoundsChange?: (bounds: MapBounds) => void;
 }
 
 export function MapView({
@@ -47,6 +54,12 @@ export function MapView({
   onLocationPick,
   focusEventsRequest = 0,
   focusPendingRequest = 0,
+  focusUserRequest = 0,
+  focusResultsRequest = 0,
+  bottomInset,
+  focusPoint,
+  onEventSelect,
+  onBoundsChange,
 }: MapViewProps) {
   return (
     <div className="h-full w-full">
@@ -63,6 +76,12 @@ export function MapView({
         onLocationPick={onLocationPick}
         focusEventsRequest={focusEventsRequest}
         focusPendingRequest={focusPendingRequest}
+        focusUserRequest={focusUserRequest}
+        focusResultsRequest={focusResultsRequest}
+        bottomInset={bottomInset}
+        focusPoint={focusPoint}
+        onEventSelect={onEventSelect}
+        onBoundsChange={onBoundsChange}
       />
     </div>
   );

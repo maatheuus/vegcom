@@ -15,7 +15,12 @@ import { formatDeletionNotice } from "../../utils/rejection";
 import { ActionButton, actionButtonClassName } from "./ActionButton";
 import { EventOwnerMenu } from "./EventOwnerMenu";
 
-const SHORT_MONTH = new Intl.DateTimeFormat("pt-BR", { month: "short" });
+// Event dates come as UTC midnight ("2026-08-11T00:00:00.000Z"), so they are
+// read in UTC; in Brazil's time zone they would show the day before.
+const SHORT_MONTH = new Intl.DateTimeFormat("pt-BR", {
+  month: "short",
+  timeZone: "UTC",
+});
 
 interface EventCardProps {
   event: DirectoryEvent;
@@ -68,13 +73,13 @@ export function EventCard({
     >
       <div className="flex h-16 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-green-100 text-green-500 sm:size-16">
         <strong className="font-lora text-2xl leading-none">
-          {date.getDate()}
+          {date.getUTCDate()}
         </strong>
         <span className="mt-1 text-[10px] font-bold tracking-wider uppercase">
           {SHORT_MONTH.format(date).replace(".", "")}
         </span>
         <span className="text-[9px] leading-none font-semibold text-green-200">
-          {date.getFullYear()}
+          {date.getUTCFullYear()}
         </span>
       </div>
       <div className="min-w-0 flex-1">

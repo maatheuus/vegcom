@@ -20,7 +20,7 @@ export const MONTHS = [
   "Dezembro",
 ];
 
-const getMonth = (date: string) => MONTHS[new Date(date).getMonth() + 1];
+const getMonth = (date: string) => MONTHS[new Date(date).getUTCMonth() + 1];
 const getCity = (location: string) =>
   location.split(",").at(-1)?.trim() || location;
 

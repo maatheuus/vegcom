@@ -2,6 +2,7 @@
 
 import clsx from "clsx";
 import { Navigation } from "lucide-react";
+import { useEffect } from "react";
 import styles from "../../directory.module.css";
 import { haversineDistance } from "../../hooks/haversineDistance";
 import { useIsMobile } from "../../hooks/useIsMobile";
@@ -29,6 +30,15 @@ export function PlaceDetailPanel({
   // A API só devolve locais pendentes/recusados para quem os criou.
   const isOwnDraft =
     place?.status === "pending" || place?.status === "rejected";
+
+  useEffect(() => {
+    if (!place) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [place, onClose]);
 
   return (
     <>

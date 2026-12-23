@@ -24,6 +24,18 @@
   color: var(--atlas-forest);
 }
 
+/* Phones zoom by pinching; the buttons only took room from the map.
+   The attribution sits above the results sheet's peek height. */
+@media (max-width: 767px) {
+  .atlas :global(.leaflet-control-zoom) {
+    display: none;
+  }
+
+  .atlas :global(.leaflet-bottom) {
+    bottom: calc(58px + env(safe-area-inset-bottom));
+  }
+}
+
 .atlas :global(.leaflet-control-zoom a:hover) {
   background: var(--atlas-leaf);
   color: white;

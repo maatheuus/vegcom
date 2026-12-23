@@ -9,7 +9,7 @@ export function DistantEventsNotice({ count, onShow }: DistantEventsNoticeProps)
   const plural = count > 1 ? "s" : "";
 
   return (
-    <div className="pointer-events-none absolute right-20 bottom-4 left-20 z-[1001] sm:right-12 sm:bottom-6 sm:left-auto sm:w-auto sm:max-w-xs">
+    <div className="pointer-events-none absolute right-20 bottom-20 left-20 z-[1001] sm:right-12 sm:left-auto sm:w-auto sm:max-w-xs md:bottom-6">
       <button
         type="button"
         onClick={onShow}

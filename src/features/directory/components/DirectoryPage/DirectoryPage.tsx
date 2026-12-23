@@ -1,5 +1,6 @@
 "use client";
 
+import clsx from "clsx";
 import { MotionConfig } from "framer-motion";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useGeolocation } from "../../hooks/useGeolocation";
@@ -20,6 +21,11 @@ export function DirectoryPage() {
   // Fica aqui para a localização sobreviver à troca de abas.
   const geolocation = useGeolocation();
   const isMapView = activeTab === "map";
+  // Once opened, the map stays mounted (hidden on the events tab) so its zoom,
+  // position and filters are still there when the person comes back.
+  // flow-root keeps the map card's margin inside the wrapper.
+  const [hasOpenedMap, setHasOpenedMap] = useState(isMapView);
+  if (isMapView && !hasOpenedMap) setHasOpenedMap(true);
 
   useLayoutEffect(() => {
     const hasEventFilters = ["month", "city", "up", "past"].some((key) =>
@@ -59,14 +65,18 @@ export function DirectoryPage() {
         onTabChange={handleTabChange}
         isMapView={isMapView && isMapExpanded}
       >
-        {isMapView ? (
-          <MapTab
-            geolocation={geolocation}
-            isExpanded={isMapExpanded}
-            onToggleExpanded={() => setIsMapExpanded((current) => !current)}
-            onViewEvents={handleViewEvents}
-          />
-        ) : (
+        {hasOpenedMap && (
+          <div className={clsx("h-full", isMapView ? "flow-root" : "hidden")}>
+            <MapTab
+              geolocation={geolocation}
+              isExpanded={isMapExpanded}
+              onToggleExpanded={() => setIsMapExpanded((current) => !current)}
+              onViewEvents={handleViewEvents}
+              onOpenAgenda={() => handleTabChange("events")}
+            />
+          </div>
+        )}
+        {!isMapView && (
           <EventsList
             openAddModal={isEventModalRequested}
             onAddModalRequestHandled={() => setIsEventModalRequested(false)}
