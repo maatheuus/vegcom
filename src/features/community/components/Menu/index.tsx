@@ -4,7 +4,6 @@ import { useGetUser } from "@/features/auth/api/queries/getAuthApiClient";
 import { getIncompleteProfileFields } from "@/features/auth/utils";
 import Row from "@/shared/ui/Layout/Helpers/Row";
 import clsx from "clsx";
-import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -47,14 +46,12 @@ export default function Menu() {
 
   return (
     <div className="body__container-lg sticky top-4 z-[99] mx-auto mb-16 h-auto w-full md:mb-18">
-      <motion.nav
+      {/* Mobile height follows the drawer, which animates itself. */}
+      <nav
         ref={navRef}
         id="main-nav"
-        initial={false}
-        animate={{ height: isMenuOpen ? "auto" : "3.625rem" }}
-        transition={{ type: "spring", stiffness: 300, damping: 30, mass: 0.8 }}
         className={clsx(
-          "absolute top-0 right-0 left-0 w-full rounded-2xl bg-green-50/90 backdrop-blur-sm",
+          "absolute top-0 right-0 left-0 w-full rounded-2xl bg-green-50/90 backdrop-blur-sm min-h-[3.625rem] lg:h-[3.625rem]",
           isMenuOpen || hasScrolled ? "shadow-xl" : "",
         )}
       >
@@ -95,7 +92,7 @@ export default function Menu() {
             onLinkClick={() => setIsMenuOpen(false)}
           />
         </div>
-      </motion.nav>
+      </nav>
     </div>
   );
 }

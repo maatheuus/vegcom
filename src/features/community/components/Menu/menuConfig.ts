@@ -2,6 +2,7 @@ import { BrotoCustomIcon } from "@icons";
 import {
   ChefHatIcon,
   LightbulbFilamentIcon,
+  MapTrifoldIcon,
   PlantIcon,
   PlusCircleIcon,
   UserCircleIcon,
@@ -17,6 +18,7 @@ export const menuConfig = {
   brand: { href: "/", logo: "/logo-green.png" },
   centerLinks: [
     { label: "Receitas", href: "/recipes", icon: ChefHatIcon },
+    { label: "Explorar", href: "/explore", icon: MapTrifoldIcon },
     { label: "Nova receita", href: "/new-recipe", icon: PlusCircleIcon },
     { label: "Chat", href: "/chat", icon: BrotoCustomIcon },
     {

@@ -6,6 +6,21 @@ import Link from "next/link";
 import { menuConfig } from "./menuConfig";
 import { cls } from "./shared";
 
+// Same spring the nav used, now on the drawer itself so the items stay
+// clipped while it opens instead of spilling past the nav's background.
+const OPEN_SPRING = {
+  type: "spring",
+  stiffness: 300,
+  damping: 30,
+  mass: 0.8,
+} as const;
+
+const itemMotion = (index: number) => ({
+  initial: { x: -10, opacity: 0 },
+  animate: { x: 0, opacity: 1 },
+  transition: { delay: 0.05 + index * 0.03 },
+});
+
 type DrawerProps = {
   isLoggedIn: boolean;
   isMenuOpen: boolean;
@@ -24,20 +39,15 @@ export function MobileMenuDrawer({
     <AnimatePresence>
       {isMenuOpen && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: "auto", opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }}
+          transition={OPEN_SPRING}
           className="w-full overflow-hidden lg:hidden"
         >
           <div className="flex flex-col gap-y-2 px-2 pt-6 pb-4">
             {centerLinks.map((link, i) => (
-              <motion.div
-                key={link.href}
-                initial={{ x: -10, opacity: 0 }}
-                animate={{ x: 0, opacity: 1 }}
-                transition={{ delay: 0.1 + i * 0.05 }}
-              >
+              <motion.div key={link.href} {...itemMotion(i)}>
                 <Link
                   id={`mobile-nav-link-${link.href.replace("/", "").replace("-", "") || "community"}`}
                   href={link.href}
@@ -52,26 +62,30 @@ export function MobileMenuDrawer({
 
             <div className="my-2 h-px w-full bg-green-200 opacity-50" />
 
-            <Link
-              href={isLoggedIn ? "/account" : "/login"}
-              onClick={onLinkClick}
-              className={cls.mobileLink}
-            >
-              <UserCircleIcon size={22} className="text-green-600" />
-              <span className={cls.mobileLabel}>
-                {isLoggedIn ? "Minha Conta" : "Entrar"}
-              </span>
-            </Link>
-
-            {isLoggedIn && (
-              <button
-                type="button"
-                onClick={handleLogout}
+            <motion.div {...itemMotion(centerLinks.length)}>
+              <Link
+                href={isLoggedIn ? "/account" : "/login"}
+                onClick={onLinkClick}
                 className={cls.mobileLink}
               >
-                <SignOutIcon size={22} className="text-green-600" />
-                <span className={cls.mobileLabel}>Sair</span>
-              </button>
+                <UserCircleIcon size={22} className="text-green-600" />
+                <span className={cls.mobileLabel}>
+                  {isLoggedIn ? "Minha Conta" : "Entrar"}
+                </span>
+              </Link>
+            </motion.div>
+
+            {isLoggedIn && (
+              <motion.div {...itemMotion(centerLinks.length + 1)}>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className={`${cls.mobileLink} w-full`}
+                >
+                  <SignOutIcon size={22} className="text-green-600" />
+                  <span className={cls.mobileLabel}>Sair</span>
+                </button>
+              </motion.div>
             )}
           </div>
         </motion.div>
