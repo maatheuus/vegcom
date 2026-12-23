@@ -1,3 +1,4 @@
+import BackButton from "@/features/recipe-details/BackButton";
 import NewRecipeForm from "@/features/new-recipe/components/NewRecipeForm";
 import RecipeDetailsHeader from "@/features/recipe-details/RecipeDetailsHeader";
 import GtagPageViewConversion from "@/shared/components/GtagPageViewConversion";
@@ -9,6 +10,7 @@ export default function page() {
     <Layout.Default className="style-scrollbar h-auto">
       <GtagPageViewConversion />
       <section className="relative space-y-2 overflow-hidden md:space-y-8">
+        <BackButton />
         <RecipeDetailsHeader title="Nova receita" />
 
         <Suspense fallback={<div className="min-h-[70vh]" />}>

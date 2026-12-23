@@ -4,13 +4,17 @@ import { useNavigationHistory } from "@/shared/providers/NavigationHistoryProvid
 import Button from "@/shared/ui/Button";
 import { CaretLeftIcon } from "@phosphor-icons/react";
 
-export default function BackButton() {
+export default function BackButton({
+  fallback = "/recipes",
+}: {
+  fallback?: string;
+}) {
   const { goBack } = useNavigationHistory();
 
   return (
     <Button
       variant="text"
-      onClick={() => goBack("/recipes")}
+      onClick={() => goBack(fallback)}
       className="w-fit gap-x-2 pl-0 hover:bg-transparent hover:text-green-700"
     >
       <CaretLeftIcon size={20} />

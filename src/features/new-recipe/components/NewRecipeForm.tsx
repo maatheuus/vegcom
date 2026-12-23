@@ -137,7 +137,8 @@ export default function NewRecipeForm({
 
   const goToStep = useCallback(
     (step: number) => {
-      router.push(pathname + "?" + createQueryString("step", String(step)));
+      // replace: browser back leaves the form instead of walking its steps.
+      router.replace(pathname + "?" + createQueryString("step", String(step)));
     },
     [router, pathname, createQueryString],
   );
