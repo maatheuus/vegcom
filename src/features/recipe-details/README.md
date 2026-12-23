@@ -16,7 +16,6 @@ Renders the full detail view for a single recipe at `/recipes/[slug]`.
 
 ```
 recipe-details/
-├── BackButton.tsx              # "Back to recipes" navigation
 ├── RecipeDetailsHeader.tsx     # Recipe title, author, metadata bar
 ├── RowHeaderData.tsx           # Row of metadata chips (meal type, prep time, servings)
 ├── SaveRecipeButton.tsx        # Toggle save state (heart icon, optimistic update)

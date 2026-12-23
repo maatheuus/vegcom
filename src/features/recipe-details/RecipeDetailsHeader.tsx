@@ -4,6 +4,7 @@ import {
   ReviewStatus,
   type DetailedRecipe,
 } from "@/features/recipes/api/types";
+import BackButton from "@/shared/ui/BackButton";
 import Button from "@/shared/ui/Button";
 import Col from "@/shared/ui/Layout/Helpers/Col";
 import Row from "@/shared/ui/Layout/Helpers/Row";
@@ -19,7 +20,6 @@ import {
 } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useGetUser } from "../auth/api/queries/getAuthApiClient";
-import BackButton from "./BackButton";
 import DeleteRecipeButton from "./DeleteRecipeButton";
 import RowHeaderData from "./RowHeaderData";
 import SaveRecipeButton from "./SaveRecipeButton";
@@ -93,7 +93,7 @@ const RecipeDetailsHeader = memo(function RecipeDetailsHeader({
       <div className="grid w-full grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2">
         {isRecipePage && (
           <div className="col-start-1 row-start-1">
-            <BackButton />
+            <BackButton fallback="/recipes" />
           </div>
         )}
 

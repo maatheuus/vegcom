@@ -1,9 +1,8 @@
-import { getPostById } from "@/features/community";
 import { getUserDetails } from "@/features/userProfile/api/userApi";
 import { UserProfileHeader } from "@/features/userProfile/components/UserProfileHeader";
 import UserProfileTabsClient from "@/features/userProfile/components/UserProfileTabsClient";
 import { ApiError } from "@/shared/api/axios/serverFetch";
-import Breadcrumb, { type BreadcrumbItem } from "@/shared/ui/Breadcrumb";
+import BackButton from "@/shared/ui/BackButton";
 import Layout from "@/shared/ui/Layout/";
 import { notFound } from "next/navigation";
 
@@ -12,16 +11,8 @@ interface Props {
   searchParams: Promise<{ from?: string }>;
 }
 
-// Only community post paths are accepted, so the crumb never links to an arbitrary URL.
-const POST_PATH = /^\/community\/(\d+)\/[^/?#]+$/;
-
-async function getOriginCrumb(from?: string): Promise<BreadcrumbItem | null> {
-  const postId = from?.match(POST_PATH)?.[1];
-  if (!from || !postId) return null;
-
-  const post = await getPostById(postId).catch(() => null);
-  return post ? { label: post.postTitle, href: from } : null;
-}
+// Only community post paths are accepted, so Voltar never links to an arbitrary URL.
+const POST_PATH = /^\/community\/\d+\/[^/?#]+$/;
 
 export default async function Page({ params, searchParams }: Props) {
   const { id } = await params;
@@ -34,19 +25,12 @@ export default async function Page({ params, searchParams }: Props) {
   if (!response?.data) notFound();
 
   const user = response.data;
-  const originCrumb = await getOriginCrumb(from);
 
   return (
     <Layout.Default className="style-scrollbar">
       <div className="body__container-lg--no-padding flex w-full min-w-0 flex-col gap-y-5 py-0">
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-y-5 pb-6">
-          <Breadcrumb
-            items={[
-              { label: "Comunidade", href: "/" },
-              ...(originCrumb ? [originCrumb] : []),
-              { label: user.name },
-            ]}
-          />
+          <BackButton fallback={from && POST_PATH.test(from) ? from : "/"} />
           <UserProfileHeader user={user} />
           <UserProfileTabsClient user={user} />
         </div>

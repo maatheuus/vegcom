@@ -1,8 +1,8 @@
 import { getUser } from "@/features/auth/api/queries/getAuthApiServer";
-import BackButton from "@/features/recipe-details/BackButton";
 import NewRecipeForm from "@/features/new-recipe/components/NewRecipeForm";
 import RecipeDetailsHeader from "@/features/recipe-details/RecipeDetailsHeader";
 import { getRecipeBySlug } from "@/features/recipes/api/queries/getRecipesApiServer";
+import BackButton from "@/shared/ui/BackButton";
 import Layout from "@/shared/ui/Layout";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";

@@ -4,9 +4,12 @@ import PostActions from "@/features/communityPost/components/PostActions";
 import PostComments from "@/features/communityPost/components/PostComments";
 import { PostInteractionProvider } from "@/features/communityPost/context/PostInteractionProvider";
 import type { PostComment } from "@/shared";
-import { dateFormatDistanceLocale, safeFormatDistance } from "@/shared/lib/utils";
+import {
+  dateFormatDistanceLocale,
+  safeFormatDistance,
+} from "@/shared/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/Avatar";
-import Breadcrumb from "@/shared/ui/Breadcrumb";
+import BackButton from "@/shared/ui/BackButton";
 import Layout from "@/shared/ui/Layout";
 import Col from "@/shared/ui/Layout/Helpers/Col";
 import Row from "@/shared/ui/Layout/Helpers/Row";
@@ -38,7 +41,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     `Participe da discussão sobre ${post.postTitle} na VegCom, a maior comunidade de veganismo e vegetarianismo do Brasil.`;
 
   const ogImage = post.postContent.postResources?.images?.length
-    ? [{ url: post.postContent.postResources.images[0].src, width: 1200, height: 630 }]
+    ? [
+        {
+          url: post.postContent.postResources.images[0].src,
+          width: 1200,
+          height: 630,
+        },
+      ]
     : [];
 
   return {
@@ -87,7 +96,10 @@ export default async function Page({ params }: Props) {
 
   const authorProfileHref = `/user/${post.user?.id}?from=${encodeURIComponent(`/community/${id}/${slug}`)}`;
 
-  const formattedPostDate = safeFormatDistance(post.postDate, dateFormatDistanceLocale);
+  const formattedPostDate = safeFormatDistance(
+    post.postDate,
+    dateFormatDistanceLocale,
+  );
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -148,10 +160,9 @@ export default async function Page({ params }: Props) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
         />
         <section className="hidden-scrollbar w-full overflow-scroll scroll-auto">
-          <Breadcrumb
-            className="mb-2 md:px-4"
-            items={[{ label: "Comunidade", href: "/" }, { label: post.postTitle }]}
-          />
+          <div className="mb-2 md:px-4">
+            <BackButton />
+          </div>
           <Col className="w-full rounded-2xl border-b border-b-gray-100 py-5 transition-colors md:px-4">
             {/* Header */}
             <Row className="mb-4 w-full justify-between">
