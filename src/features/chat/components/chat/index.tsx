@@ -241,6 +241,9 @@ export default function ChatWindow({
                             : undefined
                         }
                         isRegenerateDisabled={isRegenerateDisabled}
+                        canRateRecipes={
+                          isLastGroup && group.role === "assistant"
+                        }
                       />
                     );
                   })

@@ -71,7 +71,7 @@ export default function ExistingChatPage({ chatId }: Props) {
 
       if (response) {
         const assistantMessage: LastMessage = {
-          id: Date.now() + 1,
+          id: response.messageId ?? Date.now() + 1,
           chatId,
           role: "assistant",
           content: response.messageContent,
@@ -127,7 +127,7 @@ export default function ExistingChatPage({ chatId }: Props) {
 
       if (response) {
         const assistantMessage: LastMessage = {
-          id: Date.now(),
+          id: response.messageId ?? Date.now(),
           chatId,
           role: "assistant",
           content: response.messageContent,

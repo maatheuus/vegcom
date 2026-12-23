@@ -76,7 +76,7 @@ export default function Page() {
                 createdAt: new Date().toISOString(),
               },
               {
-                id: -1,
+                id: metadata.messageId ?? -1,
                 chatId: newChatId,
                 role: "assistant",
                 content: metadata.messageContent,

@@ -1,6 +1,8 @@
+import type { RecipeFeedback as RecipeFeedbackData } from "@/features/chat/api/types";
 import { toast } from "@/shared/hooks/use-toast";
 import Text from "@/shared/ui/Text";
 import {
+  ArrowRightIcon,
   CaretDownIcon,
   CheckIcon,
   ClockIcon,
@@ -12,9 +14,11 @@ import {
   SnowflakeIcon,
   UsersIcon,
 } from "@phosphor-icons/react";
+import Link from "next/link";
 import { useState } from "react";
 import { recipeToPlainText } from "../utils/plainText";
 import PublishRecipeModal from "./PublishRecipeModal";
+import RecipeFeedback from "./RecipeFeedback";
 
 interface Ingredient {
   name: string;
@@ -44,17 +48,24 @@ interface RecipeEmbedProps {
   recipe: GeneratedRecipe;
   messageId?: number;
   recipeIndex?: number;
+  feedback?: RecipeFeedbackData;
+  /** Only the latest reply asks for a rating; older ones just show theirs. */
+  canRate?: boolean;
 }
 
 export default function RecipeEmbed({
   recipe,
   messageId,
   recipeIndex,
+  feedback,
+  canRate = false,
 }: RecipeEmbedProps) {
   const [isCopied, setIsCopied] = useState(false);
   const [areStepsOpen, setAreStepsOpen] = useState(false);
   const [isPublishOpen, setIsPublishOpen] = useState(false);
-  const [isPublished, setIsPublished] = useState(!!recipe.publishedRecipeSlug);
+  const [publishedSlug, setPublishedSlug] = useState(
+    recipe.publishedRecipeSlug,
+  );
 
   const handleCopyRecipe = async () => {
     try {
@@ -246,21 +257,42 @@ export default function RecipeEmbed({
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={() => setIsPublishOpen(true)}
-        disabled={isPublished}
-        className="font-lora flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-green-500 px-4 py-2.5 text-sm font-semibold text-green-50 transition-colors hover:bg-green-600 focus-visible:ring-2 focus-visible:ring-green-200 focus-visible:outline-none disabled:cursor-default disabled:bg-green-100 disabled:text-green-700"
-      >
-        {isPublished ? (
-          <CheckIcon size={16} />
-        ) : (
+      {publishedSlug ? (
+        <div className="flex items-center justify-between gap-3 rounded-lg bg-green-100 py-2 pr-2 pl-3">
+          <span className="font-lora flex items-center gap-1.5 text-sm font-semibold text-green-700">
+            <CheckIcon size={16} />
+            Salva nas suas receitas
+          </span>
+          <Link
+            href={`/recipes/${publishedSlug}`}
+            className="font-lora flex shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-green-800 transition-colors hover:bg-green-50 focus-visible:ring-2 focus-visible:ring-green-200 focus-visible:outline-none"
+          >
+            Ver receita
+            <ArrowRightIcon size={12} weight="bold" />
+          </Link>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setIsPublishOpen(true)}
+          className="font-lora flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-green-500 px-4 py-2.5 text-sm font-semibold text-green-50 transition-colors hover:bg-green-600 focus-visible:ring-2 focus-visible:ring-green-200 focus-visible:outline-none"
+        >
           <PaperPlaneTiltIcon size={16} />
+          Publicar receita
+        </button>
+      )}
+
+      {/* Placeholder messages use ids <= 0 until the server answers. */}
+      {messageId !== undefined &&
+        messageId > 0 &&
+        recipeIndex !== undefined &&
+        (canRate || feedback) && (
+          <RecipeFeedback
+            messageId={messageId}
+            recipeIndex={recipeIndex}
+            initialRating={feedback?.rating}
+          />
         )}
-        {isPublished
-          ? "Receita já salva nas suas receitas"
-          : "Publicar receita"}
-      </button>
 
       {isPublishOpen && (
         <PublishRecipeModal
@@ -272,7 +304,7 @@ export default function RecipeEmbed({
               ? { messageId, recipeIndex }
               : undefined
           }
-          onPublished={() => setIsPublished(true)}
+          onPublished={setPublishedSlug}
         />
       )}
     </div>

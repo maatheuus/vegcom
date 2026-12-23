@@ -4,7 +4,9 @@ import type {
   GetChatByIdResponse,
   GetChatMessageDataPayload,
   GetChatMessageDataResponse,
+  RecipeFeedback,
   SendMessagePayload,
+  SetRecipeFeedbackPayload,
 } from "./types";
 
 const chatApi = {
@@ -53,6 +55,18 @@ const chatApi = {
 
   deleteChat: async (id: number) => {
     const { data } = await api.delete<CreateChatResponse>(`/chat/${id}`);
+    return data;
+  },
+
+  setRecipeFeedback: async ({
+    messageId,
+    recipeIndex,
+    ...body
+  }: SetRecipeFeedbackPayload) => {
+    const { data } = await api.put<{ success: boolean; data: RecipeFeedback }>(
+      `/chat/messages/${messageId}/recipes/${recipeIndex}/feedback`,
+      body,
+    );
     return data;
   },
 };

@@ -4,12 +4,6 @@ import Col from "@/shared/ui/Layout/Helpers/Col";
 import Row from "@/shared/ui/Layout/Helpers/Row";
 import Text from "@/shared/ui/Text";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/shared/ui/Tooltip";
-import {
   ArrowClockwiseIcon,
   CaretLeftIcon,
   CaretRightIcon,
@@ -29,14 +23,20 @@ interface MessageBubbleProps {
   showActions?: boolean;
   onRegenerate?: () => void;
   isRegenerateDisabled?: boolean;
+  /** True for the latest Broto reply: its recipes can be rated. */
+  canRateRecipes?: boolean;
   onShare?: (message: string) => void;
   onCopy?: (message: string) => void;
 }
+
+const actionClass =
+  "font-lora flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-xs text-green-700 transition-colors hover:bg-green-100 hover:text-green-900 focus-visible:ring-2 focus-visible:ring-green-200 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 max-md:p-2.5";
 
 const MessageBubble: React.FC<MessageBubbleProps> = ({
   group,
   onRegenerate,
   isRegenerateDisabled = false,
+  canRateRecipes = false,
 }) => {
   const isUser = group.role === "user";
 
@@ -150,6 +150,11 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                   recipe={recipe}
                   messageId={currentMessage.id}
                   recipeIndex={index}
+                  feedback={currentMessage.recipeFeedbacks?.find(
+                    (item) => item.recipeIndex === index,
+                  )}
+                  // Older versions of a regenerated reply are deleted on the server.
+                  canRate={canRateRecipes && currentIndex === totalVersions - 1}
                 />
               ))}
             </div>
@@ -206,43 +211,41 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
 
             <div className="flex items-center justify-end gap-1">
               {onRegenerate && (
-                <TooltipProvider>
-                  <Tooltip delayDuration={60}>
-                    <TooltipTrigger asChild>
-                      <Button.Icon
-                        onClick={onRegenerate}
-                        disabled={isRegenerateDisabled || totalVersions > 2}
-                        className="rounded p-2.5 text-green-500 transition-colors hover:bg-green-100 disabled:cursor-not-allowed disabled:opacity-40 md:p-1"
-                        variant="text"
-                        icon={<ArrowClockwiseIcon size={16} />}
-                      />
-                    </TooltipTrigger>
-                    <TooltipContent>Regenerar resposta</TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
+                <button
+                  type="button"
+                  onClick={onRegenerate}
+                  disabled={isRegenerateDisabled || totalVersions > 2}
+                  title="Gerar outra resposta"
+                  className={actionClass}
+                >
+                  <ArrowClockwiseIcon size={14} />
+                  <span className="max-md:sr-only">Refazer</span>
+                </button>
               )}
 
-              <Button.Icon
+              <button
+                type="button"
                 onClick={handleCopy}
-                aria-label="Copiar mensagem"
-                className="rounded p-2.5 text-green-500 transition-colors hover:bg-green-100 md:p-1"
-                variant="text"
-                icon={
-                  messageCopied ? (
-                    <CheckIcon size={16} />
-                  ) : (
-                    <CopyIcon size={16} />
-                  )
-                }
-              />
+                className={actionClass}
+              >
+                {messageCopied ? (
+                  <CheckIcon size={14} />
+                ) : (
+                  <CopyIcon size={14} />
+                )}
+                <span className="max-md:sr-only">
+                  {messageCopied ? "Copiado" : "Copiar"}
+                </span>
+              </button>
 
-              <Button.Icon
+              <button
+                type="button"
                 onClick={handleShare}
-                aria-label="Compartilhar mensagem"
-                className="rounded p-2.5 text-green-500 transition-colors hover:bg-green-100 md:p-1"
-                variant="text"
-                icon={<ShareNetworkIcon size={16} />}
-              />
+                className={actionClass}
+              >
+                <ShareNetworkIcon size={14} />
+                <span className="max-md:sr-only">Compartilhar</span>
+              </button>
             </div>
           </div>
         )}
