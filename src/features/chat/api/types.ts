@@ -5,7 +5,7 @@ export interface Metadata {
   error: null | string;
   chatId: number;
   messageContent: string;
-  chatTitle: string;
+  chatTitle: string | null;
 }
 
 export interface SendMessagePayload {

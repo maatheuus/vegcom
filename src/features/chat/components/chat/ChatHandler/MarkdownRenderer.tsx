@@ -1,5 +1,57 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+
+const VEGCOM_HOSTS = [
+  "vegcom.life",
+  "www.vegcom.life",
+  "vegcom.vercel.app",
+];
+
+/** Returns the in-app path for VegCom links, or null for external ones. */
+function getInternalPath(href?: string): string | null {
+  if (!href) return null;
+  if (href.startsWith("/")) return href;
+  try {
+    const url = new URL(href);
+    return VEGCOM_HOSTS.includes(url.hostname)
+      ? `${url.pathname}${url.search}${url.hash}`
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function MarkdownLink({
+  href,
+  className,
+  children,
+}: {
+  href?: string;
+  className: string;
+  children: ReactNode;
+}) {
+  const internalPath = getInternalPath(href);
+  if (internalPath) {
+    return (
+      <Link href={internalPath} className={className}>
+        {children}
+      </Link>
+    );
+  }
+
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={className}
+    >
+      {children}
+    </a>
+  );
+}
 
 interface MarkdownRendererProps {
   content: string;
@@ -72,19 +124,34 @@ export default function MarkdownRenderer({
           ),
           hr: () => <hr className="my-2 border-current opacity-20" />,
           a: ({ href, children }) => (
-            <a
+            <MarkdownLink
               href={href}
-              target="_blank"
-              rel="noopener noreferrer"
               className="underline opacity-80 hover:opacity-100"
             >
               {children}
-            </a>
+            </MarkdownLink>
           ),
           blockquote: ({ children }) => (
             <blockquote className="my-1 border-l-2 border-current pl-2 italic opacity-80">
               {children}
             </blockquote>
+          ),
+          table: ({ children }) => (
+            <div className="my-1 overflow-x-auto">
+              <table className="min-w-full border-collapse text-xs">
+                {children}
+              </table>
+            </div>
+          ),
+          th: ({ children }) => (
+            <th className="border-b border-current px-2 py-1 text-left font-semibold">
+              {children}
+            </th>
+          ),
+          td: ({ children }) => (
+            <td className="border-b border-current/20 px-2 py-1 align-top">
+              {children}
+            </td>
           ),
         }}
       >
@@ -98,7 +165,7 @@ export default function MarkdownRenderer({
       remarkPlugins={[remarkGfm]}
       components={{
         p: ({ children }) => (
-          <p className="font-maitree text-sm leading-relaxed text-green-900 [&+p]:mt-2">
+          <p className="font-maitree text-base leading-relaxed text-green-900 md:text-sm [&+p]:mt-2">
             {children}
           </p>
         ),
@@ -117,7 +184,7 @@ export default function MarkdownRenderer({
           </h2>
         ),
         h3: ({ children }) => (
-          <h3 className="font-lora mt-3 mb-1.5 text-sm font-semibold text-green-900 first:mt-0">
+          <h3 className="font-lora mt-3 mb-1.5 text-base font-semibold text-green-900 first:mt-0 md:text-sm">
             {children}
           </h3>
         ),
@@ -128,7 +195,7 @@ export default function MarkdownRenderer({
           <ol className="my-2 list-decimal space-y-1 pl-5">{children}</ol>
         ),
         li: ({ children }) => (
-          <li className="font-maitree text-sm leading-relaxed text-green-900">
+          <li className="font-maitree text-base leading-relaxed text-green-900 md:text-sm">
             {children}
           </li>
         ),
@@ -154,19 +221,38 @@ export default function MarkdownRenderer({
         ),
         hr: () => <hr className="my-3 border-green-200" />,
         a: ({ href, children }) => (
-          <a
+          <MarkdownLink
             href={href}
-            target="_blank"
-            rel="noopener noreferrer"
             className="text-green-600 underline hover:text-green-800"
           >
             {children}
-          </a>
+          </MarkdownLink>
         ),
         blockquote: ({ children }) => (
           <blockquote className="my-2 border-l-2 border-green-300 pl-3 text-green-700 italic">
             {children}
           </blockquote>
+        ),
+        // Tables scroll sideways instead of stretching the page on mobile.
+        table: ({ children }) => (
+          <div className="my-3 overflow-x-auto rounded-lg border border-green-200">
+            <table className="min-w-full border-collapse text-sm">
+              {children}
+            </table>
+          </div>
+        ),
+        thead: ({ children }) => (
+          <thead className="bg-green-100 text-green-900">{children}</thead>
+        ),
+        th: ({ children }) => (
+          <th className="font-lora px-3 py-2 text-left font-semibold whitespace-nowrap">
+            {children}
+          </th>
+        ),
+        td: ({ children }) => (
+          <td className="font-maitree border-t border-green-100 px-3 py-2 align-top text-green-900">
+            {children}
+          </td>
         ),
       }}
     >

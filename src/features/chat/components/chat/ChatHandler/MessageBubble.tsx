@@ -1,3 +1,4 @@
+import { toast } from "@/shared/hooks/use-toast";
 import Button from "@/shared/ui/Button";
 import Col from "@/shared/ui/Layout/Helpers/Col";
 import Row from "@/shared/ui/Layout/Helpers/Row";
@@ -19,6 +20,7 @@ import {
 import { useEffect, useState } from "react";
 import RecipeEmbed, { type GeneratedRecipe } from "../embeds/RecipeEmbed";
 import type { MessageGroup } from "../utils/groupMessages";
+import { buildChatShareMessage, messageToPlainText } from "../utils/plainText";
 import MarkdownRenderer from "./MarkdownRenderer";
 
 interface MessageBubbleProps {
@@ -46,21 +48,63 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
 
   const currentMessage = group.versions[currentIndex];
   const generatedRecipes = currentMessage.metadata?.recipes as
-    | GeneratedRecipe[]
-    | undefined;
+    GeneratedRecipe[] | undefined;
   const totalVersions = group.versions.length;
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(currentMessage.content);
-    setMessageCopied(true);
-    setTimeout(() => setMessageCopied(false), 2000);
+  const messageText =
+    currentMessage.metadata?.messageContent || currentMessage.content;
+
+  const handleCopy = async () => {
+    const text = isUser
+      ? currentMessage.content
+      : messageToPlainText(messageText, generatedRecipes);
+
+    try {
+      await navigator.clipboard.writeText(text);
+      setMessageCopied(true);
+      setTimeout(() => setMessageCopied(false), 2000);
+      toast({
+        title: "Copiado!",
+        description: generatedRecipes?.length
+          ? "Resposta e receita copiadas para a área de transferência."
+          : "Mensagem copiada para a área de transferência.",
+        variant: "success",
+      });
+    } catch {
+      toast({
+        title: "Não foi possível copiar",
+        description: "Seu navegador bloqueou o acesso à área de transferência.",
+        variant: "destructive",
+      });
+    }
   };
 
-  const handleShare = () => {
-    navigator.share({
-      title: "Conversa com o especialista",
-      text: currentMessage.content,
-    });
+  const handleShare = async () => {
+    const text = buildChatShareMessage(messageText, generatedRecipes);
+    const title =
+      generatedRecipes?.length === 1
+        ? generatedRecipes[0].title
+        : "Dica do Broto · VegCom";
+    // The chat itself is private, so the link points to the site.
+    const url = window.location.origin;
+
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, text, url });
+      } else {
+        await navigator.clipboard.writeText(`${text}\n${url}`);
+        toast({
+          title: "Pronto para compartilhar",
+          description:
+            "Seu navegador não abre o menu de compartilhar, então copiamos o texto.",
+          variant: "success",
+        });
+      }
+    } catch (error) {
+      if ((error as Error).name !== "AbortError") {
+        console.error("Erro ao compartilhar:", error);
+      }
+    }
   };
 
   return (
@@ -68,13 +112,13 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
       className={`gap-3 ${isUser ? "flex-row-reverse" : ""} animate-fadeIn w-full`}
     >
       <Col
-        className={`group relative w-fit max-w-[85%] ${isUser ? "items-end" : "items-start"}`}
+        className={`group relative w-fit ${isUser ? "max-w-[85%] items-end" : "max-w-[85%] items-start max-md:w-full max-md:max-w-full"}`}
       >
         <div
-          className={`relative rounded-2xl px-4 py-3 ${
+          className={`relative rounded-2xl ${
             isUser
-              ? "bg-green-500 text-green-50"
-              : "bg-green-100 text-green-900"
+              ? "bg-green-500 px-4 py-3 text-green-50"
+              : "w-full text-green-900 md:bg-green-100 md:px-4 md:py-3"
           }`}
         >
           {isUser ? (
@@ -105,11 +149,11 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
         </div>
 
         {isUser && (
-          <div className="invisible mt-1 flex h-6 w-full items-center justify-end px-2 opacity-0 transition-all duration-200 select-none group-hover:visible group-hover:opacity-100">
+          <div className="mt-1 flex w-full items-center justify-end px-2 transition-all duration-200 select-none group-hover:visible group-hover:opacity-100 md:h-6 [@media(hover:hover)]:invisible [@media(hover:hover)]:opacity-0">
             <Button.Icon
               onClick={handleCopy}
               aria-label="Copiar mensagem"
-              className="rounded p-1 text-green-500 transition-colors hover:bg-green-100"
+              className="rounded p-2.5 text-green-500 transition-colors hover:bg-green-100 md:p-1"
               variant="text"
               icon={
                 messageCopied ? <CheckIcon size={16} /> : <CopyIcon size={16} />
@@ -119,7 +163,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
         )}
 
         {!isUser && (
-          <div className="mt-1 flex h-6 w-full items-center justify-between px-2 select-none">
+          <div className="mt-1 flex w-full items-center justify-between select-none md:h-6 md:px-2">
             {totalVersions > 1 ? (
               <div className="flex items-center gap-2 text-xs font-bold text-green-700">
                 <button
@@ -128,7 +172,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                   }
                   disabled={currentIndex === 0}
                   aria-label="Versão anterior"
-                  className="rounded-full p-1 transition-colors hover:bg-green-100 hover:text-green-900 disabled:cursor-not-allowed disabled:opacity-30"
+                  className="rounded-full p-2.5 transition-colors hover:bg-green-100 hover:text-green-900 disabled:cursor-not-allowed disabled:opacity-30 md:p-1"
                 >
                   <CaretLeftIcon size={14} weight="bold" />
                 </button>
@@ -145,7 +189,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                   }
                   disabled={currentIndex === totalVersions - 1}
                   aria-label="Próxima versão"
-                  className="rounded-full p-1 transition-colors hover:bg-green-100 hover:text-green-900 disabled:cursor-not-allowed disabled:opacity-30"
+                  className="rounded-full p-2.5 transition-colors hover:bg-green-100 hover:text-green-900 disabled:cursor-not-allowed disabled:opacity-30 md:p-1"
                 >
                   <CaretRightIcon size={14} weight="bold" />
                 </button>
@@ -160,7 +204,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                       <Button.Icon
                         onClick={onRegenerate}
                         disabled={isRegenerateDisabled || totalVersions > 2}
-                        className="rounded p-1 text-green-500 transition-colors hover:bg-green-100 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="rounded p-2.5 text-green-500 transition-colors hover:bg-green-100 disabled:cursor-not-allowed disabled:opacity-40 md:p-1"
                         variant="text"
                         icon={<ArrowClockwiseIcon size={16} />}
                       />
@@ -173,7 +217,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
               <Button.Icon
                 onClick={handleCopy}
                 aria-label="Copiar mensagem"
-                className="rounded p-1 text-green-500 transition-colors hover:bg-green-100"
+                className="rounded p-2.5 text-green-500 transition-colors hover:bg-green-100 md:p-1"
                 variant="text"
                 icon={
                   messageCopied ? (
@@ -187,7 +231,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
               <Button.Icon
                 onClick={handleShare}
                 aria-label="Compartilhar mensagem"
-                className="rounded p-1 text-green-500 transition-colors hover:bg-green-100"
+                className="rounded p-2.5 text-green-500 transition-colors hover:bg-green-100 md:p-1"
                 variant="text"
                 icon={<ShareNetworkIcon size={16} />}
               />

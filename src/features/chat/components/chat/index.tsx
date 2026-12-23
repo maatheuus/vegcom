@@ -19,9 +19,11 @@ import {
   LockIcon,
   PaperPlaneRightIcon,
 } from "@phosphor-icons/react";
+import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import MarkdownRenderer from "./ChatHandler/MarkdownRenderer";
 import MessageBubble from "./ChatHandler/MessageBubble";
 import { groupMessages } from "./utils/groupMessages";
 
@@ -29,6 +31,8 @@ interface ChatWindowProps {
   messages: LastMessage[];
   isLoading?: boolean;
   isGenerating?: boolean;
+  /** Text of the answer still being generated (streamed). */
+  streamingContent?: string;
   onSendMessage: (content: string) => Promise<void>;
   onRegenerate?: () => void;
   isRegenerateDisabled?: boolean;
@@ -41,6 +45,7 @@ export default function ChatWindow({
   messages,
   isLoading = false,
   isGenerating = false,
+  streamingContent = "",
   onSendMessage,
   onRegenerate,
   isRegenerateDisabled = false,
@@ -64,6 +69,8 @@ export default function ChatWindow({
   const lastMessageCountRef = useRef(0);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const isEndVisibleRef = useRef(true);
+  // While the smooth scroll runs, the scroll handler would show the button again.
+  const isAutoScrollingRef = useRef(false);
 
   const groupedMessages = groupMessages(messages);
 
@@ -72,6 +79,8 @@ export default function ChatWindow({
   };
 
   const scrollToBottom = useCallback(() => {
+    // Already at the bottom there is no scroll event to clear the flag.
+    isAutoScrollingRef.current = !isEndVisibleRef.current;
     messagesEndRef.current?.scrollIntoView({
       behavior: "smooth",
       block: "end",
@@ -99,18 +108,32 @@ export default function ChatWindow({
       isEndVisibleRef.current = isAtBottom;
 
       if (isAtBottom) {
+        isAutoScrollingRef.current = false;
         setShowScrollButton(false);
         setHasNewMessages(false);
-      } else {
+      } else if (!isAutoScrollingRef.current) {
         setShowScrollButton(true);
       }
     };
 
+    // The user taking over the scroll cancels the auto scroll.
+    const cancelAutoScroll = () => {
+      isAutoScrollingRef.current = false;
+    };
+
     container.addEventListener("scroll", handleScroll);
+    container.addEventListener("wheel", cancelAutoScroll, { passive: true });
+    container.addEventListener("touchstart", cancelAutoScroll, {
+      passive: true,
+    });
 
     handleScroll();
 
-    return () => container.removeEventListener("scroll", handleScroll);
+    return () => {
+      container.removeEventListener("scroll", handleScroll);
+      container.removeEventListener("wheel", cancelAutoScroll);
+      container.removeEventListener("touchstart", cancelAutoScroll);
+    };
   }, [containerEl]);
 
   useEffect(() => {
@@ -129,6 +152,12 @@ export default function ChatWindow({
     }
     lastMessageCountRef.current = newCount;
   }, [messages?.length]);
+
+  useEffect(() => {
+    if (streamingContent && isEndVisibleRef.current) {
+      messagesEndRef.current?.scrollIntoView({ block: "end" });
+    }
+  }, [streamingContent]);
 
   useEffect(() => {
     if (promptParam) {
@@ -213,27 +242,47 @@ export default function ChatWindow({
                   })
                 )}
 
-                {isGenerating && <LoadingDots haveBackground />}
+                {isGenerating && streamingContent ? (
+                  <div className="animate-fadeIn w-full md:max-w-[85%]">
+                    <div className="w-full rounded-2xl text-green-900 md:w-fit md:bg-green-100 md:px-4 md:py-3">
+                      <MarkdownRenderer content={streamingContent} />
+                    </div>
+                    <LoadingDots className="px-0 md:px-4" />
+                  </div>
+                ) : (
+                  isGenerating && <LoadingDots haveBackground />
+                )}
               </div>
               <div ref={messagesEndRef} />
             </div>
 
-            {showScrollButton && (
-              <div className="absolute bottom-4 left-1/2 z-10 -translate-x-1/2">
-                <button
-                  onClick={scrollToBottom}
-                  className="animate-slideUp relative cursor-pointer rounded-full border border-green-500 bg-green-50 p-2.5 shadow-lg transition-all hover:scale-105"
-                >
-                  <ArrowRightIcon className="size-4 rotate-90 text-green-500" />
-                  {hasNewMessages && (
-                    <div className="absolute -top-1 -right-1 flex h-3 w-3">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75"></span>
-                      <span className="relative inline-flex h-3 w-3 rounded-full bg-red-500"></span>
-                    </div>
-                  )}
-                </button>
-              </div>
-            )}
+            <div className="absolute right-3 bottom-3 z-10 md:right-auto md:bottom-4 md:left-1/2 md:-translate-x-1/2">
+              <AnimatePresence>
+                {showScrollButton && (
+                  <motion.button
+                    key="scroll-to-bottom"
+                    onClick={scrollToBottom}
+                    aria-label="Ir para a última mensagem"
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 48 }}
+                    transition={{ duration: 0.25, ease: "easeOut" }}
+                    className="relative flex size-10 cursor-pointer items-center justify-center rounded-full border border-green-500 bg-green-50 shadow-lg"
+                  >
+                    <ArrowRightIcon
+                      size={16}
+                      className="rotate-90 text-green-500"
+                    />
+                    {hasNewMessages && (
+                      <div className="absolute -top-1 -right-1 flex h-3 w-3">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75"></span>
+                        <span className="relative inline-flex h-3 w-3 rounded-full bg-red-500"></span>
+                      </div>
+                    )}
+                  </motion.button>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
 
           <div className="mx-auto mb-2 w-full max-w-4xl space-y-1.5 md:space-y-4">
@@ -293,7 +342,7 @@ export default function ChatWindow({
                       : "Digite sua mensagem..."
                   }
                   disabled={(isGenerating && !onCancel) || isLimitReached}
-                  className="style-scrollbar font-lora my-auto max-h-[200px] w-full flex-1 resize-none overflow-y-auto bg-transparent px-2 text-sm text-green-500 placeholder:text-green-200 focus:ring-0 focus:outline-none disabled:cursor-not-allowed md:max-h-[400px] md:text-base"
+                  className="style-scrollbar font-lora my-auto max-h-[200px] w-full flex-1 resize-none overflow-y-auto bg-transparent px-2 text-base text-green-500 placeholder:text-green-200 focus:ring-0 focus:outline-none disabled:cursor-not-allowed md:max-h-[400px]"
                   rows={1}
                 />
               </div>

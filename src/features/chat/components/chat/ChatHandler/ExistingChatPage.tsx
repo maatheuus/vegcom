@@ -9,7 +9,7 @@ import type {
   LastMessage,
 } from "@/features/chat/api/types";
 import {
-  useGenerateResponse,
+  useGenerateResponseStream,
   useGetUsageStats,
 } from "@/shared/api/ai/queries/getAiApiClient";
 import Col from "@/shared/ui/Layout/Helpers/Col";
@@ -25,12 +25,16 @@ export default function ExistingChatPage({ chatId }: Props) {
   const queryClient = useQueryClient();
   const { data: chat, isLoading } = useGetChatById(chatId);
   const { mutateAsync: generateResponse, isPending: isGenerating } =
-    useGenerateResponse();
+    useGenerateResponseStream();
   const { data: usageStats } = useGetUsageStats();
 
   const [pendingUserMessage, setPendingUserMessage] =
     useState<LastMessage | null>(null);
   const [regenerateCount, setRegenerateCount] = useState(0);
+  const [streamingContent, setStreamingContent] = useState("");
+
+  const appendStreamingContent = (text: string) =>
+    setStreamingContent((current) => current + text);
 
   const messages = chat?.data.messages || [];
 
@@ -62,6 +66,7 @@ export default function ExistingChatPage({ chatId }: Props) {
       const response = await generateResponse({
         query: content,
         chatId,
+        onDelta: appendStreamingContent,
       });
 
       if (response) {
@@ -98,6 +103,8 @@ export default function ExistingChatPage({ chatId }: Props) {
     } catch (error) {
       console.error("Erro ao enviar mensagem:", error);
       setPendingUserMessage(null);
+    } finally {
+      setStreamingContent("");
     }
   };
 
@@ -115,6 +122,7 @@ export default function ExistingChatPage({ chatId }: Props) {
         query: lastUserMessage.content,
         chatId,
         isRegeneration: true,
+        onDelta: appendStreamingContent,
       });
 
       if (response) {
@@ -160,6 +168,8 @@ export default function ExistingChatPage({ chatId }: Props) {
       }
     } catch (error) {
       console.error("Erro ao regenerar mensagem:", error);
+    } finally {
+      setStreamingContent("");
     }
   };
 
@@ -174,6 +184,7 @@ export default function ExistingChatPage({ chatId }: Props) {
         messages={displayMessages}
         isLoading={isLoading}
         isGenerating={isGenerating}
+        streamingContent={streamingContent}
         onSendMessage={handleSendMessage}
         onRegenerate={handleRegenerateLastMessage}
         isRegenerateDisabled={regenerateCount >= 2}

@@ -31,8 +31,8 @@ export default function ChatWorkspace({ children }: ChatWorkspaceProps) {
 
   return (
     <Layout.Default className="h-full" noFooter>
-      <Col className="relative min-h-0 flex-1 pb-3 md:pb-4">
-        <div className="flex min-h-0 w-full flex-1 overflow-hidden rounded-lg border border-green-500">
+      <Col className="relative min-h-0 flex-1 pb-3 max-md:-mx-5 md:pb-4">
+        <div className="flex min-h-0 w-full flex-1 overflow-hidden border-t border-green-500/20 md:rounded-lg md:border md:border-green-500">
           <div className="hidden border-r border-green-500/20 lg:flex lg:w-72 lg:shrink-0 lg:flex-col">
             <ChatHistorySidebar />
           </div>

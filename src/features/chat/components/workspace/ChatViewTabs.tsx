@@ -43,6 +43,8 @@ export default function ChatViewTabs({
             key={key}
             onClick={() => onViewChange(key)}
             type="button"
+            aria-label={label}
+            aria-pressed={activeView === key}
             className={clsx(
               "flex cursor-pointer items-center gap-x-1.5 rounded-full px-3 py-1.5 transition-all duration-200",
               activeView === key ? "bg-green-50" : "hover:bg-green-600",
