@@ -7,11 +7,18 @@ export interface CommentInputHandle {
   insertMention: (username: string) => void;
 }
 
+export interface ReplyTarget {
+  commentId: number | string;
+  username: string;
+}
+
 interface PostInteractionContextType {
   isCommentOpen: boolean;
   setIsCommentOpen: (value: boolean) => void;
   commentInputRef: React.RefObject<CommentInputHandle | null>;
-  handleReplyTo: (username: string) => void;
+  replyTarget: ReplyTarget | null;
+  clearReplyTarget: () => void;
+  handleReplyTo: (target: ReplyTarget) => void;
 }
 
 export const PostInteractionContext = createContext<

@@ -40,6 +40,7 @@ export interface PostComment {
   commentContent: string;
   likes?: string[];
   likesCount: number;
+  replies?: PostComment[];
 }
 
 export interface PostCardDataProps {

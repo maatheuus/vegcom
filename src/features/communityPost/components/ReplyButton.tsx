@@ -5,12 +5,13 @@ import clsx from "clsx";
 import { useRouter } from "next/navigation";
 
 interface Props {
+  commentId: number | string;
   username: string;
   isAuthenticated?: boolean;
   className?: string;
 }
 
-export default function ReplyButton({ username, isAuthenticated, className }: Props) {
+export default function ReplyButton({ commentId, username, isAuthenticated, className }: Props) {
   const { handleReplyTo } = usePostInteraction();
   const router = useRouter();
 
@@ -21,7 +22,7 @@ export default function ReplyButton({ username, isAuthenticated, className }: Pr
           router.push("/login");
           return;
         }
-        handleReplyTo(username);
+        handleReplyTo({ commentId, username });
       }}
       className={clsx(
         "text-[14px] font-maitree font-medium text-green-500/70 transition-colors hover:text-green-500",

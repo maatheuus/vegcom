@@ -18,6 +18,7 @@ import Col from "@/shared/ui/Layout/Helpers/Col";
 import Row from "@/shared/ui/Layout/Helpers/Row";
 import LinkPreviewList from "@/shared/ui/PreviewLinks/LinkPreviewList";
 import Text from "@/shared/ui/Text";
+import { buildPostShareMessage } from "@/features/community/utils/buildPostShareMessage";
 import { slugify } from "@/shared/utils";
 import {
   BookmarkIcon,
@@ -139,17 +140,14 @@ export default function PostCardRoot({
 
     const url = `${window.location.origin}${postUrl}`;
 
-    const summary =
-      data.postContent.postResources.content.length > 150
-        ? `${data.postContent.postResources.content.substring(0, 150)}...`
-        : data.postContent.postResources.content;
-
-    const hashtags =
-      data.postTags.map((tag) => `#${tag.replace(/\s+/g, "")}`).join(" ") || "";
-
     const shareData = {
       title: data.postTitle,
-      text: `Confira este post de ${data.user?.name}: "${data.postTitle}"\n\n${summary}\n\n${hashtags}\n`,
+      text: buildPostShareMessage({
+        title: data.postTitle,
+        authorName: data.user?.name,
+        content: data.postContent.postResources?.content,
+        tags: data.postTags,
+      }),
       url,
     };
 
@@ -157,7 +155,7 @@ export default function PostCardRoot({
       if (navigator.share) {
         await navigator.share(shareData);
       } else {
-        await navigator.clipboard.writeText(`${shareData.text} ${url}`);
+        await navigator.clipboard.writeText(`${shareData.text}\n${url}`);
         toast({
           title: "Sucesso",
           description: "Link e resumo copiados para a área de transferência!",
