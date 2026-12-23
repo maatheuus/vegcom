@@ -21,7 +21,7 @@ communityPost/
 │   ├── CommentComposer.tsx     # Rich text input for writing a new comment/reply
 │   ├── MentionList.tsx         # @mention suggestion dropdown in the composer
 │   ├── ReplyButton.tsx         # Inline reply trigger on a comment
-│   └── BackToCommunityButton.tsx # Navigation back to the feed
+│   └── (breadcrumb: @/shared/ui/Breadcrumb)
 ├── context/
 │   ├── PostInteractionContext.tsx  # Context type and hook definition
 │   └── PostInteractionProvider.tsx # Provider — holds liked state, comment count
