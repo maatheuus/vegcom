@@ -27,6 +27,7 @@ import { EventsEmptyState, EventsLoading } from "./EventsEmptyState";
 interface EventsListProps {
   geolocation: ReturnType<typeof useGeolocation>;
   onViewOnMap: () => void;
+  onViewEventOnMap: (event: DirectoryEvent) => void;
   openAddModal?: boolean;
   onAddModalRequestHandled?: () => void;
 }
@@ -34,6 +35,7 @@ interface EventsListProps {
 export function EventsList({
   geolocation,
   onViewOnMap,
+  onViewEventOnMap,
   openAddModal = false,
   onAddModalRequestHandled,
 }: EventsListProps) {
@@ -43,7 +45,8 @@ export function EventsList({
   const { data: user } = useGetUser();
   const [query, setQuery] = useState(() => searchParams.get("search") ?? "");
   const [when, setWhen] = useState(() => readWhen(searchParams.get("when")));
-  const [isPastOpen, setIsPastOpen] = useState(false);
+  // null: follows the search (opens when only past events match).
+  const [isPastOpen, setIsPastOpen] = useState<boolean | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<DirectoryEvent | null>(null);
   const [eventToDelete, setEventToDelete] = useState<DirectoryEvent | null>(
@@ -53,6 +56,10 @@ export function EventsList({
     event: DirectoryEvent;
     isPast: boolean;
   } | null>(null);
+  // An event link (?event=id) opens that event once the lists have loaded.
+  const [linkedEventId, setLinkedEventId] = useState(() =>
+    searchParams.get("event"),
+  );
   const position = geolocation.position;
   // Beyond phones the chosen event shows beside the list, not in a sheet.
   const isWide = !useIsMobile();
@@ -67,8 +74,9 @@ export function EventsList({
     replaceUrlParams({
       search: query.trim() || null,
       when: when === "all" ? null : when,
+      event: viewing ? String(viewing.event.id) : linkedEventId,
     });
-  }, [query, when]);
+  }, [query, when, viewing, linkedEventId]);
 
   const upcomingEvents =
     upcoming.data?.pages.flatMap((page) => page.data) ?? [];
@@ -89,6 +97,28 @@ export function EventsList({
   const hasAnyEvent = upcomingEvents.length > 0 || pastEvents.length > 0;
   const hasFilters = query.trim() !== "" || when !== "all";
   const isWaitingForLocation = when === "near" && position === null;
+  const onlyPastMatches =
+    hasFilters &&
+    visibleUpcoming.length === 0 &&
+    pendingEvents.length === 0 &&
+    visiblePast.length > 0;
+  const showPast = isPastOpen ?? onlyPastMatches;
+
+  if (linkedEventId && !upcoming.isLoading && !past.isLoading) {
+    setLinkedEventId(null);
+    const upcomingMatch = upcomingEvents.find(
+      (event) => String(event.id) === linkedEventId,
+    );
+    const pastMatch = pastEvents.find(
+      (event) => String(event.id) === linkedEventId,
+    );
+    if (upcomingMatch) setViewing({ event: upcomingMatch, isPast: false });
+    else if (pastMatch) {
+      setViewing({ event: pastMatch, isPast: true });
+      setIsPastOpen(true);
+    }
+  }
+
   const firstEvent = pendingEvents[0] ?? visibleUpcoming[0];
   const shown =
     viewing ?? (firstEvent ? { event: firstEvent, isPast: false } : null);
@@ -131,6 +161,12 @@ export function EventsList({
     ));
 
   const openAddEvent = () => setIsAddModalOpen(true);
+
+  // Only upcoming events are on the map.
+  const viewOnMapFor = (target: { event: DirectoryEvent; isPast: boolean }) =>
+    !target.isPast && target.event.lat != null && target.event.lng != null
+      ? () => onViewEventOnMap(target.event)
+      : undefined;
 
   return (
     <div className="hidden-scrollbar h-full overflow-y-auto bg-green-50 px-4 pb-8 sm:px-8">
@@ -177,12 +213,15 @@ export function EventsList({
                 />
               ) : (
                 visibleUpcoming.length === 0 &&
+                pendingEvents.length === 0 &&
                 hasFilters && (
                   <div className="flex flex-col items-start gap-2 rounded-2xl border border-green-100 bg-white px-4 py-3">
                     <p className="text-sm text-green-500">
-                      {query.trim()
-                        ? `Nada encontrado para “${query.trim()}”.`
-                        : "Nenhum evento com esse filtro."}
+                      {onlyPastMatches
+                        ? `Nenhum evento por vir${query.trim() ? ` para “${query.trim()}”` : " com esse filtro"}. ${visiblePast.length === 1 ? "1 que já aconteceu combina" : `${visiblePast.length} que já aconteceram combinam`}, logo abaixo.`
+                        : query.trim()
+                          ? `Nada encontrado para “${query.trim()}”.`
+                          : "Nenhum evento com esse filtro."}
                     </p>
                     <button
                       type="button"
@@ -219,20 +258,20 @@ export function EventsList({
                 <section className="border-t border-green-100 pt-4">
                   <button
                     type="button"
-                    aria-expanded={isPastOpen}
-                    onClick={() => setIsPastOpen((current) => !current)}
+                    aria-expanded={showPast}
+                    onClick={() => setIsPastOpen(!showPast)}
                     className="flex min-h-10 w-full items-center justify-between gap-3 text-left text-sm font-bold text-green-200 transition-colors hover:text-green-500"
                   >
                     Eventos que já aconteceram · {visiblePast.length}
                     <ChevronDown
                       className={clsx(
                         "size-4 transition-transform duration-200",
-                        isPastOpen && "rotate-180",
+                        showPast && "rotate-180",
                       )}
                       aria-hidden
                     />
                   </button>
-                  {isPastOpen && (
+                  {showPast && (
                     <div className="mt-3 flex flex-col gap-6 opacity-75">
                       {renderGroups(visiblePast, true)}
                       {past.hasNextPage && (
@@ -256,7 +295,11 @@ export function EventsList({
                 <h2 className="font-maitree mb-3 px-2 text-xl leading-snug font-bold break-words text-green-500">
                   {shown.event.title}
                 </h2>
-                <EventDetails event={shown.event} isPast={shown.isPast} />
+                <EventDetails
+                  event={shown.event}
+                  isPast={shown.isPast}
+                  onViewOnMap={viewOnMapFor(shown)}
+                />
               </aside>
             )}
           </div>
@@ -274,6 +317,7 @@ export function EventsList({
         event={isWide ? null : (viewing?.event ?? null)}
         isPast={viewing?.isPast ?? false}
         onClose={() => setViewing(null)}
+        onViewOnMap={viewing ? viewOnMapFor(viewing) : undefined}
       />
       <DeleteEventDialog
         event={eventToDelete}

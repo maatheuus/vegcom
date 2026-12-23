@@ -5,7 +5,7 @@ import { MotionConfig } from "framer-motion";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useGeolocation } from "../../hooks/useGeolocation";
 import { useUrlParams } from "../../hooks/useUrlParams";
-import type { Tab } from "../../types";
+import type { DirectoryEvent, Tab } from "../../types";
 import { DirectoryLayout } from "../DirectoryLayout/DirectoryLayout";
 import { EventsList } from "../EventsList/EventsList";
 import { MapTab } from "./MapTab";
@@ -19,6 +19,10 @@ export function DirectoryPage() {
   const [isMapExpanded, setIsMapExpanded] = useState(false);
   const [isEventModalRequested, setIsEventModalRequested] = useState(false);
   const [showEventsRequest, setShowEventsRequest] = useState(0);
+  const [focusEventRequest, setFocusEventRequest] = useState<{
+    event: DirectoryEvent;
+    request: number;
+  } | null>(null);
   // Fica aqui para a localização sobreviver à troca de abas.
   const geolocation = useGeolocation();
   const isMapView = activeTab === "map";
@@ -29,7 +33,7 @@ export function DirectoryPage() {
   if (isMapView && !hasOpenedMap) setHasOpenedMap(true);
 
   useLayoutEffect(() => {
-    const hasEventFilters = ["search", "when"].some((key) =>
+    const hasEventFilters = ["search", "when", "event"].some((key) =>
       searchParams.has(key),
     );
 
@@ -78,6 +82,7 @@ export function DirectoryPage() {
               onViewEvents={handleViewEvents}
               onOpenAgenda={() => handleTabChange("events")}
               showEventsRequest={showEventsRequest}
+              focusEventRequest={focusEventRequest}
             />
           </div>
         )}
@@ -87,7 +92,14 @@ export function DirectoryPage() {
             onViewOnMap={() => {
               setShowEventsRequest((current) => current + 1);
               // In the same URL update: a separate one would be overwritten.
-              handleTabChange("map", { show: "events" });
+              handleTabChange("map", { show: "events", event: null });
+            }}
+            onViewEventOnMap={(event) => {
+              setFocusEventRequest((current) => ({
+                event,
+                request: (current?.request ?? 0) + 1,
+              }));
+              handleTabChange("map", { show: "events", event: null });
             }}
             openAddModal={isEventModalRequested}
             onAddModalRequestHandled={() => setIsEventModalRequested(false)}

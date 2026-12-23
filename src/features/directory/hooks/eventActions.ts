@@ -61,20 +61,22 @@ export function addToCalendar(event: DirectoryEvent) {
 export async function shareEvent(event: DirectoryEvent) {
   const details = [
     event.title,
-    `Data: ${new Date(event.date).toLocaleDateString("pt-BR")}`,
+    // Dates come as UTC midnight: read in UTC, or Brazil shows the day before.
+    `Data: ${new Date(event.date).toLocaleDateString("pt-BR", { timeZone: "UTC" })}`,
     `Local: ${event.location}`,
     ...(event.description ? [`Sobre o evento: ${event.description}`] : []),
   ];
-  const text = `Confira este evento na VegCom!\n\n${details.join("\n")}`;
+  const moreInfo = event.link ? `\n\nMais informações: ${event.link}` : "";
+  const text = `Confira este evento na VegCom!\n\n${details.join("\n")}${moreInfo}`;
+  // Opens this event in the agenda.
+  const url = `${window.location.origin}/explore?event=${event.id}`;
 
   try {
     if (navigator.share) {
-      await navigator.share({ title: event.title, text, url: event.link });
+      await navigator.share({ title: event.title, text, url });
       return;
     }
-    await navigator.clipboard.writeText(
-      event.link ? `${text}\n\nMais informações: ${event.link}` : text,
-    );
+    await navigator.clipboard.writeText(`${text}\n\n${url}`);
     toast({
       variant: "success",
       title: "Link copiado",

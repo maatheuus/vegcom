@@ -28,13 +28,14 @@ const BRAZIL_MAX_BOUNDS = BRAZIL_BOUNDS.pad(0.8);
  * Enquadra o Brasil preenchendo a tela (`inside`), em vez de caber inteiro nela:
  * em telas estreitas o "caber inteiro" sobrava muito continente em volta.
  */
-function fitBrazil(map: L.Map): boolean {
+function fitBrazil(map: L.Map, moveView = true): boolean {
   const size = map.getSize();
   if (size.x < 2 || size.y < 2) return false;
 
   const zoom = Math.max(0, map.getBoundsZoom(BRAZIL_BOUNDS, true) - 1);
 
-  map.setView(BRAZIL_BOUNDS.getCenter(), zoom, { animate: false });
+  if (moveView)
+    map.setView(BRAZIL_BOUNDS.getCenter(), zoom, { animate: false });
   map.setMinZoom(zoom);
   return true;
 }
@@ -110,6 +111,10 @@ export function MapContent({
   onEventSelect,
   onBoundsChange,
 }: MapContentProps) {
+  // Once a link or "Ver no mapa" has flown to a point, the automatic
+  // first view (Brazil, the person's city) must not move the map away.
+  const hasFocusedPoint = useRef(false);
+
   return (
     <MapContainer
       bounds={BRAZIL_BOUNDS}
@@ -155,6 +160,7 @@ export function MapContent({
         userPosition={userPosition}
         geoState={geoState}
         focusUserRequest={focusUserRequest}
+        hasFocusedPoint={hasFocusedPoint}
       />
       <EventsViewController events={events} request={focusEventsRequest} />
       <ResultsViewController
@@ -163,7 +169,11 @@ export function MapContent({
         request={focusResultsRequest}
         bottomInset={bottomInset}
       />
-      <FocusPointController point={focusPoint} bottomInset={bottomInset} />
+      <FocusPointController
+        point={focusPoint}
+        bottomInset={bottomInset}
+        hasFocusedPoint={hasFocusedPoint}
+      />
       {onBoundsChange && <BoundsReporter onChange={onBoundsChange} />}
       <PendingCoordsController
         coords={pendingCoords}
@@ -275,9 +285,11 @@ const TOP_OVERLAY_HEIGHT = 120;
 function FocusPointController({
   point,
   bottomInset,
+  hasFocusedPoint,
 }: {
   point: MapFocusPoint | null;
   bottomInset: number;
+  hasFocusedPoint: React.RefObject<boolean>;
 }) {
   const map = useMap();
   const handledRequest = useRef(0);
@@ -285,6 +297,9 @@ function FocusPointController({
   useEffect(() => {
     if (!point || point.request === handledRequest.current) return;
     handledRequest.current = point.request;
+    hasFocusedPoint.current = true;
+    // The map may have just come back from the hidden agenda tab.
+    map.invalidateSize({ animate: false });
 
     const zoom = Math.max(map.getZoom(), point.minZoom);
     const offsetY = (map.getSize().y * bottomInset - TOP_OVERLAY_HEIGHT) / 2;
@@ -293,7 +308,7 @@ function FocusPointController({
       zoom,
     );
     map.flyTo(center, zoom, { duration: 0.8 });
-  }, [bottomInset, map, point]);
+  }, [bottomInset, hasFocusedPoint, map, point]);
 
   return null;
 }
@@ -385,10 +400,12 @@ function InitialViewController({
   userPosition,
   geoState,
   focusUserRequest,
+  hasFocusedPoint,
 }: {
   userPosition: [number, number] | null;
   geoState: GeolocationState;
   focusUserRequest: number;
+  hasFocusedPoint: React.RefObject<boolean>;
 }) {
   const map = useMap();
   const hasCenteredOnUser = useRef(false);
@@ -411,17 +428,20 @@ function InitialViewController({
       }
       wasHidden.current = false;
       if (!hasCenteredOnUser.current) {
-        hasFittedBrazil.current = fitBrazil(map) || hasFittedBrazil.current;
+        hasFittedBrazil.current =
+          fitBrazil(map, !hasFocusedPoint.current) || hasFittedBrazil.current;
       }
     });
     observer.observe(map.getContainer());
     return () => observer.disconnect();
-  }, [map]);
+  }, [hasFocusedPoint, map]);
 
   useEffect(() => {
     if (geoState === "success" && userPosition && !hasCenteredOnUser.current) {
       hasCenteredOnUser.current = true;
-      map.flyTo(userPosition, USER_ZOOM, { duration: 1.4 });
+      if (!hasFocusedPoint.current) {
+        map.flyTo(userPosition, USER_ZOOM, { duration: 1.4 });
+      }
       return;
     }
 
@@ -431,9 +451,9 @@ function InitialViewController({
     }
 
     if (geoState !== "loading" && !hasFittedBrazil.current) {
-      hasFittedBrazil.current = fitBrazil(map);
+      hasFittedBrazil.current = fitBrazil(map, !hasFocusedPoint.current);
     }
-  }, [map, geoState, userPosition]);
+  }, [hasFocusedPoint, map, geoState, userPosition]);
 
   // Only a new request recenters; a position update alone does not.
   useEffect(() => {

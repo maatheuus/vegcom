@@ -3,13 +3,15 @@
 import { toast } from "@/shared/hooks/use-toast";
 import clsx from "clsx";
 import { LocateFixed } from "lucide-react";
-import { useCallback, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useEvents, usePlaces } from "../../api/queries/getDirectoryApiClient";
 import { NEARBY_EVENTS_RADIUS_KM } from "../../constants";
 import { checkLocationInBrazil } from "../../hooks/geocode";
 import { haversineDistance } from "../../hooks/haversineDistance";
 import type { useGeolocation } from "../../hooks/useGeolocation";
 import { useIsMobile } from "../../hooks/useIsMobile";
+import { replaceUrlParams } from "../../hooks/useUrlParams";
 import { useMapContentFilters } from "../../hooks/useMapContentFilters";
 import type { DirectoryEvent, Place } from "../../types";
 import { AddPlaceModal } from "../AddPlaceModal/AddPlaceModal";
@@ -46,6 +48,8 @@ interface MapTabProps {
   onOpenAgenda: () => void;
   /** Goes up each time the agenda's "Ver no mapa" is used. */
   showEventsRequest: number;
+  /** One event's "Ver no mapa" in the agenda: zoom to it. */
+  focusEventRequest: { event: DirectoryEvent; request: number } | null;
 }
 
 export function MapTab({
@@ -55,7 +59,9 @@ export function MapTab({
   onViewEvents,
   onOpenAgenda,
   showEventsRequest,
+  focusEventRequest,
 }: MapTabProps) {
+  const searchParams = useSearchParams();
   const { position: userPosition, state: geoState } = geolocation;
   const isMobile = useIsMobile();
   const [selectedPlace, setSelectedPlace] = useState<Place | null>(null);
@@ -86,6 +92,13 @@ export function MapTab({
   const [focusPoint, setFocusPoint] = useState<MapFocusPoint | null>(null);
   const [isDistantNoticeDismissed, setIsDistantNoticeDismissed] =
     useState(false);
+  // A place link (?place=id) opens that place once the places have loaded.
+  const [linkedPlaceId, setLinkedPlaceId] = useState(() =>
+    searchParams.get("place"),
+  );
+  // Starts at 0, not at the prop: a request made before the map first
+  // mounted still has to be handled.
+  const [handledFocusEvent, setHandledFocusEvent] = useState(0);
   const { data: places = [] } = usePlaces();
   const { data: upcomingEventsPage } = useEvents({
     page: 1,
@@ -201,6 +214,34 @@ export function MapTab({
     },
     [focusOn],
   );
+
+  if (focusEventRequest && focusEventRequest.request !== handledFocusEvent) {
+    setHandledFocusEvent(focusEventRequest.request);
+    showContent("events");
+    const { event } = focusEventRequest;
+    // Read now: useIsMobile is still true on the map's first render.
+    if (window.matchMedia("(max-width: 767px)").matches) {
+      handleEventSelect(event, false, 15);
+    } else if (hasCoordinates(event)) {
+      focusOn([event.lat, event.lng], 15);
+    }
+  }
+
+  if (linkedPlaceId && places.length > 0) {
+    setLinkedPlaceId(null);
+    const place = places.find((item) => String(item.id) === linkedPlaceId);
+    if (place) {
+      handlePlaceSelect(place, 15);
+      focusOn([place.lat, place.lng], 15);
+    }
+  }
+
+  useEffect(() => {
+    if (linkedPlaceId) return;
+    replaceUrlParams({
+      place: selectedPlace ? String(selectedPlace.id) : null,
+    });
+  }, [linkedPlaceId, selectedPlace]);
 
   const sheetSelection: SheetSelection | null = selectedPlace
     ? { kind: "place", place: selectedPlace }

@@ -37,7 +37,7 @@ export function MapGuideCard({
           </p>
         </div>
       </div>
-      <div className="grid min-h-0 flex-1 touch-pan-y gap-2 overflow-y-auto overscroll-contain px-4 pb-4 sm:mt-4 sm:grid-cols-2 sm:overflow-visible sm:p-0">
+      <div className="grid min-h-0 flex-1 touch-pan-y gap-2 overflow-y-auto overscroll-contain px-4 pb-4 sm:mt-4 sm:overflow-visible sm:p-0">
         <GuideChoice
           icon={MapPinPlus}
           title="Adicionar local"

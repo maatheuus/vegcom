@@ -80,7 +80,7 @@ export function QuickLoginModal({
   return createPortal(
     <div
       className={clsx(
-        "bg-black-100/45 fixed inset-0 z-[1700] flex items-end p-0 backdrop-blur-sm sm:items-center sm:justify-center sm:p-5",
+        "bg-black-100/45 fixed inset-0 z-[1700] flex items-end p-0 sm:items-center sm:justify-center sm:p-5",
         className,
       )}
       role="presentation"

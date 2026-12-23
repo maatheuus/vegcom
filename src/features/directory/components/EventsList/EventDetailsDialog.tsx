@@ -25,6 +25,7 @@ interface EventDetailsDialogProps {
   event: DirectoryEvent | null;
   isPast: boolean;
   onClose: () => void;
+  onViewOnMap?: () => void;
 }
 
 /** Phones: the agenda's event details in a bottom sheet. */
@@ -32,6 +33,7 @@ export function EventDetailsDialog({
   event,
   isPast,
   onClose,
+  onViewOnMap,
 }: EventDetailsDialogProps) {
   return (
     <Drawer.Root
@@ -54,7 +56,13 @@ export function EventDetailsDialog({
             Detalhes do evento
           </Drawer.Description>
           <div className="overflow-y-auto px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-            {event && <EventDetails event={event} isPast={isPast} />}
+            {event && (
+              <EventDetails
+                event={event}
+                isPast={isPast}
+                onViewOnMap={onViewOnMap}
+              />
+            )}
           </div>
         </Drawer.Content>
       </Drawer.Portal>

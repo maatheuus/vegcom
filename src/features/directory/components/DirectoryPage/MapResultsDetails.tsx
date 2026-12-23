@@ -158,9 +158,12 @@ const eventSecondaryClassName =
 export function EventDetails({
   event,
   isPast,
+  onViewOnMap,
 }: {
   event: DirectoryEvent;
   isPast: boolean;
+  /** Agenda only: opens the map on this event. */
+  onViewOnMap?: () => void;
 }) {
   // A API só devolve eventos pendentes/recusados para quem os criou.
   const isDraft = event.status === "pending" || event.status === "rejected";
@@ -178,7 +181,18 @@ export function EventDetails({
         <div className="flex items-start gap-2.5">
           <dt className="sr-only">Onde</dt>
           <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <dd className="break-words">{event.location}</dd>
+          <dd className="flex min-w-0 flex-col items-start gap-0.5">
+            <span className="break-words">{event.location}</span>
+            {onViewOnMap && (
+              <button
+                type="button"
+                onClick={onViewOnMap}
+                className="min-h-8 text-xs font-bold text-green-500 underline decoration-green-200 underline-offset-4"
+              >
+                Ver no mapa
+              </button>
+            )}
+          </dd>
         </div>
       </dl>
 
