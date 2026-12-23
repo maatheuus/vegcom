@@ -36,7 +36,6 @@ export interface RecipeSteps {
 export interface RecipeUser {
   id: number;
   name: string;
-  email: string;
   avatarUrl?: string | null;
 }
 
