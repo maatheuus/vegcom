@@ -22,7 +22,7 @@ export function EventOwnerMenu({ onEdit, onDelete }: EventOwnerMenuProps) {
         <button
           type="button"
           aria-label="Opções do evento"
-          className="absolute top-3 right-3 flex size-9 items-center justify-center rounded-full text-green-500 transition-colors hover:bg-green-100 focus-visible:ring-2 focus-visible:ring-green-200 focus-visible:outline-none data-[state=open]:bg-green-100"
+          className="absolute top-1/2 right-2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-green-500 transition-colors hover:bg-green-100 focus-visible:ring-2 focus-visible:ring-green-200 focus-visible:outline-none data-[state=open]:bg-green-100"
         >
           <MoreHorizontal className="size-5" />
         </button>

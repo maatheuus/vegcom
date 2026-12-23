@@ -5,6 +5,7 @@ import clsx from "clsx";
 import { LocateFixed } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { useEvents, usePlaces } from "../../api/queries/getDirectoryApiClient";
+import { NEARBY_EVENTS_RADIUS_KM } from "../../constants";
 import { checkLocationInBrazil } from "../../hooks/geocode";
 import { haversineDistance } from "../../hooks/haversineDistance";
 import type { useGeolocation } from "../../hooks/useGeolocation";
@@ -32,8 +33,6 @@ import {
 import { MapSearchBar } from "./MapSearchBar";
 import { PickLocationBanner } from "./PickLocationBanner";
 
-const NEARBY_EVENTS_RADIUS_KM = 50;
-
 type MappedEvent = DirectoryEvent & { lat: number; lng: number };
 
 const hasCoordinates = (event: DirectoryEvent): event is MappedEvent =>
@@ -45,6 +44,8 @@ interface MapTabProps {
   onToggleExpanded: () => void;
   onViewEvents: () => void;
   onOpenAgenda: () => void;
+  /** Goes up each time the agenda's "Ver no mapa" is used. */
+  showEventsRequest: number;
 }
 
 export function MapTab({
@@ -53,6 +54,7 @@ export function MapTab({
   onToggleExpanded,
   onViewEvents,
   onOpenAgenda,
+  showEventsRequest,
 }: MapTabProps) {
   const { position: userPosition, state: geoState } = geolocation;
   const isMobile = useIsMobile();
@@ -108,6 +110,12 @@ export function MapTab({
     geolocation.request,
   );
   const resultCount = visiblePlaces.length + visibleEvents.length;
+  const [handledEventsRequest, setHandledEventsRequest] =
+    useState(showEventsRequest);
+  if (showEventsRequest !== handledEventsRequest) {
+    setHandledEventsRequest(showEventsRequest);
+    showContent("events");
+  }
 
   const clearAll = () => {
     setQuery("");

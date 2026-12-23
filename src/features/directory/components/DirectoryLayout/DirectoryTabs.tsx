@@ -10,17 +10,17 @@ const TABS: { key: Tab; label: string; icon: React.ReactNode }[] = [
   },
   {
     key: "events",
-    label: "Eventos",
+    label: "Agenda",
     icon: <CalendarDays className="h-5 w-5" aria-hidden />,
   },
 ];
 
 const VARIANT_STYLES = {
-  bottom: {
-    list: "grid w-full max-w-lg grid-cols-2 gap-3",
-    tab: "relative flex w-full flex-col items-center gap-1 rounded-xl px-4 py-2 text-xs transition-[background-color,color,box-shadow,scale] duration-150 active:scale-[0.96]",
-    active: "bg-green-500 text-white shadow-[0_5px_14px_rgba(27,78,48,0.22)]",
-    inactive: "text-green-200 hover:bg-green-100 hover:text-green-500",
+  header: {
+    list: "flex items-center gap-0.5 rounded-full bg-green-100 p-0.5",
+    tab: "inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-xs transition-[background-color,color,scale] duration-150 active:scale-[0.96] [&_svg]:size-4",
+    active: "bg-green-500 text-white shadow-sm",
+    inactive: "text-green-200 hover:text-green-500",
   },
   overlay: {
     list: "pointer-events-auto flex items-center gap-1 rounded-full border border-green-200 bg-white px-2 py-2 shadow-[0_14px_36px_rgba(27,78,48,0.18)]",

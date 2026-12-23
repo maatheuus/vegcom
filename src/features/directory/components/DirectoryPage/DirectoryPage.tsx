@@ -18,6 +18,7 @@ export function DirectoryPage() {
   const hasResolvedInitialTab = useRef(false);
   const [isMapExpanded, setIsMapExpanded] = useState(false);
   const [isEventModalRequested, setIsEventModalRequested] = useState(false);
+  const [showEventsRequest, setShowEventsRequest] = useState(0);
   // Fica aqui para a localização sobreviver à troca de abas.
   const geolocation = useGeolocation();
   const isMapView = activeTab === "map";
@@ -28,7 +29,7 @@ export function DirectoryPage() {
   if (isMapView && !hasOpenedMap) setHasOpenedMap(true);
 
   useLayoutEffect(() => {
-    const hasEventFilters = ["month", "city", "up", "past"].some((key) =>
+    const hasEventFilters = ["search", "when"].some((key) =>
       searchParams.has(key),
     );
 
@@ -47,10 +48,13 @@ export function DirectoryPage() {
     }
   }, [searchParams]);
 
-  const handleTabChange = (tab: Tab) => {
+  const handleTabChange = (
+    tab: Tab,
+    otherParams: Record<string, string | null> = {},
+  ) => {
     hasResolvedInitialTab.current = true;
     setActiveTab(tab);
-    setParams({ tab: tab === "map" ? "map" : null });
+    setParams({ tab: tab === "map" ? "map" : null, ...otherParams });
   };
 
   const handleViewEvents = () => {
@@ -73,11 +77,18 @@ export function DirectoryPage() {
               onToggleExpanded={() => setIsMapExpanded((current) => !current)}
               onViewEvents={handleViewEvents}
               onOpenAgenda={() => handleTabChange("events")}
+              showEventsRequest={showEventsRequest}
             />
           </div>
         )}
         {!isMapView && (
           <EventsList
+            geolocation={geolocation}
+            onViewOnMap={() => {
+              setShowEventsRequest((current) => current + 1);
+              // In the same URL update: a separate one would be overwritten.
+              handleTabChange("map", { show: "events" });
+            }}
             openAddModal={isEventModalRequested}
             onAddModalRequestHandled={() => setIsEventModalRequested(false)}
           />

@@ -24,7 +24,7 @@ export function DirectoryLayout({
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-green-50">
       <div className="md:hidden">
-        <MobileHeader />
+        <MobileHeader activeTab={activeTab} onTabChange={onTabChange} />
       </div>
       {!isMapView && (
         <div className="hidden md:block">
@@ -45,17 +45,6 @@ export function DirectoryLayout({
         )}
         {children}
       </main>
-      {/* Phones: on the map the results sheet replaces it; on the events
-          list it is the way back to the map. */}
-      {activeTab === "events" && (
-        <nav className="relative flex shrink-0 justify-center border-t border-green-200 bg-white px-5 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(27,78,48,0.10)] md:hidden">
-          <DirectoryTabs
-            variant="bottom"
-            activeTab={activeTab}
-            onTabChange={onTabChange}
-          />
-        </nav>
-      )}
     </div>
   );
 }

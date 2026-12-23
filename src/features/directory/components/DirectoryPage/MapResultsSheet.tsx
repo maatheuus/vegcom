@@ -520,29 +520,9 @@ function EventRow({
   event: DirectoryEvent;
   onSelect: () => void;
 }) {
-  const date = new Date(event.date);
-
   return (
     <button type="button" onClick={onSelect} className={rowClassName}>
-      <span className="flex size-11 shrink-0 flex-col items-center justify-center rounded-xl bg-green-500 text-white">
-        {event.monthly ? (
-          <>
-            <Repeat2 className="size-3.5" aria-hidden />
-            <span className="text-[10px] leading-tight font-bold">
-              dia {date.getUTCDate()}
-            </span>
-          </>
-        ) : (
-          <>
-            <span className="text-base leading-none font-bold tabular-nums">
-              {date.getUTCDate()}
-            </span>
-            <span className="text-[10px] leading-tight font-bold uppercase">
-              {SHORT_MONTH.format(date).replace(".", "")}
-            </span>
-          </>
-        )}
-      </span>
+      <EventDateBadge event={event} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-bold text-green-500">
           {event.title}
@@ -553,6 +533,33 @@ function EventRow({
         </span>
       </span>
     </button>
+  );
+}
+
+/** Day and month of an event, or its day of the month when it repeats. */
+export function EventDateBadge({ event }: { event: DirectoryEvent }) {
+  const date = new Date(event.date);
+
+  return (
+    <span className="flex size-11 shrink-0 flex-col items-center justify-center rounded-xl bg-green-500 text-white">
+      {event.monthly ? (
+        <>
+          <Repeat2 className="size-3.5" aria-hidden />
+          <span className="text-[10px] leading-tight font-bold">
+            dia {date.getUTCDate()}
+          </span>
+        </>
+      ) : (
+        <>
+          <span className="text-base leading-none font-bold tabular-nums">
+            {date.getUTCDate()}
+          </span>
+          <span className="text-[10px] leading-tight font-bold uppercase">
+            {SHORT_MONTH.format(date).replace(".", "")}
+          </span>
+        </>
+      )}
+    </span>
   );
 }
 

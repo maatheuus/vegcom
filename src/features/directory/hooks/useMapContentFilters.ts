@@ -18,6 +18,7 @@ import type {
   PlaceCategory,
 } from "../types";
 import { haversineDistance } from "./haversineDistance";
+import { replaceUrlParams } from "./useUrlParams";
 
 const MONTH_FORMATTER = new Intl.DateTimeFormat("pt-BR", {
   month: "long",
@@ -151,27 +152,15 @@ export function useMapContentFilters(
     ],
   );
 
-  // history.replaceState, not router.replace: no server round trip on each
-  // keystroke, and Next.js still keeps useSearchParams in step.
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const values: Record<string, string | null> = {
+    replaceUrlParams({
       [URL_KEYS.query]: query.trim() || null,
       [URL_KEYS.content]: content === "all" ? null : content,
       [URL_KEYS.category]: placeCategory === "all" ? null : placeCategory,
       [URL_KEYS.diet]: placeDiet === "all" ? null : placeDiet,
       [URL_KEYS.distance]: placeDistance === "nearby" ? "1" : null,
       [URL_KEYS.month]: eventMonth === "all" ? null : eventMonth,
-    };
-    for (const [key, value] of Object.entries(values)) {
-      if (value === null) params.delete(key);
-      else params.set(key, value);
-    }
-    const search = params.toString();
-    const url = `${window.location.pathname}${search ? `?${search}` : ""}`;
-    if (url !== `${window.location.pathname}${window.location.search}`) {
-      window.history.replaceState(window.history.state, "", url);
-    }
+    });
   }, [content, eventMonth, placeCategory, placeDiet, placeDistance, query]);
 
   // Memorizados: o mapa refaz o enquadramento quando a referência de `events` muda.

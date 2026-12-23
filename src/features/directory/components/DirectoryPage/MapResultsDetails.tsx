@@ -36,8 +36,6 @@ export const CATEGORY_ICONS: Record<PlaceCategory, LucideIcon> = {
 
 const primaryActionClassName =
   "inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-green-500 px-4 text-sm font-bold text-white transition-[background-color,scale] duration-150 hover:bg-green-700 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.96]";
-const secondaryActionClassName =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-green-200 bg-white px-4 text-sm font-bold text-green-500 transition-[background-color,scale] duration-150 hover:bg-green-100 focus-visible:ring-2 focus-visible:ring-green-200 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.96]";
 
 /** Phone results sheet: one place, with "Como chegar" as the main action. */
 export function PlaceDetails({
@@ -153,6 +151,12 @@ export function PlaceDetails({
 }
 
 /** Phone results sheet: one event, with its actions. */
+const eventPrimaryClassName =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-green-500 px-4 text-sm font-bold text-white transition-[background-color,scale] duration-150 hover:bg-green-200 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.96]";
+const eventSecondaryClassName =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-green-200 bg-white px-4 text-sm font-bold text-green-500 transition-[background-color,scale] duration-150 hover:bg-green-100 focus-visible:ring-2 focus-visible:ring-green-200 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.96]";
+
+/** One event's details: in the map's sheet, the agenda's panel and its sheet. */
 export function EventDetails({
   event,
   isPast,
@@ -162,74 +166,87 @@ export function EventDetails({
 }) {
   // A API só devolve eventos pendentes/recusados para quem os criou.
   const isDraft = event.status === "pending" || event.status === "rejected";
+  const hasAbout = Boolean(event.description || event.link);
 
   return (
-    <div className="flex flex-col gap-4 px-2 pb-4">
-      <div className="space-y-1.5 text-sm font-medium text-green-500">
-        <p className="flex items-center gap-2">
-          <CalendarDays className="size-4 shrink-0" aria-hidden />
-          {formatEventDate(event)}
-        </p>
-        <p className="flex items-start gap-2 break-words">
+    // The actions sit in one row when the panel is wide enough.
+    <div className="@container flex flex-col gap-4 px-2 pb-4">
+      <dl className="flex flex-col gap-2 rounded-2xl bg-green-100/70 px-4 py-3 text-sm text-green-500">
+        <div className="flex items-start gap-2.5">
+          <dt className="sr-only">Quando</dt>
+          <CalendarDays className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <dd className="font-semibold">{formatEventDate(event)}</dd>
+        </div>
+        <div className="flex items-start gap-2.5">
+          <dt className="sr-only">Onde</dt>
           <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden />
-          {event.location}
-        </p>
-      </div>
+          <dd className="break-words">{event.location}</dd>
+        </div>
+      </dl>
 
       {isDraft ? (
         <EventOwnerNotice event={event} />
+      ) : isPast ? (
+        <p className="text-sm text-green-200">Este evento já aconteceu.</p>
       ) : (
-        !isPast && (
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => addToCalendar(event)}
-              className={primaryActionClassName}
-            >
-              <CalendarPlus className="size-4" aria-hidden />
-              Adicionar na agenda
-            </button>
-            <button
-              type="button"
-              onClick={() => shareEvent(event)}
-              aria-label="Compartilhar evento"
-              className={clsx(secondaryActionClassName, "w-12 px-0")}
-            >
-              <Share2 className="size-4" aria-hidden />
-            </button>
-          </div>
-        )
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => addToCalendar(event)}
+            className={clsx(
+              eventPrimaryClassName,
+              "w-full @md:w-auto @md:flex-1",
+            )}
+          >
+            <CalendarPlus className="size-4" aria-hidden />
+            Adicionar na agenda
+          </button>
+          <a
+            href={getGoogleMapsDirectionsUrl({
+              lat: event.lat,
+              lng: event.lng,
+              fallbackDestination: event.location,
+            })}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={clsx(eventSecondaryClassName, "flex-1 @md:flex-none")}
+          >
+            <Navigation className="size-4" aria-hidden />
+            Como chegar
+          </a>
+          <button
+            type="button"
+            onClick={() => shareEvent(event)}
+            aria-label="Compartilhar evento"
+            className={clsx(eventSecondaryClassName, "w-11 px-0")}
+          >
+            <Share2 className="size-4" aria-hidden />
+          </button>
+        </div>
       )}
 
-      {!isDraft && !isPast && (
-        <a
-          href={getGoogleMapsDirectionsUrl({
-            lat: event.lat,
-            lng: event.lng,
-            fallbackDestination: event.location,
-          })}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={secondaryActionClassName}
-        >
-          <Navigation className="size-4" aria-hidden />
-          Como chegar
-        </a>
-      )}
-
-      <p className="text-sm leading-relaxed whitespace-pre-line text-green-800">
-        {event.description || "Nenhuma descrição compartilhada."}
-      </p>
-      {event.link && (
-        <a
-          href={event.link}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex w-fit items-center gap-1 text-xs font-bold break-all text-green-500 underline decoration-green-200 underline-offset-4"
-        >
-          <ExternalLink className="size-3.5 shrink-0" aria-hidden />
-          Saiba mais
-        </a>
+      {hasAbout && (
+        <section className="flex flex-col gap-1.5">
+          <h3 className="text-xs font-bold tracking-[0.14em] text-green-200 uppercase">
+            Sobre
+          </h3>
+          {event.description && (
+            <p className="text-sm leading-relaxed whitespace-pre-line text-green-500">
+              {event.description}
+            </p>
+          )}
+          {event.link && (
+            <a
+              href={event.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-9 w-fit items-center gap-1 text-xs font-bold break-all text-green-500 underline decoration-green-200 underline-offset-4"
+            >
+              Saiba mais
+              <ExternalLink className="size-3.5 shrink-0" aria-hidden />
+            </a>
+          )}
+        </section>
       )}
     </div>
   );

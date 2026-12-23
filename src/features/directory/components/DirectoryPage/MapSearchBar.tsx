@@ -2,6 +2,7 @@ import clsx from "clsx";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { useRef } from "react";
 import { CATEGORY_LABELS } from "../../constants";
+import { useDragScroll } from "../../hooks/useDragScroll";
 import type { PlaceCategory } from "../../types";
 import type { MapContentFilter } from "../MapFilters";
 
@@ -37,13 +38,7 @@ export function MapSearchBar({
   onClearAll,
 }: MapSearchBarProps) {
   const chipsRef = useRef<HTMLDivElement>(null);
-  // Fingers scroll the chips natively; a mouse (narrow desktop window) drags
-  // them, and the click that ends a drag must not pick a chip.
-  const mouseDrag = useRef<{
-    startX: number;
-    startScroll: number;
-    moved: boolean;
-  } | null>(null);
+  const dragScroll = useDragScroll<HTMLDivElement>();
   const chips: {
     key: string;
     label: string;
@@ -135,40 +130,7 @@ export function MapSearchBar({
       {/* Fades out on the right so a cut-off chip reads as "scroll for more". */}
       <div
         ref={chipsRef}
-        onWheel={(event) => {
-          if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
-            event.currentTarget.scrollLeft += event.deltaY;
-          }
-        }}
-        onPointerDown={(event) => {
-          if (event.pointerType !== "mouse" || event.button !== 0) return;
-          mouseDrag.current = {
-            startX: event.clientX,
-            startScroll: event.currentTarget.scrollLeft,
-            moved: false,
-          };
-        }}
-        onPointerMove={(event) => {
-          const drag = mouseDrag.current;
-          if (!drag) return;
-          const distance = event.clientX - drag.startX;
-          if (!drag.moved && Math.abs(distance) < 5) return;
-          if (!drag.moved) {
-            drag.moved = true;
-            event.currentTarget.setPointerCapture(event.pointerId);
-          }
-          event.currentTarget.scrollLeft = drag.startScroll - distance;
-        }}
-        onPointerUp={() => {
-          if (!mouseDrag.current?.moved) mouseDrag.current = null;
-        }}
-        onClickCapture={(event) => {
-          if (mouseDrag.current?.moved) {
-            event.preventDefault();
-            event.stopPropagation();
-          }
-          mouseDrag.current = null;
-        }}
+        {...dragScroll}
         className="hidden-scrollbar pointer-events-auto flex gap-1.5 overflow-x-auto px-3 pb-1 [mask-image:linear-gradient(to_right,black_85%,transparent)] select-none"
       >
         {chips.map((chip) => (

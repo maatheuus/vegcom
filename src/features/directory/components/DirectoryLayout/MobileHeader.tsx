@@ -7,9 +7,16 @@ import BrandLogo from "@/shared/icons/outlined/Logo";
 import clsx from "clsx";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import type { Tab } from "../../types";
+import { DirectoryTabs } from "./DirectoryTabs";
 
-/** Thin bar with the site menu, so the map keeps most of the screen. */
-export function MobileHeader() {
+interface MobileHeaderProps {
+  activeTab: Tab;
+  onTabChange: (tab: Tab) => void;
+}
+
+/** Thin bar with the map/agenda switch and the site menu. */
+export function MobileHeader({ activeTab, onTabChange }: MobileHeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const { data: user } = useGetUser();
@@ -32,14 +39,20 @@ export function MobileHeader() {
     // Above the map's panes and controls (z-index up to 1003).
     <header
       ref={headerRef}
-      className="relative z-[1500] flex shrink-0 items-center justify-between border-b border-green-200 bg-white px-6 py-1.5"
+      className="relative z-[1500] flex shrink-0 items-center justify-between gap-2 border-b border-green-200 bg-white px-4 py-1.5"
     >
-      <Link href="/" className="flex items-center gap-2 text-green-500">
-        <span className="flex size-8 items-center justify-center rounded-full bg-green-100">
-          <BrandLogo size={20} aria-hidden />
-        </span>
-        <span className="font-lora text-base font-bold italic">VegCom</span>
+      <Link
+        href="/"
+        aria-label="VegCom, página inicial"
+        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-500"
+      >
+        <BrandLogo size={20} aria-hidden />
       </Link>
+      <DirectoryTabs
+        variant="header"
+        activeTab={activeTab}
+        onTabChange={onTabChange}
+      />
       <MobileMenuTrigger
         isLoggedIn={Boolean(user)}
         isPremium={Boolean(user?.subscription)}

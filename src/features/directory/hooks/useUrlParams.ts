@@ -8,6 +8,24 @@ import { useCallback } from "react";
  * so the active tab, agenda filters and pagination survive reloads/links.
  * Passing `null` (or an empty string) removes the param.
  */
+/**
+ * Writes params with history.replaceState instead of router.replace: no server
+ * round trip on each keystroke, and Next.js still keeps useSearchParams in
+ * step. For values that change as the person types (search boxes).
+ */
+export function replaceUrlParams(updates: Record<string, string | null>) {
+  const params = new URLSearchParams(window.location.search);
+  for (const [key, value] of Object.entries(updates)) {
+    if (value === null || value === "") params.delete(key);
+    else params.set(key, value);
+  }
+  const search = params.toString();
+  const url = `${window.location.pathname}${search ? `?${search}` : ""}`;
+  if (url !== `${window.location.pathname}${window.location.search}`) {
+    window.history.replaceState(window.history.state, "", url);
+  }
+}
+
 export function useUrlParams() {
   const router = useRouter();
   const pathname = usePathname();

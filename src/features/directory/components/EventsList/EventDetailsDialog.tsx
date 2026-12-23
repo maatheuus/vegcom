@@ -1,12 +1,6 @@
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/shared/ui/Dialog";
-import { CalendarDays, ExternalLink, MapPin } from "lucide-react";
+import { Drawer } from "vaul";
 import type { DirectoryEvent } from "../../types";
+import { EventDetails } from "../DirectoryPage/MapResultsDetails";
 
 // Event dates come as UTC midnight ("2026-08-11T00:00:00.000Z"), so they are
 // read in UTC; in Brazil's time zone they would show the day before.
@@ -29,54 +23,41 @@ export function formatEventDate(event: DirectoryEvent) {
 
 interface EventDetailsDialogProps {
   event: DirectoryEvent | null;
+  isPast: boolean;
   onClose: () => void;
 }
 
+/** Phones: the agenda's event details in a bottom sheet. */
 export function EventDetailsDialog({
   event,
+  isPast,
   onClose,
 }: EventDetailsDialogProps) {
   return (
-    <Dialog
+    <Drawer.Root
       open={Boolean(event)}
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
     >
-      <DialogContent className="max-h-[85vh] max-w-md overflow-y-auto rounded-2xl border-green-200 bg-green-50">
-        <DialogHeader>
-          <DialogTitle className="font-maitree text-black-100 pr-6 text-left text-lg font-bold break-words md:text-xl">
+      <Drawer.Portal>
+        <Drawer.Overlay className="fixed inset-0 z-[2000] bg-black/25" />
+        <Drawer.Content className="fixed inset-x-0 bottom-0 z-[2000] flex max-h-[88dvh] flex-col rounded-t-[1.75rem] border border-b-0 border-green-200 bg-green-50 outline-none">
+          <div
+            className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-green-200/70"
+            aria-hidden
+          />
+          <Drawer.Title className="font-maitree px-5 pt-3 pb-2 text-lg leading-snug font-bold break-words text-green-500">
             {event?.title}
-          </DialogTitle>
-          <DialogDescription asChild>
-            <div className="mt-2 space-y-1.5 text-xs font-medium text-green-500">
-              <p className="flex items-center gap-1.5">
-                <CalendarDays className="size-3.5 shrink-0 md:size-4" />
-                {event && formatEventDate(event)}
-              </p>
-              <p className="flex items-start gap-1.5 text-left break-words">
-                <MapPin className="mt-0.5 size-3.5 shrink-0 md:size-4" />
-                {event?.location}
-              </p>
-            </div>
-          </DialogDescription>
-        </DialogHeader>
-
-        <p className="text-sm leading-relaxed hyphens-auto whitespace-pre-line text-green-500">
-          {event?.description || "Nenhuma descrição compartilhada."}
-        </p>
-        {event?.link && (
-          <a
-            href={event.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-black-100 inline-flex w-fit items-center gap-1 text-xs font-bold break-all text-green-500 underline decoration-green-200 underline-offset-4"
-          >
-            <ExternalLink className="size-3.5 shrink-0 md:size-4" />
-            Saiba mais
-          </a>
-        )}
-      </DialogContent>
-    </Dialog>
+          </Drawer.Title>
+          <Drawer.Description className="sr-only">
+            Detalhes do evento
+          </Drawer.Description>
+          <div className="overflow-y-auto px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+            {event && <EventDetails event={event} isPast={isPast} />}
+          </div>
+        </Drawer.Content>
+      </Drawer.Portal>
+    </Drawer.Root>
   );
 }
