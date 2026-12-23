@@ -1,4 +1,5 @@
 import { type DetailedRecipe } from "@/features/recipes/api/types";
+import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/Avatar";
 import Row from "@/shared/ui/Layout/Helpers/Row";
 import Text from "@/shared/ui/Text";
 import Link from "next/link";
@@ -18,7 +19,7 @@ export default function RowHeaderData({ recipe }: { recipe?: DetailedRecipe }) {
 
   const {
     views,
-    user: { id: authorId, name: authorName },
+    user: { id: authorId, name: authorName, avatarUrl: authorAvatarUrl },
     averageRating: rating,
     totalComments: commentsCount,
   } = recipe;
@@ -77,8 +78,17 @@ export default function RowHeaderData({ recipe }: { recipe?: DetailedRecipe }) {
           <div className="hidden size-1 rounded-full bg-green-500 opacity-50 md:block" />
         ) : (
           <Row className="gap-x-2 items-center" role="listitem" aria-label={item.ariaLabel}>
-            {Icon && (
-              <Icon className="text-green-500" size={18} aria-hidden="true" />
+            {item.key === "author" && authorAvatarUrl ? (
+              <Avatar className="size-5" aria-hidden="true">
+                <AvatarImage src={authorAvatarUrl} alt="" />
+                <AvatarFallback className="bg-green-100 text-[10px] font-semibold text-green-500 capitalize">
+                  {authorName?.charAt(0)}
+                </AvatarFallback>
+              </Avatar>
+            ) : (
+              Icon && (
+                <Icon className="text-green-500" size={18} aria-hidden="true" />
+              )
             )}
             {item.key === "author" ? (
               <Link href={`/user/${authorId}`}>
