@@ -1,16 +1,18 @@
 "use client";
 
 import clsx from "clsx";
-import { Navigation } from "lucide-react";
 import { useEffect } from "react";
 import styles from "../../directory.module.css";
 import { haversineDistance } from "../../hooks/haversineDistance";
-import { useIsMobile } from "../../hooks/useIsMobile";
+import { sharePlace } from "../../hooks/eventActions";
 import type { Place } from "../../types";
 import { getGoogleMapsDirectionsUrl } from "../../utils/googleMaps";
 import { PlaceDetailActions } from "./PlaceDetailActions";
 import { PlaceDetailHeader } from "./PlaceDetailHeader";
-import { AboutSection } from "../DirectoryPage/MapResultsDetails";
+import {
+  AboutSection,
+  CATEGORY_ICONS,
+} from "../DirectoryPage/MapResultsDetails";
 import { PlaceInfoList } from "./PlaceInfoList";
 import { PlaceOwnerNotice } from "./PlaceOwnerNotice";
 
@@ -21,13 +23,13 @@ interface PlaceDetailPanelProps {
   userPosition?: [number, number] | null;
 }
 
+/** Desktop only: floats over the map. Phones use the results sheet instead. */
 export function PlaceDetailPanel({
   place,
   onClose,
   onReport,
   userPosition,
 }: PlaceDetailPanelProps) {
-  const isMobile = useIsMobile();
   // A API só devolve locais pendentes/recusados para quem os criou.
   const isOwnDraft =
     place?.status === "pending" || place?.status === "rejected";
@@ -41,108 +43,89 @@ export function PlaceDetailPanel({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [place, onClose]);
 
+  if (!place) return null;
+
   return (
-    <>
-      {place && (
-        <>
-          {isMobile && (
-            <div
-              className={`${styles.overlayEnter} fixed inset-0 z-[1900] bg-black/25`}
-              onClick={onClose}
-              aria-hidden
-            />
-          )}
-          <div
-            className={clsx(
-              styles.modalEnter,
-              "z-[2000] flex flex-col overflow-hidden bg-white shadow-[0_16px_38px_rgba(27,78,48,0.22)]",
-              isMobile
-                ? "place-detail-sheet fixed inset-x-0 bottom-0 max-h-[calc(100dvh-2rem)] rounded-t-[2rem]!"
-                : "absolute top-4 right-4 max-h-[calc(100%-2rem)] w-[min(24rem,calc(100%-2rem))] rounded-3xl! border border-green-200",
-            )}
-            role="dialog"
-            aria-modal={isMobile || undefined}
-            aria-label={`Detalhes de ${place.name}`}
-          >
-            <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
-              <PlaceDetailHeader
-                place={place}
-                isMobile={isMobile}
-                onClose={onClose}
-              />
-
-              <div className="hidden-scrollbar flex min-h-0 flex-1 touch-pan-y flex-col gap-4 overflow-y-auto overscroll-contain px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-                {isOwnDraft && (
-                  <PlaceOwnerNotice
-                    key={place.id}
-                    place={place}
-                    onDeleted={onClose}
-                  />
-                )}
-                {place.verification === "needs_review" && (
-                  <p
-                    className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-800"
-                    role="status"
-                  >
-                    Relatos recentes indicam que este lugar pode ter mudado.
-                    Estamos verificando.
-                  </p>
-                )}
-                {userPosition && (
-                  <div className="inline-flex w-fit items-center gap-1.5 rounded-lg bg-green-100 px-3 py-1.5 text-sm font-medium text-green-500">
-                    <Navigation className="h-3.5 w-3.5" aria-hidden />A{" "}
-                    {haversineDistance(
-                      userPosition[0],
-                      userPosition[1],
-                      place.lat,
-                      place.lng,
-                    )}{" "}
-                    km de você
-                  </div>
-                )}
-
-                <PlaceInfoList details={place.details} />
-
-                {place.details.description && (
-                  <AboutSection description={place.details.description} />
-                )}
-
-                {!!place.details.tags?.length && (
-                  <div
-                    className="flex flex-wrap gap-1.5"
-                    role="list"
-                    aria-label="Tags"
-                  >
-                    {place.details.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        role="listitem"
-                        className="rounded-full border border-green-100 bg-white px-2.5 py-1 text-xs font-medium text-green-500"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                <PlaceDetailActions
-                  directionsUrl={
-                    place.status === "rejected"
-                      ? undefined
-                      : getGoogleMapsDirectionsUrl({
-                          lat: place.lat,
-                          lng: place.lng,
-                          fallbackDestination:
-                            place.details.address ?? place.name,
-                        })
-                  }
-                  onReport={isOwnDraft ? undefined : onReport}
-                />
-              </div>
-            </div>
-          </div>
-        </>
+    <div
+      className={clsx(
+        styles.modalEnter,
+        "absolute top-4 right-4 z-[2000] flex max-h-[calc(100%-2rem)] w-[min(25rem,calc(100%-2rem))] flex-col overflow-hidden rounded-[1.75rem]! bg-white shadow-[0_0_0_1px_rgba(27,78,48,0.06),0_4px_12px_rgba(27,78,48,0.08),0_20px_48px_rgba(27,78,48,0.2)]",
       )}
-    </>
+      role="dialog"
+      aria-label={`Detalhes de ${place.name}`}
+    >
+      <PlaceDetailHeader
+        place={place}
+        icon={CATEGORY_ICONS[place.category]}
+        distanceKm={
+          userPosition
+            ? haversineDistance(
+                userPosition[0],
+                userPosition[1],
+                place.lat,
+                place.lng,
+              )
+            : undefined
+        }
+        onClose={onClose}
+      />
+
+      <div className="hidden-scrollbar flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-5 py-5">
+        {isOwnDraft && (
+          <PlaceOwnerNotice key={place.id} place={place} onDeleted={onClose} />
+        )}
+        {place.verification === "needs_review" && (
+          <p
+            className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-800"
+            role="status"
+          >
+            Relatos recentes indicam que este lugar pode ter mudado. Estamos
+            verificando.
+          </p>
+        )}
+
+        <PlaceInfoList details={place.details} variant="plain" />
+
+        {place.details.description && (
+          <AboutSection description={place.details.description} />
+        )}
+
+        {!!place.details.tags?.length && (
+          <div className="flex flex-wrap gap-1.5" role="list" aria-label="Tags">
+            {place.details.tags.map((tag) => (
+              <span
+                key={tag}
+                role="listitem"
+                className="rounded-full border border-green-100 bg-white px-2.5 py-1 text-xs font-medium text-green-500"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {!isOwnDraft && (
+          <button
+            type="button"
+            onClick={onReport}
+            className="-my-2 min-h-10 w-fit text-xs font-medium text-green-200 underline underline-offset-4 hover:text-green-500"
+          >
+            Sugerir alteração ou informar problema
+          </button>
+        )}
+      </div>
+
+      {place.status !== "rejected" && (
+        <PlaceDetailActions
+          place={place}
+          directionsUrl={getGoogleMapsDirectionsUrl({
+            lat: place.lat,
+            lng: place.lng,
+            fallbackDestination: place.details.address ?? place.name,
+          })}
+          onShare={isOwnDraft ? undefined : () => sharePlace(place)}
+        />
+      )}
+    </div>
   );
 }
