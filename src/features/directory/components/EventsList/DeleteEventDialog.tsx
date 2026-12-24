@@ -48,10 +48,10 @@ export function DeleteEventDialog({ event, onClose }: DeleteEventDialogProps) {
     >
       <DialogContent className="max-w-sm rounded-2xl border-green-200 bg-white">
         <DialogHeader>
-          <DialogTitle className="font-lora text-black-100 text-xl italic">
+          <DialogTitle className="font-maitree text-xl font-bold text-green-500">
             Excluir evento?
           </DialogTitle>
-          <DialogDescription className="font-maitree mt-2 leading-relaxed text-green-500">
+          <DialogDescription className="mt-2 text-sm leading-relaxed text-green-500">
             O evento “{event?.title}” será removido da agenda. Esta ação não
             pode ser desfeita.
           </DialogDescription>

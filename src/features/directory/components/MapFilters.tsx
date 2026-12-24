@@ -57,7 +57,7 @@ export function MapFilters({
   onDistanceChange,
 }: MapFiltersProps) {
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-3 z-[1001] flex justify-center px-3 sm:top-4 sm:px-4">
+    <div className="pointer-events-none absolute inset-x-0 top-3 z-[1001] flex justify-center px-3 max-md:hidden sm:top-4 sm:px-4">
       <div className="pointer-events-auto flex w-full max-w-full flex-col items-center gap-2">
         <div className="hidden-scrollbar max-w-full overflow-x-auto px-1">
           <div
@@ -105,7 +105,7 @@ export function MapFilters({
               <SelectItem value="all">Data</SelectItem>
               {months.map((month) => (
                 <SelectItem key={month.value} value={month.value}>
-                  {month.label}
+                  Data: {month.label}
                 </SelectItem>
               ))}
             </SelectContent>

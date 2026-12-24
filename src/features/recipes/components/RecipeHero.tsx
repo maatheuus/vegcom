@@ -7,6 +7,7 @@ import {
   getFeaturedRecipeClient,
   type GetAvailableFiltersResponse,
 } from "@/features/recipes/api/queries/getFeaturedRecipe";
+import { BrotoCustomIcon } from "@icons";
 import Button from "@/shared/ui/Button";
 import {
   Select,
@@ -51,6 +52,7 @@ export function RecipeHero({ className, hightlightedRecipe }: RecipeHeroProps) {
     images,
     views,
     slug,
+    aiBadge,
   } = recipe;
 
   const hasAvailableFilters =
@@ -97,18 +99,26 @@ export function RecipeHero({ className, hightlightedRecipe }: RecipeHeroProps) {
         href={`/recipes/${slug}`}
         className="group relative block min-h-[340px] overflow-hidden rounded-xl shadow-md transition-all duration-500 hover:shadow-lg md:min-h-auto"
       >
-        {isUserRecipe && (
-          <div className="absolute top-4 left-4 z-10 md:top-8 md:left-8">
-            <div className="flex h-7 items-center justify-center rounded-full bg-green-500 px-3 backdrop-blur-sm">
-              <Text
-                as="span"
-                type={Text.Type.BodyFive}
-                weight={Text.Weight.SemiBold}
-                className="font-maitree text-sm text-green-50"
-              >
-                Sua receita
-              </Text>
-            </div>
+        {(isUserRecipe || aiBadge) && (
+          <div className="absolute top-4 left-4 z-10 flex items-center gap-2 md:top-8 md:left-8">
+            {isUserRecipe && (
+              <div className="flex h-7 items-center justify-center rounded-full bg-green-500 px-3 backdrop-blur-sm">
+                <Text
+                  as="span"
+                  type={Text.Type.BodyFive}
+                  weight={Text.Weight.SemiBold}
+                  className="font-maitree text-sm text-green-50"
+                >
+                  Sua receita
+                </Text>
+              </div>
+            )}
+            {aiBadge && (
+              <div className="font-maitree hidden h-7 items-center gap-1.5 rounded-full bg-white/90 px-3 text-sm font-semibold text-green-500 backdrop-blur-sm sm:flex">
+                <BrotoCustomIcon size={16} />
+                Criada com o Broto
+              </div>
+            )}
           </div>
         )}
 
@@ -128,6 +138,13 @@ export function RecipeHero({ className, hightlightedRecipe }: RecipeHeroProps) {
 
         <div className="absolute inset-0 flex w-full flex-col justify-end gap-y-4 p-4 sm:p-6 md:p-8">
           <div className="translate-y-0 opacity-100 transition-all duration-500 ease-out lg:translate-y-10 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100">
+            {/* Mobile: the top row is taken by "Sua receita" and the filter. */}
+            {aiBadge && (
+              <div className="font-maitree mb-3 flex h-7 w-fit items-center gap-1.5 rounded-full bg-white/90 px-3 text-sm font-semibold text-green-500 sm:hidden">
+                <BrotoCustomIcon size={16} />
+                Criada com o Broto
+              </div>
+            )}
             {title && (
               <Text
                 as="h2"

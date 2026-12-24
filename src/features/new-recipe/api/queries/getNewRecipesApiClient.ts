@@ -1,6 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { newRecipeApi, type CreateRecipeFormData } from "../recipesApi";
+import {
+  newRecipeApi,
+  type CreateRecipeDraftData,
+  type CreateRecipeFormData,
+} from "../recipesApi";
 
 export const newRecipeKeys = {
   all: ["new-recipe"] as const,
@@ -11,6 +15,11 @@ interface CreateRecipeParams {
   data: CreateRecipeFormData;
   images: File[];
 }
+
+export const useCreateRecipeDraft = () =>
+  useMutation({
+    mutationFn: (data: CreateRecipeDraftData) => newRecipeApi.createDraft(data),
+  });
 
 export const useCreateNewRecipe = () => {
   const queryClient = useQueryClient();

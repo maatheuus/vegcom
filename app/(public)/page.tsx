@@ -1,4 +1,7 @@
-import { getPosts } from "@/features/community/api/communityApi";
+import {
+  getPosts,
+  type PaginatedPosts,
+} from "@/features/community/api/communityApi";
 import CommunityLayout from "@/features/community/components/CommunityLayout";
 import { LIMIT } from "@/features/community/hooks/useFetchPosts";
 import GtagPageViewConversion from "@/shared/components/GtagPageViewConversion";
@@ -30,6 +33,8 @@ export default async function Home() {
       queryFn: ({ pageParam }) =>
         getPosts({ page: pageParam as number, limit: LIMIT, type: "POST" }),
       initialPageParam: 1,
+      getNextPageParam: (lastPage: PaginatedPosts) =>
+        lastPage.data.length < LIMIT ? undefined : lastPage.page + 1,
     });
   } catch {
     // degrade gracefully — client will fetch on mount

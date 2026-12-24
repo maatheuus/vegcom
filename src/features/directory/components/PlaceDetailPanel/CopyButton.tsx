@@ -29,7 +29,7 @@ export function CopyButton({ value, label }: CopyButtonProps) {
     <button
       type="button"
       onClick={handleCopy}
-      className="-my-2 flex size-10 shrink-0 items-center justify-center rounded-full text-green-500 transition-[background-color,color,scale] duration-150 hover:bg-green-100 hover:text-green-700 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none active:scale-[0.96]"
+      className="-my-2 flex size-10 shrink-0 items-center justify-center rounded-full text-green-500 transition-[background-color,color,scale] duration-150 hover:bg-green-100 hover:text-green-500 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none active:scale-[0.96]"
       aria-label={`Copiar ${label}`}
       title={`Copiar ${label}`}
     >

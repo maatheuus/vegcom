@@ -8,8 +8,11 @@ import Text from "@/shared/ui/Text";
 import { ArrowBendUpLeftIcon } from "@phosphor-icons/react";
 import { formatDistance } from "date-fns";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
 import type { ResolvedComment } from "../PostComments";
 import ReplyButton from "../ReplyButton";
+import DeleteCommentDialog from "./DeleteCommentDialog";
 
 export default function CommentRow({
   comment,
@@ -18,10 +21,23 @@ export default function CommentRow({
   quotedComment,
   quotedBody,
   isAuthenticated,
-}: ResolvedComment & { isAuthenticated: boolean }) {
+  currentUserId,
+}: ResolvedComment & {
+  isAuthenticated: boolean;
+  currentUserId?: number | string;
+}) {
+  const pathname = usePathname();
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const isOwnComment =
+    currentUserId != null && String(comment.user?.id) === String(currentUserId);
+  const profileHref = `/user/${comment.user?.id}?from=${encodeURIComponent(pathname)}`;
+
   return (
-    <Row className="w-full items-start gap-x-2 md:gap-x-3">
-      <Link href={`/user/${comment.user?.id}`} className="contents">
+    <Row
+      id={`comment-${comment.id}`}
+      className="w-full scroll-mt-24 items-start gap-x-2 md:gap-x-3"
+    >
+      <Link href={profileHref} className="contents">
         <Avatar className="size-8 md:size-10">
           <AvatarImage src={comment.user?.urlImage || ""} />
           <AvatarFallback className="text-xs capitalize md:text-base">
@@ -32,7 +48,7 @@ export default function CommentRow({
 
       <Col className="flex-1 gap-y-1">
         <Row className="w-full items-baseline justify-between gap-x-2">
-          <Link href={`/user/${comment.user?.id}`} className="contents">
+          <Link href={profileHref} className="contents">
             <Text
               as="span"
               weight={Text.Weight.Bold}
@@ -57,6 +73,7 @@ export default function CommentRow({
         <Col className="gap-y-0.5">
           {quotedComment !== null && quotedBody !== null ? (
             <QuoteBubble
+              commentId={quotedComment.id}
               authorName={quotedComment.user?.name ?? ""}
               content={quotedBody}
             />
@@ -80,11 +97,30 @@ export default function CommentRow({
           </Text>
         </Col>
 
-        <ReplyButton
-          username={comment.user?.name}
-          isAuthenticated={isAuthenticated}
-          className="w-fit"
-        />
+        {isOwnComment ? (
+          <>
+            <button
+              type="button"
+              onClick={() => setIsDeleteOpen(true)}
+              className="font-maitree w-fit text-[14px] font-medium text-green-500/70 transition-colors hover:text-green-500"
+            >
+              Apagar
+            </button>
+            <DeleteCommentDialog
+              commentId={comment.id}
+              repliesCount={comment.replies?.length ?? 0}
+              open={isDeleteOpen}
+              onOpenChange={setIsDeleteOpen}
+            />
+          </>
+        ) : (
+          <ReplyButton
+            commentId={comment.id}
+            username={comment.user?.name}
+            isAuthenticated={isAuthenticated}
+            className="w-fit"
+          />
+        )}
       </Col>
     </Row>
   );
@@ -93,9 +129,11 @@ export default function CommentRow({
 const QUOTE_MAX_CHARS = 80;
 
 function QuoteBubble({
+  commentId,
   authorName,
   content,
 }: {
+  commentId: number | string;
   authorName: string;
   content: string;
 }) {
@@ -105,13 +143,23 @@ function QuoteBubble({
       : content;
 
   return (
-    <div className="mb-1 rounded-r-lg border-l-2 border-green-200 bg-green-50 px-2.5 py-1.5">
-      <span className="font-maitree block text-[11px] font-bold text-green-600">
+    <button
+      type="button"
+      aria-label={`Ir para a mensagem de ${authorName}`}
+      onClick={() =>
+        document
+          .getElementById(`comment-${commentId}`)
+          ?.scrollIntoView({ behavior: "smooth", block: "center" })
+      }
+      className="mb-1 block w-full cursor-pointer rounded-lg border border-green-100 bg-green-50 px-2.5 py-1.5 text-left transition-colors hover:border-green-200/30 hover:bg-green-100"
+    >
+      <span className="font-maitree flex items-center gap-1 text-[11px] font-bold text-green-600">
+        <ArrowBendUpLeftIcon size={11} weight="bold" aria-hidden="true" className="shrink-0" />
         {authorName}
       </span>
       <span className="font-maitree line-clamp-2 text-[11px] text-green-500/70">
         {truncated}
       </span>
-    </div>
+    </button>
   );
 }

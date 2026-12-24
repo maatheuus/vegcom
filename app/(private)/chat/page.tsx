@@ -7,7 +7,7 @@ import type {
 } from "@/features/chat/api/types";
 import ChatWindow from "@/features/chat/components/chat";
 import {
-  useGenerateResponse,
+  useGenerateResponseStream,
   useGetUsageStats,
 } from "@/shared/api/ai/queries/getAiApiClient";
 import Col from "@/shared/ui/Layout/Helpers/Col";
@@ -22,8 +22,10 @@ export default function Page() {
 
   const [isNavigating, setIsNavigating] = useState(false);
   const [messages, setMessages] = useState<LastMessage[]>([]);
+  const [streamingContent, setStreamingContent] = useState("");
 
-  const { mutateAsync: generateResponse, isPending } = useGenerateResponse();
+  const { mutateAsync: generateResponse, isPending } =
+    useGenerateResponseStream();
   const { data: usageStats } = useGetUsageStats();
 
   const promptParam = searchParams.get("prompt");
@@ -44,7 +46,10 @@ export default function Page() {
     ]);
 
     try {
-      const metadata = await generateResponse({ query: content });
+      const metadata = await generateResponse({
+        query: content,
+        onDelta: (text) => setStreamingContent((current) => current + text),
+      });
 
       if (metadata && metadata.chatId) {
         setIsNavigating(true);
@@ -71,7 +76,7 @@ export default function Page() {
                 createdAt: new Date().toISOString(),
               },
               {
-                id: -1,
+                id: metadata.messageId ?? -1,
                 chatId: newChatId,
                 role: "assistant",
                 content: metadata.messageContent,
@@ -91,6 +96,7 @@ export default function Page() {
       console.error("Erro ao criar chat:", error);
       setIsNavigating(false);
       setMessages([]);
+      setStreamingContent("");
     }
   };
 
@@ -99,6 +105,7 @@ export default function Page() {
       <ChatWindow
         messages={messages}
         isGenerating={isPending || isNavigating}
+        streamingContent={streamingContent}
         onSendMessage={handleSendMessage}
         defaultMessage={defaultMessage}
         usageStats={usageStats}

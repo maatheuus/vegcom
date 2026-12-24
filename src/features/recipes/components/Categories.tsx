@@ -14,7 +14,11 @@ const CATEGORY_PARAMS: Record<string, string> = {
   "Destaques da Comunidade": "highlight",
 };
 
-export function Categories({ className }: React.ComponentProps<"div">) {
+interface Props extends React.ComponentProps<"div"> {
+  triggerClassName?: string;
+}
+
+export function Categories({ className, triggerClassName }: Props) {
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -23,6 +27,7 @@ export function Categories({ className }: React.ComponentProps<"div">) {
           className={clsx(
             "font-lora flex w-full items-center justify-center gap-2 rounded-full bg-green-50 px-4 py-2 text-green-500 transition-colors hover:bg-green-500 hover:text-green-50 sm:w-auto",
             className,
+            triggerClassName,
           )}
         >
           Categorias

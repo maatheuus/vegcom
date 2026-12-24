@@ -29,7 +29,7 @@ export function PlaceInfoList({ details }: { details: PlaceDetails }) {
   const instagramProfile = instagram ? getInstagramProfile(instagram) : null;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 rounded-2xl bg-green-100/70 px-4 py-3">
       {address && (
         <InfoRow
           icon={<MapPin className={ICON_CLASS} aria-hidden />}
@@ -60,7 +60,7 @@ export function PlaceInfoList({ details }: { details: PlaceDetails }) {
               href={instagramProfile.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-green-800 transition-colors hover:text-green-500"
+              className="inline-flex items-center gap-1 text-green-500 transition-colors hover:text-green-500"
             >
               {instagramProfile.label}
               <ExternalLink className="h-3.5 w-3.5" aria-hidden />

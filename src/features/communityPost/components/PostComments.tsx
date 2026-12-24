@@ -54,6 +54,7 @@ export default function PostComments({
                     key={threadIndex}
                     {...resolved[0]}
                     isAuthenticated={!!user}
+                    currentUserId={user?.id}
                   />
                 );
               }
@@ -64,7 +65,8 @@ export default function PostComments({
                   className="gap-y-4 rounded-xl border-l-[3px] border-green-200 bg-green-50/30 px-3 py-3 md:px-4"
                 >
                   {resolved.map((item, i) => (
-                    <CommentRow key={i} {...item} isAuthenticated={!!user} />
+                    <CommentRow key={i} {...item} isAuthenticated={!!user}
+                    currentUserId={user?.id} />
                   ))}
                 </Col>
               );

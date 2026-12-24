@@ -50,7 +50,11 @@ export function groupCommentsIntoThreads(
   }
 
   flushThread();
-  return threads;
+
+  // Replies saved with a parent comment always sit right after it, in their own thread.
+  return threads.map((thread) =>
+    thread.flatMap((comment) => [comment, ...(comment.replies ?? [])]),
+  );
 }
 
 export function resolveThread(

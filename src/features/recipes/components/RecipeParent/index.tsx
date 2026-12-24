@@ -13,11 +13,32 @@ export const ITEMS_PER_PAGE = 8;
 export default function RecipeParent({
   recipes,
   featuredRecipe,
+  query,
+  isFiltered = false,
 }: {
   recipes: Recipe[];
   featuredRecipe?: Recipe;
+  /** Search text, to say what found nothing. */
+  query?: string;
+  /** A search or category is narrowing the list. */
+  isFiltered?: boolean;
 }) {
   if (!recipes || recipes.length === 0) {
+    if (isFiltered) {
+      return (
+        <RecipeEmptyState
+          title="Nenhuma receita encontrada"
+          description={
+            query
+              ? `Não achamos nada para "${query}". Tente outra palavra ou limpe os filtros.`
+              : "Nenhuma receita com esses filtros. Tente outra categoria ou limpe os filtros."
+          }
+          actionLabel="Limpar filtros"
+          actionLink="/recipes"
+        />
+      );
+    }
+
     return (
       <RecipeEmptyState
         title="Nenhuma receita adicionada"

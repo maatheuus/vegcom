@@ -1,4 +1,3 @@
-import BackButton from "@/features/recipe-details/BackButton";
 import ContentRecipe from "@/features/recipe-details/ContentRecipe";
 import { getRecipeBySlug } from "@/features/recipes/api/queries/getRecipesApiServer";
 import Layout from "@/shared/ui/Layout";
@@ -128,7 +127,6 @@ export default async function page({ params }: Props) {
       />
 
       <section className="space-y-2 md:space-y-4">
-        <BackButton />
         <RecipeDetailsHeader recipe={recipe} isRecipePage />
         <ContentRecipe recipe={recipe} />
       </section>

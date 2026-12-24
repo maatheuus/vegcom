@@ -3,7 +3,10 @@ import {
   formatCategoryLabel,
   formatTimeLabel,
 } from "@/features/recipe-details/ContentRecipe/utils";
-import type { DetailedRecipe } from "@/features/recipes/api/types";
+import {
+  ReviewStatus,
+  type DetailedRecipe,
+} from "@/features/recipes/api/types";
 import Button from "@/shared/ui/Button";
 import ImageCarouselModal, {
   type CarouselImage,
@@ -14,6 +17,7 @@ import {
   ClockIcon,
   EyeIcon,
   HeartIcon,
+  ImageSquareIcon,
   ImagesIcon,
   UsersIcon,
 } from "@phosphor-icons/react";
@@ -39,9 +43,14 @@ export default function RecipeCard({
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
-  const recipeHref = isEditing
-    ? `/new-recipe/${recipe.id}`
-    : `/recipes/${recipe.slug}`;
+  const isDraft = recipe.reviewStatus === ReviewStatus.DRAFT;
+  const hasImages = !!recipe.images?.length;
+
+  const recipeHref = isDraft
+    ? `/edit-recipe/${recipe.slug}`
+    : isEditing
+      ? `/new-recipe/${recipe.id}`
+      : `/recipes/${recipe.slug}`;
 
   const handleFavorite = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -60,14 +69,21 @@ export default function RecipeCard({
           <div className="relative aspect-square max-h-[220px] overflow-hidden">
             <Link href={recipeHref} className="block size-full">
               <span className="sr-only">link for {recipe?.title}</span>
-              <Image
-                src={recipe.images?.[0] || "/placeholder-recipe.jpg"}
-                alt={recipe.title}
-                width={500}
-                height={500}
-                loading="lazy"
-                className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-              />
+              {hasImages || !isDraft ? (
+                <Image
+                  src={recipe.images?.[0] || "/placeholder-recipe.jpg"}
+                  alt={recipe.title}
+                  width={500}
+                  height={500}
+                  loading="lazy"
+                  className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+              ) : (
+                <span className="font-maitree flex size-full flex-col items-center justify-center gap-2 bg-green-100/60 text-sm text-green-700">
+                  <ImageSquareIcon size={32} />
+                  Adicione uma foto para enviar para revisão
+                </span>
+              )}
             </Link>
 
             {recipe.images && recipe.images.length > 1 && (
@@ -95,7 +111,7 @@ export default function RecipeCard({
                   weight={Text.Weight.Normal}
                   className="font-lora rounded-full text-green-500 italic"
                 >
-                  {formatCategoryLabel(recipe.category)}
+                  {isDraft ? "Rascunho" : formatCategoryLabel(recipe.category)}
                 </Text>
               </div>
               {isFavorites && (
@@ -114,7 +130,10 @@ export default function RecipeCard({
             </div>
           </div>
 
-          <Link href={recipeHref} className="flex h-full flex-[1] flex-col gap-3 p-4">
+          <Link
+            href={recipeHref}
+            className="flex h-full flex-[1] flex-col gap-3 p-4"
+          >
             <div className="space-y-1.5">
               <Text
                 as="h3"
@@ -188,12 +207,10 @@ export default function RecipeCard({
         <ImageCarouselModal
           isOpen={isGalleryOpen}
           onClose={setIsGalleryOpen}
-          images={recipe.images.map(
-            (img): CarouselImage => ({
-              src: img,
-              alt: recipe.title,
-            }),
-          )}
+          images={recipe.images.map((img): CarouselImage => ({
+            src: img,
+            alt: recipe.title,
+          }))}
           initialIndex={selectedImageIndex}
           showCounter
         />

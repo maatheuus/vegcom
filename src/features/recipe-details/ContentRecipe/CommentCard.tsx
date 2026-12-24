@@ -1,7 +1,7 @@
 import { getInitials } from "@/features/account/components/utils";
 import type { CommentData } from "@/features/comments";
 import StarRating from "@/features/community/components/StarRating";
-import { Avatar, AvatarFallback } from "@/shared/ui/Avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/Avatar";
 import Button from "@/shared/ui/Button";
 import Col from "@/shared/ui/Layout/Helpers/Col";
 import Row from "@/shared/ui/Layout/Helpers/Row";
@@ -33,6 +33,7 @@ export default function CommentCard({
       <Row className="items-center justify-between">
         <Row className="items-center gap-x-2">
           <Avatar className="size-8 rounded-full border">
+            <AvatarImage src={comment.user?.avatarUrl ?? undefined} alt="" />
             <AvatarFallback>
               {comment.user?.name ? getInitials(comment.user.name) : "U"}
             </AvatarFallback>

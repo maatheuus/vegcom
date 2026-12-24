@@ -61,16 +61,7 @@ export function buildPlacePayload(
   const city = form.city.trim();
   const schedule = form.schedule.trim();
 
-  if (
-    !name ||
-    !form.category ||
-    !form.diet ||
-    !address ||
-    !city ||
-    !schedule ||
-    !form.priceRange ||
-    !coords
-  )
+  if (!name || !form.category || !form.diet || !address || !city || !coords)
     return null;
 
   const instagram = getInstagramHandle(form.instagram);
@@ -85,7 +76,7 @@ export function buildPlacePayload(
     phone: form.phone.trim() || undefined,
     instagram: instagram ? `@${instagram}` : undefined,
     description: form.description.trim() || undefined,
-    schedule,
+    schedule: schedule || undefined,
     priceRange: form.priceRange,
   };
 }

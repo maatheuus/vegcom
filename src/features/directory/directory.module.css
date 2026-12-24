@@ -8,7 +8,7 @@
 
 .atlas :global(.leaflet-container) {
   background: var(--atlas-mint);
-  font-family: var(--font-maitree), serif;
+  font-family: inherit;
 }
 
 /* Em pick mode o clique é do mapa: marcadores, tooltips e popups saem do caminho. */
@@ -22,6 +22,18 @@
   border-color: var(--atlas-leaf);
   background: var(--atlas-cream);
   color: var(--atlas-forest);
+}
+
+/* Phones zoom by pinching; the buttons only took room from the map.
+   The attribution sits above the results sheet's peek height. */
+@media (max-width: 767px) {
+  .atlas :global(.leaflet-control-zoom) {
+    display: none;
+  }
+
+  .atlas :global(.leaflet-bottom) {
+    bottom: calc(58px + env(safe-area-inset-bottom));
+  }
 }
 
 .atlas :global(.leaflet-control-zoom a:hover) {
@@ -75,7 +87,6 @@
   background: var(--atlas-cream);
   box-shadow: 0 6px 16px rgba(27, 78, 48, 0.2);
   color: var(--atlas-forest);
-  font-family: var(--font-maitree), serif;
   font-size: 0.8125rem;
   font-weight: 700;
   overflow: hidden;
@@ -91,7 +102,7 @@
 /* All dialogs share the same calm, paper-like surface. */
 .atlas :global([role="dialog"]) {
   border-color: var(--atlas-leaf) !important;
-  border-radius: 1.75rem !important;
+  border-radius: 1.5rem !important;
   box-shadow: 0 24px 70px rgba(27, 78, 48, 0.28) !important;
 }
 
@@ -99,7 +110,7 @@
 .atlas :global([role="dialog"] textarea) {
   border-color: var(--atlas-leaf) !important;
   border-radius: 1rem !important;
-  color: var(--atlas-ink) !important;
+  color: var(--atlas-forest) !important;
   background: white !important;
 }
 
@@ -113,7 +124,11 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--atlas-mint) 90%, transparent) !important;
 }
 
-.atlas :global([role="dialog"] label),
+.atlas :global([role="dialog"] label) {
+  color: var(--atlas-forest) !important;
+  font-weight: 700;
+}
+
 .atlas :global([role="dialog"] h2) {
   color: var(--atlas-forest) !important;
   font-family: var(--font-maitree), serif;
@@ -123,12 +138,6 @@
 .atlas :global([role="dialog"] button[type="submit"]),
 .atlas :global([role="dialog"] button:not([type])) {
   border-radius: 999px;
-}
-
-.atlas :global([role="dialog"] input),
-.atlas :global([role="dialog"] textarea) {
-  font-family: var(--font-maitree), serif;
-  font-weight: 600;
 }
 
 .atlas :global([role="dialog"] input::placeholder),

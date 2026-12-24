@@ -1,9 +1,12 @@
 "use client";
 
+import { BrotoCustomIcon } from "@icons";
 import {
   ReviewStatus,
   type DetailedRecipe,
 } from "@/features/recipes/api/types";
+import BackButton from "@/shared/ui/BackButton";
+import Button from "@/shared/ui/Button";
 import Col from "@/shared/ui/Layout/Helpers/Col";
 import Row from "@/shared/ui/Layout/Helpers/Row";
 import Text from "@/shared/ui/Text";
@@ -11,12 +14,10 @@ import clsx from "clsx";
 import { memo } from "react";
 
 import {
-  ArrowRightIcon,
   ClockCountdownIcon,
-  PencilSimpleIcon,
+  NotePencilIcon,
   XCircleIcon,
 } from "@phosphor-icons/react";
-import { motion } from "framer-motion";
 import Link from "next/link";
 import { useGetUser } from "../auth/api/queries/getAuthApiClient";
 import DeleteRecipeButton from "./DeleteRecipeButton";
@@ -32,6 +33,15 @@ interface Props extends React.ComponentProps<"div"> {
 }
 
 const REVIEW_STATUS_CONFIG = {
+  [ReviewStatus.DRAFT]: {
+    label: "Rascunho",
+    tooltip:
+      "Só você vê esta receita. Adicione pelo menos uma foto em Editar receita para enviá-la para revisão.",
+    bgColor: "bg-gray-50",
+    textColor: "text-gray-600",
+    borderColor: "border-gray-200",
+    Icon: NotePencilIcon,
+  },
   [ReviewStatus.IN_REVIEW]: {
     label: "Em Análise",
     tooltip:
@@ -67,6 +77,7 @@ const RecipeDetailsHeader = memo(function RecipeDetailsHeader({
     id: recipeId,
     userId: recipeUserId,
     title: recipeTitle,
+    aiBadge,
   } = recipe || {};
   const isOwner = !!userData && !!recipeUserId && userData.id === recipeUserId;
 
@@ -77,19 +88,32 @@ const RecipeDetailsHeader = memo(function RecipeDetailsHeader({
       aria-label="Detalhes da receita"
       {...props}
     >
-      <div className="inline-flex w-full items-baseline justify-between">
+      {/* Mobile: Voltar and actions share the top row, title below at full
+          width. Desktop: Voltar on top, actions beside the title. */}
+      <div className="grid w-full grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2">
+        {isRecipePage && (
+          <div className="col-start-1 row-start-1">
+            <BackButton fallback="/recipes" />
+          </div>
+        )}
+
         <Text
           as="h1"
           type={Text.Type.HeadingThree}
           weight={Text.Weight.Medium}
-          className="font-lora font-semibold text-green-500"
+          className={clsx(
+            "font-lora font-semibold text-green-500",
+            isRecipePage
+              ? "col-span-2 row-start-2 md:col-span-1 md:col-start-1"
+              : "col-span-2",
+          )}
         >
           {title || recipe?.title}
         </Text>
 
         {isRecipePage && (
           <Row
-            className="justify-end gap-x-3"
+            className="col-start-2 row-start-1 justify-end gap-x-3 md:row-start-2 md:self-start md:pt-2"
             role="group"
             aria-label="Ações da receita"
           >
@@ -100,87 +124,59 @@ const RecipeDetailsHeader = memo(function RecipeDetailsHeader({
               />
             )}
             <SaveRecipeButton user={userData} recipeId={recipeId!} />
-            <ShareDropdown title={title ?? recipeTitle ?? ""} recipeSlug={recipeSlug} />
+            <ShareDropdown
+              title={title ?? recipeTitle ?? ""}
+              recipeSlug={recipeSlug}
+            />
           </Row>
         )}
       </div>
 
-      {isOwner && isRecipePage && (
-        <motion.div initial="rest" whileHover="hover" animate="rest">
-          <Link
-            href={`/edit-recipe/${recipeSlug}`}
-            replace
-            className="relative flex w-full items-center justify-between overflow-hidden rounded-2xl border border-green-200 bg-gradient-to-r from-green-50 to-green-100/40 px-5 py-3"
-          >
-            <motion.div
-              className="absolute inset-0 bg-gradient-to-r from-green-100 to-green-200/40"
-              variants={{ rest: { opacity: 0 }, hover: { opacity: 1 } }}
-              transition={{ duration: 0.25 }}
-            />
-
-            <div className="relative flex items-center gap-3">
-              <motion.div
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-green-200/50"
-                variants={{ rest: { rotate: 0 }, hover: { rotate: -12 } }}
-                transition={{ type: "spring", stiffness: 400, damping: 20 }}
-              >
-                <PencilSimpleIcon size={14} weight="bold" className="text-green-600" />
-              </motion.div>
-              <div>
-                <p className="font-lora text-[10px] uppercase tracking-widest text-green-500/70">
-                  Você é o autor
-                </p>
-                <p className="font-lora text-sm font-semibold text-green-800">
-                  Editar receita
-                </p>
-              </div>
-            </div>
-
-            <motion.div
-              className="relative flex items-center gap-1.5 text-xs font-medium text-green-600"
-              variants={{ rest: { x: 0, opacity: 0.6 }, hover: { x: 4, opacity: 1 } }}
-              transition={{ type: "spring", stiffness: 400, damping: 25 }}
+      {(aiBadge ||
+        (reviewStatus && reviewStatus !== ReviewStatus.PUBLISHED)) && (
+        <Row className="flex-wrap items-center gap-2">
+          {reviewStatus && reviewStatus !== ReviewStatus.PUBLISHED && (
+            <div
+              tabIndex={0}
+              className="group relative inline-flex w-fit cursor-help items-center outline-none"
             >
-              <span className="hidden sm:inline">Fazer alterações</span>
-              <ArrowRightIcon size={13} weight="bold" />
-            </motion.div>
-          </Link>
-        </motion.div>
+              {(() => {
+                const config = REVIEW_STATUS_CONFIG[reviewStatus];
+                if (!config) return null;
+                const { Icon } = config;
+                return (
+                  <>
+                    <div
+                      className={clsx(
+                        "flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-all",
+                        config.bgColor,
+                        config.textColor,
+                        config.borderColor,
+                      )}
+                    >
+                      <Icon size={14} weight="fill" />
+                      {config.label}
+                    </div>
+                    <div
+                      className="pointer-events-none absolute top-full left-0 z-50 mt-2 w-72 rounded-lg border border-gray-200 bg-white px-4 py-3 text-xs leading-relaxed text-gray-600 opacity-0 shadow-lg transition-opacity duration-200 group-hover:pointer-events-auto group-hover:opacity-100 group-focus:pointer-events-auto group-focus:opacity-100 group-active:pointer-events-auto group-active:opacity-100"
+                      role="tooltip"
+                    >
+                      {config.tooltip}
+                    </div>
+                  </>
+                );
+              })()}
+            </div>
+          )}
+          {aiBadge && (
+            <span className="font-maitree flex w-fit items-center gap-1.5 rounded-full border border-green-200 bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
+              <BrotoCustomIcon size={14} />
+              Criada com o Broto
+            </span>
+          )}
+        </Row>
       )}
 
-      {reviewStatus && reviewStatus !== ReviewStatus.PUBLISHED && (
-        <div
-          tabIndex={0}
-          className="group relative inline-flex w-fit cursor-help items-center outline-none"
-        >
-          {(() => {
-            const config = REVIEW_STATUS_CONFIG[reviewStatus];
-            if (!config) return null;
-            const { Icon } = config;
-            return (
-              <>
-                <div
-                  className={clsx(
-                    "flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-all",
-                    config.bgColor,
-                    config.textColor,
-                    config.borderColor,
-                  )}
-                >
-                  <Icon size={14} weight="fill" />
-                  {config.label}
-                </div>
-                <div
-                  className="pointer-events-none absolute top-full left-0 z-50 mt-2 w-72 rounded-lg border border-gray-200 bg-white px-4 py-3 text-xs leading-relaxed text-gray-600 opacity-0 shadow-lg transition-opacity duration-200 group-hover:pointer-events-auto group-hover:opacity-100 group-focus:pointer-events-auto group-focus:opacity-100 group-active:pointer-events-auto group-active:opacity-100"
-                  role="tooltip"
-                >
-                  {config.tooltip}
-                </div>
-              </>
-            );
-          })()}
-        </div>
-      )}
       {isRecipePage && (
         <Row
           className="flex-wrap items-center justify-start gap-2"
@@ -189,6 +185,16 @@ const RecipeDetailsHeader = memo(function RecipeDetailsHeader({
         >
           <RowHeaderData recipe={recipe} />
         </Row>
+      )}
+      {isOwner && isRecipePage && (
+        <Button
+          asChild
+          className="font-lora h-11 w-full rounded-xl font-semibold transition-colors hover:bg-green-600 md:h-9 md:w-fit md:px-6"
+        >
+          <Link href={`/edit-recipe/${recipeSlug}`} replace>
+            Editar receita
+          </Link>
+        </Button>
       )}
     </Col>
   );

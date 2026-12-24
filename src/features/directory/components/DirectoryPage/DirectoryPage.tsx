@@ -1,10 +1,11 @@
 "use client";
 
+import clsx from "clsx";
 import { MotionConfig } from "framer-motion";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useGeolocation } from "../../hooks/useGeolocation";
 import { useUrlParams } from "../../hooks/useUrlParams";
-import type { Tab } from "../../types";
+import type { DirectoryEvent, Tab } from "../../types";
 import { DirectoryLayout } from "../DirectoryLayout/DirectoryLayout";
 import { EventsList } from "../EventsList/EventsList";
 import { MapTab } from "./MapTab";
@@ -16,13 +17,23 @@ export function DirectoryPage() {
   );
   const hasResolvedInitialTab = useRef(false);
   const [isMapExpanded, setIsMapExpanded] = useState(false);
-  const [isEventModalRequested, setIsEventModalRequested] = useState(false);
+  const [showEventsRequest, setShowEventsRequest] = useState(0);
+  const [addPlaceRequest, setAddPlaceRequest] = useState(0);
+  const [focusEventRequest, setFocusEventRequest] = useState<{
+    event: DirectoryEvent;
+    request: number;
+  } | null>(null);
   // Fica aqui para a localização sobreviver à troca de abas.
   const geolocation = useGeolocation();
   const isMapView = activeTab === "map";
+  // Once opened, the map stays mounted (hidden on the events tab) so its zoom,
+  // position and filters are still there when the person comes back.
+  // flow-root keeps the map card's margin inside the wrapper.
+  const [hasOpenedMap, setHasOpenedMap] = useState(isMapView);
+  if (isMapView && !hasOpenedMap) setHasOpenedMap(true);
 
   useLayoutEffect(() => {
-    const hasEventFilters = ["month", "city", "up", "past"].some((key) =>
+    const hasEventFilters = ["search", "when", "event"].some((key) =>
       searchParams.has(key),
     );
 
@@ -41,15 +52,13 @@ export function DirectoryPage() {
     }
   }, [searchParams]);
 
-  const handleTabChange = (tab: Tab) => {
+  const handleTabChange = (
+    tab: Tab,
+    otherParams: Record<string, string | null> = {},
+  ) => {
     hasResolvedInitialTab.current = true;
     setActiveTab(tab);
-    setParams({ tab: tab === "map" ? "map" : null });
-  };
-
-  const handleViewEvents = () => {
-    handleTabChange("events");
-    setIsEventModalRequested(true);
+    setParams({ tab: tab === "map" ? "map" : null, ...otherParams });
   };
 
   return (
@@ -59,17 +68,38 @@ export function DirectoryPage() {
         onTabChange={handleTabChange}
         isMapView={isMapView && isMapExpanded}
       >
-        {isMapView ? (
-          <MapTab
-            geolocation={geolocation}
-            isExpanded={isMapExpanded}
-            onToggleExpanded={() => setIsMapExpanded((current) => !current)}
-            onViewEvents={handleViewEvents}
-          />
-        ) : (
+        {hasOpenedMap && (
+          <div className={clsx("h-full", isMapView ? "flow-root" : "hidden")}>
+            <MapTab
+              geolocation={geolocation}
+              isExpanded={isMapExpanded}
+              onToggleExpanded={() => setIsMapExpanded((current) => !current)}
+              onOpenAgenda={() => handleTabChange("events")}
+              showEventsRequest={showEventsRequest}
+              focusEventRequest={focusEventRequest}
+              addPlaceRequest={addPlaceRequest}
+            />
+          </div>
+        )}
+        {!isMapView && (
           <EventsList
-            openAddModal={isEventModalRequested}
-            onAddModalRequestHandled={() => setIsEventModalRequested(false)}
+            geolocation={geolocation}
+            onViewOnMap={() => {
+              setShowEventsRequest((current) => current + 1);
+              // In the same URL update: a separate one would be overwritten.
+              handleTabChange("map", { show: "events", event: null });
+            }}
+            onViewEventOnMap={(event) => {
+              setFocusEventRequest((current) => ({
+                event,
+                request: (current?.request ?? 0) + 1,
+              }));
+              handleTabChange("map", { show: "events", event: null });
+            }}
+            onAddPlace={() => {
+              setAddPlaceRequest((current) => current + 1);
+              handleTabChange("map");
+            }}
           />
         )}
       </DirectoryLayout>

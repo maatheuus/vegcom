@@ -9,10 +9,11 @@ import { inputClassName } from "../FormModal/FormField";
 const MIN_QUERY_LENGTH = 4;
 
 interface AddressSearchFieldProps {
+  id?: string;
   onSelect: (suggestion: AddressSuggestion) => void;
 }
 
-export function AddressSearchField({ onSelect }: AddressSearchFieldProps) {
+export function AddressSearchField({ id, onSelect }: AddressSearchFieldProps) {
   const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -110,6 +111,7 @@ export function AddressSearchField({ onSelect }: AddressSearchFieldProps) {
         />
         <input
           ref={inputRef}
+          id={id}
           type="text"
           role="combobox"
           aria-expanded={isPanelOpen}
@@ -136,23 +138,23 @@ export function AddressSearchField({ onSelect }: AddressSearchFieldProps) {
       {isPanelOpen && (
         <div className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-xl border border-green-200 bg-white shadow-md">
           {isLoading ? (
-            <p className="flex items-center gap-2 px-3 py-2.5 text-sm text-green-600">
+            <p className="flex items-center gap-2 px-3 py-2.5 text-sm text-green-200">
               <span className="h-4 w-4 animate-spin rounded-full border-2 border-green-500 border-t-transparent" />
               Buscando endereços...
             </p>
           ) : hasError ? (
-            <div className="flex items-center justify-between gap-2 px-3 py-2.5 text-sm text-green-700">
+            <div className="flex items-center justify-between gap-2 px-3 py-2.5 text-sm text-green-500">
               <span>Erro ao buscar. Verifique a conexão.</span>
               <button
                 type="button"
                 onClick={retry}
-                className="shrink-0 rounded-lg px-2 py-1 font-semibold text-green-600 underline underline-offset-2 hover:bg-green-100 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none"
+                className="shrink-0 rounded-lg px-2 py-1 font-semibold text-green-500 underline underline-offset-2 hover:bg-green-100 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none"
               >
                 Tentar de novo
               </button>
             </div>
           ) : showNoResults ? (
-            <p className="px-3 py-2.5 text-sm text-green-600">
+            <p className="px-3 py-2.5 text-sm text-green-200">
               Nenhum endereço encontrado. Marque o ponto direto no mapa.
             </p>
           ) : (
@@ -169,8 +171,8 @@ export function AddressSearchField({ onSelect }: AddressSearchFieldProps) {
                   }}
                   className={`flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors ${
                     activeIndex === index
-                      ? "bg-green-600 text-green-50"
-                      : "text-green-800 hover:bg-green-100"
+                      ? "bg-green-500 text-white"
+                      : "text-green-500 hover:bg-green-100"
                   }`}
                 >
                   <MapPin

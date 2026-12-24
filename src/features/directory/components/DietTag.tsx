@@ -10,7 +10,7 @@ const DIET_ICONS: Record<PlaceDiet, LucideIcon> = {
 
 const DIET_STYLES: Record<PlaceDiet, string> = {
   fully_vegan: "bg-green-500 text-white",
-  vegan_options: "border border-green-200 bg-green-50 text-green-700",
+  vegan_options: "border border-green-200 bg-green-50 text-green-500",
 };
 
 interface DietTagProps {

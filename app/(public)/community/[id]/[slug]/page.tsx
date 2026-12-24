@@ -1,12 +1,15 @@
 import { getInitials } from "@/features/account/components/utils";
 import { getPostById } from "@/features/community";
-import BackToCommunityButton from "@/features/communityPost/components/BackToCommunityButton";
 import PostActions from "@/features/communityPost/components/PostActions";
 import PostComments from "@/features/communityPost/components/PostComments";
 import { PostInteractionProvider } from "@/features/communityPost/context/PostInteractionProvider";
 import type { PostComment } from "@/shared";
-import { dateFormatDistanceLocale, safeFormatDistance } from "@/shared/lib/utils";
+import {
+  dateFormatDistanceLocale,
+  safeFormatDistance,
+} from "@/shared/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/Avatar";
+import BackButton from "@/shared/ui/BackButton";
 import Layout from "@/shared/ui/Layout";
 import Col from "@/shared/ui/Layout/Helpers/Col";
 import Row from "@/shared/ui/Layout/Helpers/Row";
@@ -38,7 +41,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     `Participe da discussão sobre ${post.postTitle} na VegCom, a maior comunidade de veganismo e vegetarianismo do Brasil.`;
 
   const ogImage = post.postContent.postResources?.images?.length
-    ? [{ url: post.postContent.postResources.images[0].src, width: 1200, height: 630 }]
+    ? [
+        {
+          url: post.postContent.postResources.images[0].src,
+          width: 1200,
+          height: 630,
+        },
+      ]
     : [];
 
   return {
@@ -85,7 +94,12 @@ export default async function Page({ params }: Props) {
 
   const uniqueUsers = Array.from(uniqueUsersMap.values());
 
-  const formattedPostDate = safeFormatDistance(post.postDate, dateFormatDistanceLocale);
+  const authorProfileHref = `/user/${post.user?.id}?from=${encodeURIComponent(`/community/${id}/${slug}`)}`;
+
+  const formattedPostDate = safeFormatDistance(
+    post.postDate,
+    dateFormatDistanceLocale,
+  );
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -146,12 +160,14 @@ export default async function Page({ params }: Props) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
         />
         <section className="hidden-scrollbar w-full overflow-scroll scroll-auto">
-          <BackToCommunityButton />
+          <div className="mb-2 md:px-4">
+            <BackButton />
+          </div>
           <Col className="w-full rounded-2xl border-b border-b-gray-100 py-5 transition-colors md:px-4">
             {/* Header */}
             <Row className="mb-4 w-full justify-between">
               <Row className="w-full items-center gap-x-2 md:gap-x-3">
-                <Link href={`/user/${post.user?.id}`} className="contents">
+                <Link href={authorProfileHref} className="contents">
                   <Avatar className="size-8 md:size-10">
                     <AvatarImage
                       src={post.user?.urlImage || ""}
@@ -163,7 +179,7 @@ export default async function Page({ params }: Props) {
                   </Avatar>
                 </Link>
                 <Row className="items-center gap-x-2">
-                  <Link href={`/user/${post.user?.id}`} className="contents">
+                  <Link href={authorProfileHref} className="contents">
                     <Text
                       as="span"
                       type={Text.Type.BodyFive}

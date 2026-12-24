@@ -28,13 +28,14 @@ const BRAZIL_MAX_BOUNDS = BRAZIL_BOUNDS.pad(0.8);
  * Enquadra o Brasil preenchendo a tela (`inside`), em vez de caber inteiro nela:
  * em telas estreitas o "caber inteiro" sobrava muito continente em volta.
  */
-function fitBrazil(map: L.Map): boolean {
+function fitBrazil(map: L.Map, moveView = true): boolean {
   const size = map.getSize();
   if (size.x < 2 || size.y < 2) return false;
 
   const zoom = Math.max(0, map.getBoundsZoom(BRAZIL_BOUNDS, true) - 1);
 
-  map.setView(BRAZIL_BOUNDS.getCenter(), zoom, { animate: false });
+  if (moveView)
+    map.setView(BRAZIL_BOUNDS.getCenter(), zoom, { animate: false });
   map.setMinZoom(zoom);
   return true;
 }
@@ -50,6 +51,21 @@ const CARTO_VOYAGER_TILE_URL = `https://{s}.basemaps.cartocdn.com/rastertiles/vo
     : ""
 }`;
 
+/** Visible map area, as plain numbers so callers don't need Leaflet. */
+export interface MapBounds {
+  south: number;
+  west: number;
+  north: number;
+  east: number;
+}
+
+export interface MapFocusPoint {
+  coords: [number, number];
+  request: number;
+  /** Zooms in to at least this level; the current zoom is kept if closer. */
+  minZoom: number;
+}
+
 interface MapContentProps {
   places: Place[];
   events: DirectoryEvent[];
@@ -63,6 +79,14 @@ interface MapContentProps {
   geoState?: GeolocationState;
   focusEventsRequest?: number;
   focusPendingRequest?: number;
+  focusUserRequest?: number;
+  focusResultsRequest?: number;
+  /** Share of the map's height covered at the bottom when results are framed. */
+  bottomInset?: number;
+  focusPoint?: MapFocusPoint | null;
+  /** Phones: a pin tap opens the event in the results sheet, not a popup. */
+  onEventSelect?: (event: DirectoryEvent) => void;
+  onBoundsChange?: (bounds: MapBounds) => void;
 }
 
 const STREET_ZOOM = 16;
@@ -80,7 +104,17 @@ export function MapContent({
   geoState = "idle",
   focusEventsRequest = 0,
   focusPendingRequest = 0,
+  focusUserRequest = 0,
+  focusResultsRequest = 0,
+  bottomInset = 0,
+  focusPoint = null,
+  onEventSelect,
+  onBoundsChange,
 }: MapContentProps) {
+  // Once a link or "Ver no mapa" has flown to a point, the automatic
+  // first view (Brazil, the person's city) must not move the map away.
+  const hasFocusedPoint = useRef(false);
+
   return (
     <MapContainer
       bounds={BRAZIL_BOUNDS}
@@ -105,7 +139,7 @@ export function MapContent({
         place={places.find((place) => place.id === selectedPlaceId) ?? null}
         onSelect={onPlaceSelect}
       />
-      <EventMarkers events={events} />
+      <EventMarkers events={events} onEventSelect={onEventSelect} />
       {userPosition && (
         <Marker
           position={userPosition}
@@ -122,8 +156,25 @@ export function MapContent({
         onLocationPick={onLocationPick}
       />
       <PickModeInteraction pickMode={pickMode} />
-      <InitialViewController userPosition={userPosition} geoState={geoState} />
+      <InitialViewController
+        userPosition={userPosition}
+        geoState={geoState}
+        focusUserRequest={focusUserRequest}
+        hasFocusedPoint={hasFocusedPoint}
+      />
       <EventsViewController events={events} request={focusEventsRequest} />
+      <ResultsViewController
+        places={places}
+        events={events}
+        request={focusResultsRequest}
+        bottomInset={bottomInset}
+      />
+      <FocusPointController
+        point={focusPoint}
+        bottomInset={bottomInset}
+        hasFocusedPoint={hasFocusedPoint}
+      />
+      {onBoundsChange && <BoundsReporter onChange={onBoundsChange} />}
       <PendingCoordsController
         coords={pendingCoords}
         request={focusPendingRequest}
@@ -224,6 +275,122 @@ function EventsViewController({
   return null;
 }
 
+// Height of the phone search bar and chips over the top of the map.
+const TOP_OVERLAY_HEIGHT = 120;
+
+/**
+ * Flies to one point (a pin or a list item) so it lands in the middle of the
+ * map area left between the search bar and the results sheet.
+ */
+function FocusPointController({
+  point,
+  bottomInset,
+  hasFocusedPoint,
+}: {
+  point: MapFocusPoint | null;
+  bottomInset: number;
+  hasFocusedPoint: React.RefObject<boolean>;
+}) {
+  const map = useMap();
+  const handledRequest = useRef(0);
+
+  useEffect(() => {
+    if (!point || point.request === handledRequest.current) return;
+    handledRequest.current = point.request;
+    hasFocusedPoint.current = true;
+    // The map may have just come back from the hidden agenda tab.
+    map.invalidateSize({ animate: false });
+
+    const zoom = Math.max(map.getZoom(), point.minZoom);
+    const offsetY = (map.getSize().y * bottomInset - TOP_OVERLAY_HEIGHT) / 2;
+    const center = map.unproject(
+      map.project(point.coords, zoom).add([0, offsetY]),
+      zoom,
+    );
+    map.flyTo(center, zoom, { duration: 0.8 });
+  }, [bottomInset, hasFocusedPoint, map, point]);
+
+  return null;
+}
+
+/** Reports the visible area once the map is laid out and after every move. */
+function BoundsReporter({
+  onChange,
+}: {
+  onChange: (bounds: MapBounds) => void;
+}) {
+  const map = useMap();
+
+  useEffect(() => {
+    const report = () => {
+      const size = map.getSize();
+      // Hidden map (events tab): no real area to report.
+      if (size.x < 2 || size.y < 2) return;
+      const bounds = map.getBounds();
+      onChange({
+        south: bounds.getSouth(),
+        west: bounds.getWest(),
+        north: bounds.getNorth(),
+        east: bounds.getEast(),
+      });
+    };
+
+    map.whenReady(report);
+    map.on("moveend", report);
+    return () => {
+      map.off("moveend", report);
+    };
+  }, [map, onChange]);
+
+  return null;
+}
+
+/**
+ * Frames everything on the map after a search. Only a new request moves the
+ * map, so typing or changing filters afterwards leaves the view alone.
+ */
+function ResultsViewController({
+  places,
+  events,
+  request,
+  bottomInset,
+}: {
+  places: Place[];
+  events: DirectoryEvent[];
+  request: number;
+  bottomInset: number;
+}) {
+  const map = useMap();
+  const handledRequest = useRef(0);
+
+  useEffect(() => {
+    if (request === handledRequest.current) return;
+    handledRequest.current = request;
+
+    const positions: [number, number][] = [
+      ...places.map((place): [number, number] => [place.lat, place.lng]),
+      ...events.flatMap((event): [number, number][] =>
+        event.lat === undefined || event.lng === undefined
+          ? []
+          : [[event.lat, event.lng]],
+      ),
+    ];
+
+    if (positions.length === 0) return;
+
+    // Room for the search bar and chips over the top of the map.
+    map.fitBounds(L.latLngBounds(positions), {
+      animate: true,
+      duration: 0.8,
+      maxZoom: 14,
+      paddingTopLeft: [32, TOP_OVERLAY_HEIGHT + 8],
+      paddingBottomRight: [32, 48 + map.getSize().y * bottomInset],
+    });
+  }, [bottomInset, events, map, places, request]);
+
+  return null;
+}
+
 /**
  * Define a vista inicial uma única vez:
  * - localização concedida → voa para a cidade do usuário
@@ -232,29 +399,49 @@ function EventsViewController({
 function InitialViewController({
   userPosition,
   geoState,
+  focusUserRequest,
+  hasFocusedPoint,
 }: {
   userPosition: [number, number] | null;
   geoState: GeolocationState;
+  focusUserRequest: number;
+  hasFocusedPoint: React.RefObject<boolean>;
 }) {
   const map = useMap();
   const hasCenteredOnUser = useRef(false);
   const hasFittedBrazil = useRef(false);
+  const wasHidden = useRef(false);
+  const handledUserRequest = useRef(0);
 
   useEffect(() => {
     const observer = new ResizeObserver(() => {
       map.invalidateSize({ animate: false });
+      const size = map.getSize();
+      if (size.x < 2 || size.y < 2) {
+        wasHidden.current = true;
+        return;
+      }
+      // Back from the events tab: keep the view the person left.
+      if (wasHidden.current && hasFittedBrazil.current) {
+        wasHidden.current = false;
+        return;
+      }
+      wasHidden.current = false;
       if (!hasCenteredOnUser.current) {
-        hasFittedBrazil.current = fitBrazil(map) || hasFittedBrazil.current;
+        hasFittedBrazil.current =
+          fitBrazil(map, !hasFocusedPoint.current) || hasFittedBrazil.current;
       }
     });
     observer.observe(map.getContainer());
     return () => observer.disconnect();
-  }, [map]);
+  }, [hasFocusedPoint, map]);
 
   useEffect(() => {
     if (geoState === "success" && userPosition && !hasCenteredOnUser.current) {
       hasCenteredOnUser.current = true;
-      map.flyTo(userPosition, USER_ZOOM, { duration: 1.4 });
+      if (!hasFocusedPoint.current) {
+        map.flyTo(userPosition, USER_ZOOM, { duration: 1.4 });
+      }
       return;
     }
 
@@ -264,9 +451,20 @@ function InitialViewController({
     }
 
     if (geoState !== "loading" && !hasFittedBrazil.current) {
-      hasFittedBrazil.current = fitBrazil(map);
+      hasFittedBrazil.current = fitBrazil(map, !hasFocusedPoint.current);
     }
-  }, [map, geoState, userPosition]);
+  }, [hasFocusedPoint, map, geoState, userPosition]);
+
+  // Only a new request recenters; a position update alone does not.
+  useEffect(() => {
+    if (focusUserRequest === handledUserRequest.current || !userPosition) {
+      return;
+    }
+    handledUserRequest.current = focusUserRequest;
+    map.flyTo(userPosition, Math.max(map.getZoom(), USER_ZOOM), {
+      duration: 0.8,
+    });
+  }, [map, focusUserRequest, userPosition]);
 
   return null;
 }

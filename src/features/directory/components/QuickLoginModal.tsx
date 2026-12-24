@@ -80,7 +80,7 @@ export function QuickLoginModal({
   return createPortal(
     <div
       className={clsx(
-        "bg-black-100/45 fixed inset-0 z-[1700] flex items-end p-0 backdrop-blur-sm sm:items-center sm:justify-center sm:p-5",
+        "bg-black-100/45 fixed inset-0 z-[1700] flex items-end p-0 sm:items-center sm:justify-center sm:p-5",
         className,
       )}
       role="presentation"
@@ -104,12 +104,12 @@ export function QuickLoginModal({
               </span>
               <h2
                 id="quick-login-title"
-                className="font-lora text-black-100 text-2xl font-bold italic"
+                className="font-maitree text-xl font-bold text-green-500"
               >
                 {isSignup ? "Crie sua conta" : "Entre para contribuir"}
               </h2>
             </div>
-            <p className="font-maitree mt-3 text-sm leading-relaxed text-green-500">
+            <p className="mt-3 text-sm leading-relaxed text-green-500">
               {isSignup
                 ? "Leva só alguns segundos. Você completa seu perfil depois."
                 : description}
@@ -127,7 +127,7 @@ export function QuickLoginModal({
 
         <div className="mt-6 space-y-4">
           {isSignup && (
-            <label className="block text-sm font-bold text-green-700">
+            <label className="block text-sm font-bold text-green-500">
               Nome
               <input
                 required
@@ -137,11 +137,11 @@ export function QuickLoginModal({
                 onChange={(event) => setName(event.target.value)}
                 autoComplete="name"
                 placeholder="Como podemos te chamar?"
-                className="text-black-100 mt-1.5 w-full rounded-xl border border-green-200 bg-green-50 px-4 py-3 transition outline-none placeholder:text-green-200 focus:border-green-500 focus:bg-white focus:ring-2 focus:ring-green-100"
+                className="mt-1.5 w-full rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-green-500 transition outline-none placeholder:text-green-200 focus:border-green-500 focus:bg-white focus:ring-2 focus:ring-green-100"
               />
             </label>
           )}
-          <label className="block text-sm font-bold text-green-700">
+          <label className="block text-sm font-bold text-green-500">
             E-mail
             <input
               required
@@ -150,10 +150,10 @@ export function QuickLoginModal({
               onChange={(event) => setEmail(event.target.value)}
               autoComplete="email"
               placeholder="voce@exemplo.com"
-              className="text-black-100 mt-1.5 w-full rounded-xl border border-green-200 bg-green-50 px-4 py-3 transition outline-none placeholder:text-green-200 focus:border-green-500 focus:bg-white focus:ring-2 focus:ring-green-100"
+              className="mt-1.5 w-full rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-green-500 transition outline-none placeholder:text-green-200 focus:border-green-500 focus:bg-white focus:ring-2 focus:ring-green-100"
             />
           </label>
-          <label className="block text-sm font-bold text-green-700">
+          <label className="block text-sm font-bold text-green-500">
             Senha
             <div className="relative mt-1.5">
               <input
@@ -164,7 +164,7 @@ export function QuickLoginModal({
                 onChange={(event) => setPassword(event.target.value)}
                 autoComplete={isSignup ? "new-password" : "current-password"}
                 placeholder={isSignup ? "Mínimo de 8 caracteres" : "Sua senha"}
-                className="text-black-100 w-full rounded-xl border border-green-200 bg-green-50 px-4 py-3 pr-12 transition outline-none placeholder:text-green-200 focus:border-green-500 focus:bg-white focus:ring-2 focus:ring-green-100"
+                className="w-full rounded-xl border border-green-200 bg-green-50 px-4 py-3 pr-12 text-green-500 transition outline-none placeholder:text-green-200 focus:border-green-500 focus:bg-white focus:ring-2 focus:ring-green-100"
               />
               <button
                 type="button"

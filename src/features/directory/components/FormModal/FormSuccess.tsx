@@ -30,11 +30,11 @@ export function FormSuccess({ title, description, onDone }: FormSuccessProps) {
       >
         <CheckCircle className="h-16 w-16 text-green-500" aria-hidden />
       </motion.div>
-      <p className="text-center text-lg font-semibold text-green-800">
+      <p className="text-center text-lg font-semibold text-green-500">
         {title}
       </p>
       {description && (
-        <p className="max-w-xs text-center text-sm leading-relaxed text-green-600">
+        <p className="max-w-xs text-center text-sm leading-relaxed text-green-200">
           {description}
         </p>
       )}

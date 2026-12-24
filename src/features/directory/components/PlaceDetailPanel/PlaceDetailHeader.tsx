@@ -4,24 +4,26 @@ import { CATEGORY_SINGULAR_LABELS } from "../../constants";
 import type { Place, PlaceStatus } from "../../types";
 import { DietTag } from "../DietTag";
 
-const STATUS_CONFIG: Record<PlaceStatus, { label: string; className: string }> =
-  {
-    pending: {
-      label: "Aguardando aprovação",
-      className: "bg-amber-100 text-amber-700",
-    },
-    rejected: { label: "Não aprovado", className: "bg-red-100 text-red-700" },
-    active: { label: "Ativo", className: "bg-green-100 text-green-700" },
-    closed: { label: "Fechado", className: "bg-red-100 text-red-700" },
-    moved: {
-      label: "Mudou de endereço",
-      className: "bg-amber-100 text-amber-700",
-    },
-    no_longer_vegan: {
-      label: "Sem opções veganas",
-      className: "bg-red-100 text-red-700",
-    },
-  };
+export const STATUS_CONFIG: Record<
+  PlaceStatus,
+  { label: string; className: string }
+> = {
+  pending: {
+    label: "Aguardando aprovação",
+    className: "bg-amber-100 text-amber-700",
+  },
+  rejected: { label: "Não aprovado", className: "bg-red-100 text-red-700" },
+  active: { label: "Ativo", className: "bg-green-100 text-green-500" },
+  closed: { label: "Fechado", className: "bg-red-100 text-red-700" },
+  moved: {
+    label: "Mudou de endereço",
+    className: "bg-amber-100 text-amber-700",
+  },
+  no_longer_vegan: {
+    label: "Sem opções veganas",
+    className: "bg-red-100 text-red-700",
+  },
+};
 
 interface PlaceDetailHeaderProps {
   place: Place;
@@ -46,7 +48,7 @@ export function PlaceDetailHeader({
       )}
       <div className="min-w-0 flex-1">
         <div className="mb-2 flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-700">
+          <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-500">
             <UtensilsCrossed className="h-3 w-3" aria-hidden />
             {CATEGORY_SINGULAR_LABELS[place.category] ?? place.category}
           </span>
@@ -64,7 +66,7 @@ export function PlaceDetailHeader({
         </div>
         <h2
           className={clsx(
-            "font-lora text-xl font-bold text-balance text-green-900",
+            "font-maitree text-xl font-bold text-balance text-green-500",
             isMobile ? "line-clamp-2" : "truncate",
           )}
         >
@@ -74,7 +76,7 @@ export function PlaceDetailHeader({
       <button
         type="button"
         onClick={onClose}
-        className="flex size-10 shrink-0 items-center justify-center rounded-full text-green-500 transition-[background-color,color,scale] duration-150 hover:bg-green-100 hover:text-green-700 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none active:scale-[0.96]"
+        className="flex size-10 shrink-0 items-center justify-center rounded-full text-green-500 transition-[background-color,color,scale] duration-150 hover:bg-green-100 hover:text-green-500 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none active:scale-[0.96]"
         aria-label="Fechar"
       >
         <X className="h-5 w-5" />

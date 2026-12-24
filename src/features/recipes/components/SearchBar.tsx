@@ -9,6 +9,7 @@ import { useSearchBar } from "../hooks/useSearchBar";
 
 interface Props extends React.ComponentProps<"input"> {
   inputClassName?: string;
+  iconClassName?: string;
   placeholder?: string;
 }
 
@@ -16,6 +17,7 @@ export function SearchBar({
   className,
   placeholder = "Buscar receitas...",
   inputClassName,
+  iconClassName,
   ...props
 }: Props) {
   const {
@@ -97,6 +99,7 @@ export function SearchBar({
             ? "left-3 scale-100 opacity-100"
             : "left-10 scale-0 opacity-0",
           isHovered || isFocused || term ? "text-green-50" : "text-green-500",
+          iconClassName,
         )}
         aria-hidden="true"
       />

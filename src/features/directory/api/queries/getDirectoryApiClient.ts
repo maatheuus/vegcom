@@ -1,5 +1,6 @@
 import {
   keepPreviousData,
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
@@ -72,6 +73,25 @@ export const useEvents = (
     queryKey: [...directoryKeys.events, params],
     queryFn: () => directoryApi.getEvents(params),
     placeholderData: keepPreviousData,
+    staleTime: 60_000,
+    enabled: options?.enabled ?? true,
+  });
+};
+
+/** Every event of a period, 50 at a time (the API's largest page). */
+export const useAllEvents = (
+  period: NonNullable<GetEventsParams["period"]>,
+  options?: { enabled?: boolean },
+) => {
+  return useInfiniteQuery({
+    queryKey: [...directoryKeys.events, "all", period],
+    queryFn: ({ pageParam }) =>
+      directoryApi.getEvents({ page: pageParam, limit: 50, period }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) =>
+      lastPage.pagination.page < lastPage.pagination.totalPages
+        ? lastPage.pagination.page + 1
+        : undefined,
     staleTime: 60_000,
     enabled: options?.enabled ?? true,
   });

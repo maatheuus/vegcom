@@ -1,4 +1,5 @@
 import { type DetailedRecipe } from "@/features/recipes/api/types";
+import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/Avatar";
 import Row from "@/shared/ui/Layout/Helpers/Row";
 import Text from "@/shared/ui/Text";
 import Link from "next/link";
@@ -11,19 +12,25 @@ import {
   StarIcon,
   UserIcon,
 } from "@phosphor-icons/react";
-import { dateFormatDistanceLocale, safeFormatDistance } from "@/shared/lib/utils";
+import {
+  dateFormatDistanceLocale,
+  safeFormatDistance,
+} from "@/shared/lib/utils";
 
 export default function RowHeaderData({ recipe }: { recipe?: DetailedRecipe }) {
   if (!recipe) return null;
 
   const {
     views,
-    user: { id: authorId, name: authorName },
+    user: { id: authorId, name: authorName, avatarUrl: authorAvatarUrl },
     averageRating: rating,
     totalComments: commentsCount,
   } = recipe;
 
-  const timeAgo = safeFormatDistance(recipe?.createdAt, dateFormatDistanceLocale);
+  const timeAgo = safeFormatDistance(
+    recipe?.createdAt,
+    dateFormatDistanceLocale,
+  );
 
   const ROW_DATA = [
     {
@@ -43,6 +50,7 @@ export default function RowHeaderData({ recipe }: { recipe?: DetailedRecipe }) {
     },
     {
       separator: true,
+      breakOnMobile: true,
     },
     {
       key: "commentsCount",
@@ -55,7 +63,7 @@ export default function RowHeaderData({ recipe }: { recipe?: DetailedRecipe }) {
     },
     {
       key: "views",
-      label: `${views} ${views === 1 ? "visto" : "vistos"}`,
+      label: `${views} ${views === 1 ? "visualização" : "visualizações"}`,
       icon: <EyeIcon />,
       ariaLabel: `${views} ${views === 1 ? "pessoa" : "pessoas"} visualizaram esta receita`,
     },
@@ -74,11 +82,28 @@ export default function RowHeaderData({ recipe }: { recipe?: DetailedRecipe }) {
     return (
       <Fragment key={idx}>
         {item.separator ? (
-          <div className="hidden size-1 rounded-full bg-green-500 opacity-50 md:block" />
+          <>
+            {/* On mobile, author and date stay on one line, numbers on the next. */}
+            {item.breakOnMobile && <div className="-mb-2 h-0 basis-full md:hidden" />}
+            <div className="hidden size-1 rounded-full bg-green-500 opacity-50 md:block" />
+          </>
         ) : (
-          <Row className="gap-x-2 items-center" role="listitem" aria-label={item.ariaLabel}>
-            {Icon && (
-              <Icon className="text-green-500" size={18} aria-hidden="true" />
+          <Row
+            className="items-center gap-x-2"
+            role="listitem"
+            aria-label={item.ariaLabel}
+          >
+            {item.key === "author" && authorAvatarUrl ? (
+              <Avatar className="size-5" aria-hidden="true">
+                <AvatarImage src={authorAvatarUrl} alt="" />
+                <AvatarFallback className="bg-green-100 text-[10px] font-semibold text-green-500 capitalize">
+                  {authorName?.charAt(0)}
+                </AvatarFallback>
+              </Avatar>
+            ) : (
+              Icon && (
+                <Icon className="text-green-500" size={18} aria-hidden="true" />
+              )
             )}
             {item.key === "author" ? (
               <Link href={`/user/${authorId}`}>

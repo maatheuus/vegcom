@@ -4,10 +4,16 @@ import { Plus } from "lucide-react";
 
 interface AddToMapFabProps {
   isVisible: boolean;
+  /** Phones: sits higher, above the location banner. */
+  isRaised?: boolean;
   onClick: () => void;
 }
 
-export function AddToMapFab({ isVisible, onClick }: AddToMapFabProps) {
+export function AddToMapFab({
+  isVisible,
+  isRaised = false,
+  onClick,
+}: AddToMapFabProps) {
   return (
     <AnimatePresence>
       {isVisible && (
@@ -19,7 +25,8 @@ export function AddToMapFab({ isVisible, onClick }: AddToMapFabProps) {
           type="button"
           onClick={onClick}
           className={clsx(
-            "absolute bottom-18 left-4 z-[1001] inline-flex items-center gap-2 rounded-full p-3 text-sm font-semibold sm:right-auto sm:bottom-6",
+            "absolute bottom-20 left-4 z-[1001] inline-flex items-center gap-2 rounded-full p-3 text-sm font-semibold sm:right-auto md:bottom-6",
+            isRaised && "max-md:bottom-36",
             "bg-green-500 text-white shadow-[0_10px_24px_rgba(27,78,48,0.28)] transition-colors duration-200",
             "active:bg-black-100 hover:bg-green-200",
             "focus-visible:ring-2 focus-visible:ring-green-200 focus-visible:ring-offset-2 focus-visible:outline-none",

@@ -63,6 +63,8 @@ const nextConfig: NextConfig = {
         "https://*.tile.openstreetmap.org",
         "https://*.basemaps.cartocdn.com",
         "https://www.google.com",
+        // Google Ads remarketing pixel resolves to the visitor's country domain.
+        "https://www.google.com.br",
         "https://googleads.g.doubleclick.net",
         "https://ad.doubleclick.net",
       ].join(" "),

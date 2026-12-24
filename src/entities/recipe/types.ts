@@ -27,6 +27,8 @@ export interface Recipe {
   mealType?: MealType;
   isPublished: boolean;
   reviewStatus?: ReviewStatus;
+  /** Generated with the Broto chat and the author chose to show the badge. */
+  aiBadge?: boolean;
   views: number;
   averageRating: number;
   likes: { id: number; userId: number }[];

@@ -8,7 +8,7 @@ const MetadataSchema = z.object({
   error: z.string().nullable(),
   chatId: z.number(),
   messageContent: z.string(),
-  chatTitle: z.string(),
+  chatTitle: z.string().nullable(),
 });
 
 const LastMessageSchema = z.object({

@@ -5,6 +5,7 @@ import {
   formatDifficultyLabel,
   formatTimeLabel,
 } from "@/features/recipe-details/ContentRecipe/utils";
+import { BrotoCustomIcon } from "@icons";
 import Button from "@/shared/ui/Button";
 import ImageCarouselModal, {
   type CarouselImage,
@@ -108,16 +109,27 @@ export default function RecipeCard({ recipe, className }: Props) {
 
             <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
             <div className="absolute top-0 right-0 flex w-full items-center justify-between p-2">
-              <div className="z-10 flex h-6 items-center justify-center rounded-full bg-white/90 px-3 backdrop-blur-md">
-                {Boolean(recipe.category) && (
-                  <Text
-                    as="span"
-                    type={Text.Type.BodyFive}
-                    weight={Text.Weight.Normal}
-                    className="font-lora rounded-full text-green-500 italic"
+              <div className="z-10 flex items-center gap-1.5">
+                <div className="flex h-6 items-center justify-center rounded-full bg-white/90 px-3 backdrop-blur-md">
+                  {Boolean(recipe.category) && (
+                    <Text
+                      as="span"
+                      type={Text.Type.BodyFive}
+                      weight={Text.Weight.Normal}
+                      className="font-lora rounded-full text-green-500 italic"
+                    >
+                      {formatCategoryLabel(recipe.category)}
+                    </Text>
+                  )}
+                </div>
+                {recipe.aiBadge && (
+                  <span
+                    title="Criada com o Broto"
+                    className="flex size-6 items-center justify-center rounded-full bg-white/90 text-green-500 backdrop-blur-md"
                   >
-                    {formatCategoryLabel(recipe.category)}
-                  </Text>
+                    <BrotoCustomIcon size={16} />
+                    <span className="sr-only">Criada com o Broto</span>
+                  </span>
                 )}
               </div>
 

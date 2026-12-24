@@ -1,8 +1,8 @@
+import { BrotoCustomIcon } from "@icons";
 import {
-  ChatCircleIcon,
   ChefHatIcon,
-  Icon,
   LightbulbFilamentIcon,
+  MapTrifoldIcon,
   PlantIcon,
   PlusCircleIcon,
   UserCircleIcon,
@@ -11,15 +11,16 @@ import {
 export type NavLink = {
   label: string;
   href: string;
-  icon: Icon;
+  icon: React.ComponentType<{ size?: number; className?: string }>;
 };
 
 export const menuConfig = {
   brand: { href: "/", logo: "/logo-green.png" },
   centerLinks: [
     { label: "Receitas", href: "/recipes", icon: ChefHatIcon },
+    { label: "Explorar", href: "/explore", icon: MapTrifoldIcon },
     { label: "Nova receita", href: "/new-recipe", icon: PlusCircleIcon },
-    { label: "Chat", href: "/chat", icon: ChatCircleIcon },
+    { label: "Chat", href: "/chat", icon: BrotoCustomIcon },
     {
       label: "Curiosidades",
       href: "/curiosities",

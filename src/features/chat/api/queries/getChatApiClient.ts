@@ -91,3 +91,14 @@ export const useGetChatMessage = () => {
     mutationFn: chatApi.getChatMessage,
   });
 };
+
+// Refetch open chats so a reopened chat shows the latest rating.
+export const useSetRecipeFeedback = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: chatApi.setRecipeFeedback,
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: [...chatKeys.all, "detail"] }),
+  });
+};

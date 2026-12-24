@@ -1,7 +1,7 @@
 "use client";
 
 import type { User } from "@/features/auth/api/types";
-import { createComment } from "@/features/community/api/communityApi";
+import { createComment, createReply } from "@/features/community/api/communityApi";
 import { usePostInteraction } from "@/features/communityPost/context/PostInteractionContext";
 import { MAX_LENGTH_FOR_INPUT } from "@/shared/lib/globalVariables";
 import Button from "@/shared/ui/Button";
@@ -79,8 +79,13 @@ export default function CommentComposer({
   user,
   postId,
 }: CommentComposerProps) {
-  const { isCommentOpen, setIsCommentOpen, commentInputRef } =
-    usePostInteraction();
+  const {
+    isCommentOpen,
+    setIsCommentOpen,
+    commentInputRef,
+    replyTarget,
+    clearReplyTarget,
+  } = usePostInteraction();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [comment, setComment] = useState("");
@@ -175,18 +180,26 @@ export default function CommentComposer({
     },
   });
 
+  // Smooth-scroll ourselves: tiptap's own focus scroll jumps instantly.
+  const scrollEditorIntoView = () =>
+    editor?.view.dom.scrollIntoView({ behavior: "smooth", block: "center" });
+
   useImperativeHandle(commentInputRef, () => ({
-    focus: () => editor?.commands.focus(),
+    focus: () => {
+      editor?.commands.focus(null, { scrollIntoView: false });
+      scrollEditorIntoView();
+    },
     insertMention: (username: string) => {
       const user = users.find((u) => u.name === username);
       editor
         ?.chain()
-        .focus()
+        .focus(null, { scrollIntoView: false })
         .insertContent([
           { type: "mention", attrs: { id: user?.id ?? null, label: username } },
           { type: "text", text: " " },
         ])
         .run();
+      scrollEditorIntoView();
     },
   }));
 
@@ -194,6 +207,7 @@ export default function CommentComposer({
     setIsCommentOpen(false);
     editor?.commands.clearContent();
     setComment("");
+    clearReplyTarget();
   };
 
   const handleComment = async () => {
@@ -201,13 +215,25 @@ export default function CommentComposer({
     startTransition(async () => {
       try {
         const mentionedUserIds = extractMentionIds(editor);
-        await createComment(postId, {
-          commentContent: comment,
-          mentionedUserIds,
-        });
+        // Still a reply only while the text opens with the mention "Responder" inserted.
+        const isReply =
+          replyTarget && comment.trimStart().startsWith(`@${replyTarget.username}`);
+
+        if (isReply) {
+          await createReply(replyTarget.commentId, {
+            content: comment,
+            mentionedUserIds,
+          });
+        } else {
+          await createComment(postId, {
+            commentContent: comment,
+            mentionedUserIds,
+          });
+        }
         setIsCommentOpen(false);
         editor?.commands.clearContent();
         setComment("");
+        clearReplyTarget();
         queryClient.invalidateQueries({ queryKey: ["community-posts"] });
         router.refresh();
       } catch (error) {

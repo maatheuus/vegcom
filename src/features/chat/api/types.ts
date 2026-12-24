@@ -5,7 +5,33 @@ export interface Metadata {
   error: null | string;
   chatId: number;
   messageContent: string;
-  chatTitle: string;
+  chatTitle: string | null;
+  /** Only on a reply that was just generated: the id it was saved with. */
+  messageId?: number;
+}
+
+export type RecipeFeedbackRating = "UP" | "DOWN";
+
+export type RecipeFeedbackReason =
+  | "NOT_VEGAN"
+  | "WRONG_QUANTITIES"
+  | "CONFUSING_STEPS"
+  | "NOT_WHAT_I_ASKED"
+  | "OTHER";
+
+export interface RecipeFeedback {
+  recipeIndex: number;
+  rating: RecipeFeedbackRating;
+  reasons: RecipeFeedbackReason[];
+  comment: string | null;
+}
+
+export interface SetRecipeFeedbackPayload {
+  messageId: number;
+  recipeIndex: number;
+  rating: RecipeFeedbackRating;
+  reasons?: RecipeFeedbackReason[];
+  comment?: string;
 }
 
 export interface SendMessagePayload {
@@ -30,6 +56,8 @@ export interface LastMessage {
   isRead: boolean;
   metadata: Metadata | null;
   createdAt: string;
+  /** Sent with GET /chat/:id. */
+  recipeFeedbacks?: RecipeFeedback[];
 }
 
 export interface GetChatsDataResponse extends CreateChatResponseData {

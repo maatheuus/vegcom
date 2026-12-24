@@ -7,6 +7,7 @@ import type { PostCardDataProps } from "@/shared";
 import { toast } from "@/shared/hooks/use-toast";
 import Button from "@/shared/ui/Button";
 import Text from "@/shared/ui/Text";
+import { buildPostShareMessage } from "@/features/community/utils/buildPostShareMessage";
 import { slugify } from "@/shared/utils";
 import {
   ChatCircleTextIcon,
@@ -49,27 +50,18 @@ export default function PostActions({
 
     const url = `${window.location.origin}${postUrl}`;
 
-    const cleanContent = (post.postContent.postResources?.content ?? "")
-      .replace(/https?:\/\/\S+/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
-
-    const summary =
-      cleanContent.length > 150
-        ? `${cleanContent.substring(0, 150)}...`
-        : cleanContent;
-
-    const hashtags =
-      post.postTags?.map((tag) => `#${tag.replace(/\s+/g, "")}`).join(" ") ??
-      "";
-
-    const clipboardText = `"${post.postTitle}"\n\n${summary}${hashtags ? `\n\n${hashtags}` : ""}\n\n${url}`;
+    const text = buildPostShareMessage({
+      title: post.postTitle,
+      authorName: post.user?.name,
+      content: post.postContent.postResources?.content,
+      tags: post.postTags,
+    });
 
     try {
       if (navigator.share) {
-        await navigator.share({ title: post.postTitle, url });
+        await navigator.share({ title: post.postTitle, text, url });
       } else {
-        await navigator.clipboard.writeText(clipboardText);
+        await navigator.clipboard.writeText(`${text}\n${url}`);
         toast({
           title: "Sucesso",
           description: "Link e resumo copiados para a área de transferência!",

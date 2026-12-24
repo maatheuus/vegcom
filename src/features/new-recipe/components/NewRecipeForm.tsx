@@ -2,9 +2,10 @@
 
 import { useGetUser } from "@/features/auth/api/queries/getAuthApiClient";
 import { useUpdateRecipe } from "@/features/recipes/api/queries/getRecipesApiClient";
-import type {
-  DetailedRecipe,
-  UpdateRecipePayload,
+import {
+  ReviewStatus,
+  type DetailedRecipe,
+  type UpdateRecipePayload,
 } from "@/features/recipes/api/types";
 import {
   defaultValues,
@@ -18,7 +19,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { SealCheckIcon } from "@phosphor-icons/react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { useCreateNewRecipe } from "../api/queries/getNewRecipesApiClient";
 import {
   formatPreparationTime,
@@ -136,7 +137,8 @@ export default function NewRecipeForm({
 
   const goToStep = useCallback(
     (step: number) => {
-      router.push(pathname + "?" + createQueryString("step", String(step)));
+      // replace: browser back leaves the form instead of walking its steps.
+      router.replace(pathname + "?" + createQueryString("step", String(step)));
     },
     [router, pathname, createQueryString],
   );
@@ -154,6 +156,21 @@ export default function NewRecipeForm({
     2: ["recipe_ingredients", "recipe_instructions"],
     3: [],
   };
+
+  // A step can be opened from the indicator once every step before it is valid.
+  const formValues = useWatch({ control: form.control });
+  const invalidFields = new Set(
+    newRecipeFormSchema
+      .safeParse(formValues)
+      .error?.issues.map((issue) => issue.path[0]),
+  );
+  const isStepReachable = (step: number) =>
+    step <= currentStep ||
+    Object.entries(stepFields).every(
+      ([fieldsStep, fields]) =>
+        Number(fieldsStep) >= step ||
+        fields.every((field) => !invalidFields.has(field)),
+    );
 
   const nextStep = async () => {
     const valid = await form.trigger(stepFields[currentStep]);
@@ -298,11 +315,22 @@ export default function NewRecipeForm({
       });
       if (success) {
         clearStorage();
-        toast({
-          title: "Receita atualizada com sucesso!",
-          description: "Suas alterações foram salvas.",
-          variant: "success",
-        });
+        const wasSentToReview =
+          orig.reviewStatus === ReviewStatus.DRAFT &&
+          updatedRecipe.reviewStatus === ReviewStatus.IN_REVIEW;
+        toast(
+          wasSentToReview
+            ? {
+                title: "Receita enviada para revisão!",
+                description: "Ela será publicada após a aprovação da equipe.",
+                variant: "success",
+              }
+            : {
+                title: "Receita atualizada com sucesso!",
+                description: "Suas alterações foram salvas.",
+                variant: "success",
+              },
+        );
         router.replace(`/recipes/${updatedRecipe.slug}`);
       }
     } catch (error) {
@@ -330,8 +358,19 @@ export default function NewRecipeForm({
       <FluctuantTip tips={TIPS_BY_STEP[currentStep]} />
 
       <div className="mb-6">
-        <StepIndicator currentStep={currentStep} />
+        <StepIndicator
+          currentStep={currentStep}
+          isStepReachable={isStepReachable}
+          onStepClick={goToStep}
+        />
       </div>
+
+      {initialRecipe?.reviewStatus === ReviewStatus.DRAFT && (
+        <p className="font-maitree mx-auto mb-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 md:max-w-[95%]">
+          Esta receita é um rascunho. Adicione pelo menos uma foto e salve para
+          enviá-la para revisão.
+        </p>
+      )}
 
       <div className="mx-auto h-full md:max-w-[95%]">
         <Form {...form}>

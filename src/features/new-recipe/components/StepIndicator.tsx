@@ -25,21 +25,34 @@ const steps = [
 
 interface StepIndicatorProps {
   currentStep: number;
+  isStepReachable: (step: number) => boolean;
+  onStepClick: (step: number) => void;
 }
 
-export default function StepIndicator({ currentStep }: StepIndicatorProps) {
+export default function StepIndicator({
+  currentStep,
+  isStepReachable,
+  onStepClick,
+}: StepIndicatorProps) {
   return (
     <div className="flex touch-pan-x gap-2 overflow-x-auto scroll-auto rounded-xl bg-green-500 p-2">
       {steps.map(({ title, subtitle, Icon }, index) => {
         const stepNum = index + 1;
         const isActive = currentStep === stepNum;
         const isCompleted = currentStep > stepNum;
+        const isClickable = !isActive && isStepReachable(stepNum);
 
         return (
-          <div
+          <button
             key={stepNum}
-            className={`flex flex-1 items-center gap-3 rounded-lg px-3 py-2 transition-colors ${
+            type="button"
+            onClick={() => onStepClick(stepNum)}
+            disabled={!isClickable}
+            aria-current={isActive ? "step" : undefined}
+            className={`flex flex-1 items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors focus-visible:ring-2 focus-visible:ring-green-200 focus-visible:outline-none disabled:cursor-default ${
               isActive || isCompleted ? "bg-green-50" : ""
+            } ${isClickable ? "cursor-pointer" : ""} ${
+              isClickable && !isCompleted ? "hover:bg-green-50/10" : ""
             }`}
           >
             <div
@@ -74,7 +87,7 @@ export default function StepIndicator({ currentStep }: StepIndicatorProps) {
                 {subtitle}
               </p>
             </div>
-          </div>
+          </button>
         );
       })}
     </div>

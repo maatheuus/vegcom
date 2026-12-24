@@ -1,5 +1,5 @@
+import BackButton from "@/shared/ui/BackButton";
 import Logo from "@/shared/ui/Logo";
-import { ArrowArcLeftIcon } from "@phosphor-icons/react/ssr";
 import clsx from "clsx";
 import Link from "next/link";
 
@@ -28,15 +28,7 @@ export default function AuthHeader({
         <Logo className="-ml-8 h-14 w-[13rem]" priority />
       </Link>
 
-      {shouldGoBack && (
-        <Link
-          href="/login"
-          className="relative flex items-center justify-start"
-        >
-          <span className="sr-only">Voltar para página anterior</span>
-          <ArrowArcLeftIcon size={32} className="text-green-200" />
-        </Link>
-      )}
+      {shouldGoBack && <BackButton fallback="/login" />}
     </div>
   );
 }

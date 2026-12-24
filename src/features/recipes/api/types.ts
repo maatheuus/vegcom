@@ -21,6 +21,7 @@ export enum PrepTimeCategory {
 }
 
 export enum ReviewStatus {
+  DRAFT = "DRAFT",
   IN_REVIEW = "IN_REVIEW",
   PUBLISHED = "PUBLISHED",
   REJECTED = "REJECTED",
@@ -35,7 +36,7 @@ export interface RecipeSteps {
 export interface RecipeUser {
   id: number;
   name: string;
-  email: string;
+  avatarUrl?: string | null;
 }
 
 export interface RecipeComment {

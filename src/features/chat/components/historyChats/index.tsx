@@ -1,10 +1,11 @@
 "use client";
 
 import useDebounce from "@/shared/hooks/useDebounce";
+import { BrotoCustomIcon } from "@icons";
 import EmptyState from "@/shared/ui/EmptyState";
 import { Input } from "@/shared/ui/Input";
 import Text from "@/shared/ui/Text";
-import { AlienIcon, PlusCircleIcon } from "@phosphor-icons/react";
+import { PlusCircleIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -12,7 +13,6 @@ import type { GetChatsData } from "../../api/types";
 import ChatsCard from "./ChatsCard";
 import DeleteChatModal from "./modals/DeleteChat";
 import RenameChatModal from "./modals/RenameChat";
-import SheetMobile from "./SheetMobile";
 
 interface Props {
   chats: GetChatsData;
@@ -30,7 +30,6 @@ export default function HistoryChatPage({ chats: { data } }: Props) {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [chatIdToRename, setChatIdToRename] = useState<string | null>(null);
   const [chatIdToDelete, setChatIdToDelete] = useState<string | null>(null);
-  const [menuChatId, setMenuChatId] = useState<string | null>(null);
 
   const resolveTitle = (title?: string) =>
     title === "null" || !title ? "Nova conversa" : title;
@@ -88,7 +87,7 @@ export default function HistoryChatPage({ chats: { data } }: Props) {
       <div className="min-h-0 flex-1 overflow-y-auto py-2">
         {visibleChats.length === 0 ? (
           <EmptyState
-            icon={<AlienIcon size={28} />}
+            icon={<BrotoCustomIcon size={28} />}
             title="Perdido? Não há nada aqui, humano."
             size="compact"
             className="mt-8"
@@ -99,7 +98,6 @@ export default function HistoryChatPage({ chats: { data } }: Props) {
               chats={visibleChats}
               handleIsRenameModalOpen={setIsRenameModalOpen}
               handleIsDeleteModalOpen={setIsDeleteModalOpen}
-              setMenuChatId={setMenuChatId}
               setChatIdToRename={setChatIdToRename}
               setChatIdToDelete={setChatIdToDelete}
             />
@@ -108,26 +106,21 @@ export default function HistoryChatPage({ chats: { data } }: Props) {
       </div>
 
       <RenameChatModal
-        chatName={resolveTitle(visibleChats.find((c) => c.id === Number(chatIdToRename))?.title)}
+        chatName={resolveTitle(
+          visibleChats.find((c) => c.id === Number(chatIdToRename))?.title,
+        )}
         chatIdToRename={chatIdToRename}
         isRenameModalOpen={isRenameModalOpen}
         handleIsRenameModalOpen={setIsRenameModalOpen}
       />
 
       <DeleteChatModal
-        chatName={resolveTitle(visibleChats.find((c) => c.id === Number(chatIdToDelete))?.title)}
+        chatName={resolveTitle(
+          visibleChats.find((c) => c.id === Number(chatIdToDelete))?.title,
+        )}
         chatIdToDelete={chatIdToDelete}
         isDeleteModalOpen={isDeleteModalOpen}
         handleIsDeleteModalOpen={setIsDeleteModalOpen}
-      />
-
-      <SheetMobile
-        menuChatId={menuChatId}
-        setMenuChatId={setMenuChatId}
-        setIsRenameModalOpen={setIsRenameModalOpen}
-        setIsDeleteModalOpen={setIsDeleteModalOpen}
-        setChatIdToRename={setChatIdToRename}
-        setChatIdToDelete={setChatIdToDelete}
       />
     </>
   );

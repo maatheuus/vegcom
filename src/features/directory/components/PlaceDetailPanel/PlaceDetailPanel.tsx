@@ -2,6 +2,7 @@
 
 import clsx from "clsx";
 import { Navigation } from "lucide-react";
+import { useEffect } from "react";
 import styles from "../../directory.module.css";
 import { haversineDistance } from "../../hooks/haversineDistance";
 import { useIsMobile } from "../../hooks/useIsMobile";
@@ -9,6 +10,7 @@ import type { Place } from "../../types";
 import { getGoogleMapsDirectionsUrl } from "../../utils/googleMaps";
 import { PlaceDetailActions } from "./PlaceDetailActions";
 import { PlaceDetailHeader } from "./PlaceDetailHeader";
+import { AboutSection } from "../DirectoryPage/MapResultsDetails";
 import { PlaceInfoList } from "./PlaceInfoList";
 import { PlaceOwnerNotice } from "./PlaceOwnerNotice";
 
@@ -30,6 +32,15 @@ export function PlaceDetailPanel({
   const isOwnDraft =
     place?.status === "pending" || place?.status === "rejected";
 
+  useEffect(() => {
+    if (!place) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [place, onClose]);
+
   return (
     <>
       {place && (
@@ -47,7 +58,7 @@ export function PlaceDetailPanel({
               "z-[2000] flex flex-col overflow-hidden bg-white shadow-[0_16px_38px_rgba(27,78,48,0.22)]",
               isMobile
                 ? "place-detail-sheet fixed inset-x-0 bottom-0 max-h-[calc(100dvh-2rem)] rounded-t-[2rem]!"
-                : "absolute top-4 right-4 max-h-[calc(100%-2rem)] w-[min(24rem,calc(100%-2rem))] rounded-2xl! border border-green-200",
+                : "absolute top-4 right-4 max-h-[calc(100%-2rem)] w-[min(24rem,calc(100%-2rem))] rounded-3xl! border border-green-200",
             )}
             role="dialog"
             aria-modal={isMobile || undefined}
@@ -70,21 +81,15 @@ export function PlaceDetailPanel({
                 )}
                 {place.verification === "needs_review" && (
                   <p
-                    className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm leading-relaxed text-amber-800"
+                    className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-800"
                     role="status"
                   >
                     Relatos recentes indicam que este lugar pode ter mudado.
                     Estamos verificando.
                   </p>
                 )}
-                {place.details.description && (
-                  <p className="text-sm leading-relaxed text-green-800">
-                    {place.details.description}
-                  </p>
-                )}
-
                 {userPosition && (
-                  <div className="inline-flex w-fit items-center gap-1.5 rounded-lg bg-green-100 px-3 py-1.5 text-sm font-medium text-green-700">
+                  <div className="inline-flex w-fit items-center gap-1.5 rounded-lg bg-green-100 px-3 py-1.5 text-sm font-medium text-green-500">
                     <Navigation className="h-3.5 w-3.5" aria-hidden />A{" "}
                     {haversineDistance(
                       userPosition[0],
@@ -98,6 +103,10 @@ export function PlaceDetailPanel({
 
                 <PlaceInfoList details={place.details} />
 
+                {place.details.description && (
+                  <AboutSection description={place.details.description} />
+                )}
+
                 {!!place.details.tags?.length && (
                   <div
                     className="flex flex-wrap gap-1.5"
@@ -108,7 +117,7 @@ export function PlaceDetailPanel({
                       <span
                         key={tag}
                         role="listitem"
-                        className="rounded-full bg-green-50 px-2.5 py-1 text-xs font-medium text-green-600"
+                        className="rounded-full border border-green-100 bg-white px-2.5 py-1 text-xs font-medium text-green-500"
                       >
                         {tag}
                       </span>

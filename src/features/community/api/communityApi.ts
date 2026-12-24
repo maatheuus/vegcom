@@ -83,6 +83,24 @@ export const createComment = async (
   });
 };
 
+export const deleteComment = async (
+  commentId: PostComment["id"],
+): Promise<void> => {
+  return serverFetch(`/community/comments/${commentId}`, {
+    method: "DELETE",
+  });
+};
+
+export const createReply = async (
+  commentId: PostComment["id"],
+  payload: { content: string; mentionedUserIds?: number[] },
+): Promise<PostComment> => {
+  return serverFetch(`/community/comments/${commentId}/replies`, {
+    method: "POST",
+    body: payload,
+  });
+};
+
 export const toggleLike = async (
   postId: string,
 ): Promise<{ postLikes: number }> => {

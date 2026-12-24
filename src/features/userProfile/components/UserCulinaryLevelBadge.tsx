@@ -7,6 +7,7 @@ import {
   CookingPotIcon,
   FireIcon,
   GraduationCapIcon,
+  type Icon,
 } from "@phosphor-icons/react";
 
 interface UserCulinaryLevelBadgeProps {
@@ -14,25 +15,15 @@ interface UserCulinaryLevelBadgeProps {
   className?: string;
 }
 
-const LEVEL_CONFIG: Record<
-  CulinaryLevel,
-  { label: string; icon: any; className: string }
-> = {
-  [CulinaryLevel.BEGINNER]: {
-    label: "Queima tudo",
-    icon: FireIcon,
-    className: "bg-red-50 text-red-700 ring-red-600/20 border-red-100",
-  },
+const LEVEL_CONFIG: Record<CulinaryLevel, { label: string; icon: Icon }> = {
+  [CulinaryLevel.BEGINNER]: { label: "Queima tudo", icon: FireIcon },
   [CulinaryLevel.INTERMEDIATE]: {
     label: "Acerta o arroz soltinho",
     icon: CookingPotIcon,
-    className: "bg-blue-50 text-blue-700 ring-blue-600/20 border-blue-100",
   },
   [CulinaryLevel.ADVANCED]: {
     label: "Todo mundo pede a receita",
     icon: GraduationCapIcon,
-    className:
-      "bg-purple-50 text-purple-700 ring-purple-600/20 border-purple-100",
   },
 };
 
@@ -40,20 +31,20 @@ export function UserCulinaryLevelBadge({
   level,
   className,
 }: UserCulinaryLevelBadgeProps) {
-  const config = LEVEL_CONFIG[level];
+  // Some profiles were saved in lowercase ("beginner"), while the enum is uppercase.
+  const config = LEVEL_CONFIG[String(level).toUpperCase() as CulinaryLevel];
   if (!config) return null;
 
-  const Icon = config.icon;
+  const LevelIcon = config.icon;
 
   return (
     <div
       className={cn(
-        "flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-all duration-300 hover:shadow-md",
-        config.className,
+        "flex items-center gap-1.5 rounded-full border border-green-600/25 bg-green-50 px-2.5 py-0.5 text-xs font-medium text-green-600",
         className,
       )}
     >
-      <Icon weight="fill" className="size-3.5" />
+      <LevelIcon weight="fill" className="size-3.5" />
       <Text
         as="span"
         type={Text.Type.BodyFive}

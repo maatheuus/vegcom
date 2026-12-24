@@ -13,6 +13,7 @@ import { CheckIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useWatch } from "react-hook-form";
 import type { NewRecipeForm } from "../utils";
+import CoverPhotoUpload from "./CoverPhotoUpload";
 import { formatPreparationTime } from "../utils";
 
 const categoryLabels: Record<string, string> = {
@@ -73,9 +74,6 @@ export default function ReviewSummary({ form }: Props) {
     useWatch({ control: form.control, name: "recipe_ingredients" }) ?? [];
   const instructions =
     useWatch({ control: form.control, name: "recipe_instructions" }) ?? [];
-  const images =
-    useWatch({ control: form.control, name: "recipe_images" }) ?? [];
-  const coverImage = images[0];
 
   const timeStr = formatPreparationTime(hours ?? "0", minutes ?? "0");
   const categoryValue =
@@ -95,14 +93,8 @@ export default function ReviewSummary({ form }: Props) {
   const confirm = () => setEditing(null);
 
   return (
-    <div className="flex flex-col gap-6 sm:flex-row">
-      {coverImage && (
-        <img
-          src={coverImage.preview}
-          alt="Foto de capa"
-          className="h-44 w-full rounded-xl object-cover sm:w-44 sm:shrink-0"
-        />
-      )}
+    <div className="flex flex-col gap-6">
+      <CoverPhotoUpload form={form} />
 
       <div className="flex-1 divide-y divide-green-100">
         {/* TÍTULO */}

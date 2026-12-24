@@ -68,13 +68,13 @@ export function UserProfileContent({
           {activeTab === "recipes" ? (
             <div className="grid grid-cols-1 gap-6 p-4 sm:grid-cols-2 md:grid-cols-3">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="h-64 rounded-xl bg-gray-200" />
+                <div key={i} className="h-64 rounded-xl bg-green-100" />
               ))}
             </div>
           ) : (
             <div className="flex flex-col gap-y-4 p-4">
               {[1, 2].map((i) => (
-                <div key={i} className="h-40 w-full rounded-xl bg-gray-200" />
+                <div key={i} className="h-40 w-full rounded-xl bg-green-100" />
               ))}
             </div>
           )}
@@ -96,7 +96,7 @@ export function UserProfileContent({
               className="text-black-100 font-lora"
             >
               Cadastre-se ou faça login para ver as receitas e publicações
-              completas deste chef na comunidade.
+              completas deste perfil na comunidade.
             </Text>
             <Button.Link
               href="/login"
@@ -122,9 +122,9 @@ export function UserProfileContent({
                 <RecipeCard key={recipe.id} recipe={recipe} />
               ))
             ) : (
-              <Col className="col-span-full items-center py-12 text-center text-gray-500">
+              <Col className="col-span-full items-center py-12 text-center text-green-600 font-maitree">
                 <Text as="p">
-                  Este usuário ainda não publicou nenhuma receita.
+                  Nenhuma receita publicada ainda.
                 </Text>
               </Col>
             )}
@@ -222,9 +222,9 @@ export function UserProfileContent({
                 );
               })
             ) : (
-              <Col className="items-center py-12 text-center text-gray-500">
+              <Col className="items-center py-12 text-center text-green-600 font-maitree">
                 <Text as="p">
-                  Este usuário ainda não fez publicações na comunidade.
+                  Nenhuma publicação na comunidade ainda.
                 </Text>
               </Col>
             )}

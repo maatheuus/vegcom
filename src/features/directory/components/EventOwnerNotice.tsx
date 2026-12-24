@@ -44,7 +44,7 @@ export function EventOwnerNotice({ event }: EventOwnerNoticeProps) {
 
   return (
     <div
-      className={`flex flex-col gap-3 rounded-xl border px-3 py-2.5 text-sm leading-relaxed ${
+      className={`flex flex-col gap-3 rounded-2xl border px-4 py-3 text-sm leading-relaxed ${
         isPendingStatus
           ? "border-amber-200 bg-amber-50 text-amber-800"
           : "border-red-200 bg-red-50 text-red-800"
@@ -80,7 +80,7 @@ export function EventOwnerNotice({ event }: EventOwnerNoticeProps) {
             type="button"
             onClick={() => setIsConfirming(false)}
             disabled={isPending}
-            className={`min-h-10 flex-1 rounded-full border bg-white px-3 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-60 ${
+            className={`min-h-11 flex-1 rounded-full border bg-white px-3 text-sm font-bold transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-60 ${
               isPendingStatus
                 ? "border-amber-200 text-amber-800 hover:bg-amber-100 focus-visible:ring-amber-500"
                 : "border-red-200 text-red-700 hover:bg-red-100 focus-visible:ring-red-500"
@@ -92,7 +92,7 @@ export function EventOwnerNotice({ event }: EventOwnerNoticeProps) {
             type="button"
             onClick={handleDelete}
             disabled={isPending}
-            className="min-h-10 flex-1 rounded-full bg-red-600 px-3 text-sm font-medium text-white transition-colors hover:bg-red-700 focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-60"
+            className="min-h-11 flex-1 rounded-full bg-red-600 px-3 text-sm font-bold text-white transition-colors hover:bg-red-700 focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-60"
           >
             {isPending ? "Excluindo..." : "Confirmar"}
           </button>
@@ -101,7 +101,7 @@ export function EventOwnerNotice({ event }: EventOwnerNoticeProps) {
         <button
           type="button"
           onClick={() => setIsConfirming(true)}
-          className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-full border bg-white px-3 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none ${
+          className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full border bg-white px-3 text-sm font-bold transition-colors focus-visible:ring-2 focus-visible:outline-none ${
             isPendingStatus
               ? "border-amber-200 text-amber-800 hover:bg-amber-100 focus-visible:ring-amber-500"
               : "border-red-200 text-red-700 hover:bg-red-100 focus-visible:ring-red-500"

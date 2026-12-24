@@ -33,3 +33,6 @@ export const PRICE_RANGE_LABELS: Record<PriceRange, string> = {
   2: "Moderado",
   3: "Caro",
 };
+
+/** "Perto de mim" for events, on the map and in the agenda. */
+export const NEARBY_EVENTS_RADIUS_KM = 50;
