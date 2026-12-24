@@ -13,7 +13,6 @@ import {
 } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import dynamic from "next/dynamic";
 import {
   Suspense,
   useCallback,
@@ -21,8 +20,10 @@ import {
   useRef,
   useState,
   type HtmlHTMLAttributes,
+  type ReactNode,
 } from "react";
 import type { CommunityPostType } from "../../types";
+import CreatePost from "../Post/Composer/CreatePost";
 import PostList from "../Post/List";
 import CommunitySidebar from "../Sidebar";
 import ToggleButton from "../Sidebar/ToggleButton";
@@ -32,20 +33,10 @@ import Resources from "../Tabs/Resources";
 import TabsClient from "../Tabs/TabsClient";
 import CommunityRightSidebar from "./CommunityRightSidebar";
 import CommunitySelectedTab from "./CommunitySelectedTab";
-import PostComposerSkeleton from "./PostComposerSkeleton";
-
-const PostComposer = dynamic(() => import("../Post/Composer"), {
-  ssr: false,
-  loading: () => <PostComposerSkeleton />,
-});
-
-const MobilePostComposer = dynamic(
-  () => import("../Post/Composer/MobileComposer"),
-  { ssr: false, loading: () => null },
-);
 
 interface Props extends HtmlHTMLAttributes<HTMLDivElement> {
   className?: string;
+  highlights?: ReactNode;
 }
 
 export const tabs: Tab[] = [
@@ -69,7 +60,11 @@ export const tabs: Tab[] = [
   },
 ];
 
-export default function CommunityLayout({ className, ...props }: Props) {
+export default function CommunityLayout({
+  className,
+  highlights,
+  ...props
+}: Props) {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [selectedTab, setSelectedTab] = useState<CommunityPostType>("POST");
@@ -134,15 +129,7 @@ export default function CommunityLayout({ className, ...props }: Props) {
           !sidebarOpen && "lg:ml-8",
         )}
       >
-        <PostComposer
-          disabled={!isAuthenticated}
-          className={clsx(
-            "z-40 hidden shrink-0 rounded-[20px] border border-green-500 bg-green-50 md:block",
-            !isAuthenticated && "cursor-not-allowed",
-          )}
-        />
-
-        {isAuthenticated && <MobilePostComposer />}
+        <CreatePost />
 
         <Col className="min-h-0 flex-1">
           <Suspense fallback={null}>
@@ -159,6 +146,7 @@ export default function CommunityLayout({ className, ...props }: Props) {
             ref={scrollContainerRef}
             className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-2"
           >
+            {selectedTab === "POST" && highlights}
             <div className="transition-opacity duration-200">
               <CommunitySelectedTab
                 selectedTab={selectedTab}

@@ -50,11 +50,12 @@ export default function Tabs({
     <Row
       className={clsx(
         "w-full items-center justify-between border-b border-b-black/10 px-4 py-2",
+        !isChatLayout && "max-[375px]:px-2",
         className,
       )}
       {...props}
     >
-      <Row className="gap-x-4">
+      <Row className="gap-x-3 min-[375px]:gap-x-4">
         {tabs.map((tab) => (
           <Button
             key={tab.key}
@@ -106,7 +107,7 @@ export default function Tabs({
       {hasLink && (
         <Link
           href="/recipes"
-          className="font-lora text-base font-semibold text-green-200 italic underline transition-colors hover:text-green-500"
+          className="font-lora shrink-0 text-sm font-semibold whitespace-nowrap text-green-200 italic underline transition-colors hover:text-green-500 min-[375px]:text-base"
         >
           Explorar receitas
         </Link>

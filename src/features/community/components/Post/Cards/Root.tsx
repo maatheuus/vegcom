@@ -1,10 +1,19 @@
 "use client";
 
 import { getInitials } from "@/features/account/components/utils";
-import { useGetUser } from "@/features/auth/api/queries/getAuthApiClient";
+import { authApi } from "@/features/auth/api/authApi";
+import {
+  authKeys,
+  useGetUser,
+} from "@/features/auth/api/queries/getAuthApiClient";
+import QuickLoginDialog from "@/features/auth/components/Login/QuickLoginDialog";
 import { toggleLike, toggleSave } from "@/features/community/api/communityApi";
+import { getAccessToken } from "@/shared/api/axios/axiosInstance";
 import { toast } from "@/shared/hooks/use-toast";
-import { dateFormatDistanceLocale, safeFormatDistance } from "@/shared/lib/utils";
+import {
+  dateFormatDistanceLocale,
+  safeFormatDistance,
+} from "@/shared/lib/utils";
 import type { PostCardDataProps } from "@/shared/types";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/Avatar";
 import Button from "@/shared/ui/Button";
@@ -29,6 +38,7 @@ import {
   SparkleIcon,
   TrashIcon,
 } from "@phosphor-icons/react";
+import { useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -37,6 +47,13 @@ import CommentPreview from "../CommentsPreview/CommentPreview";
 import { AvatarGroup } from "./AvatarGroup";
 import DeletePostDialog from "./DeletePostDialog";
 import ReportPostDialog from "./ReportPostDialog";
+
+type LoginAction = "like" | "save";
+
+const LOGIN_TITLES: Record<LoginAction, string> = {
+  like: "Entre para curtir este post",
+  save: "Entre para salvar este post",
+};
 
 interface Props extends React.HTMLAttributes<HTMLDivElement> {
   data: PostCardDataProps;
@@ -54,9 +71,12 @@ export default function PostCardRoot({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const { data: currentUser } = useGetUser();
+  const queryClient = useQueryClient();
 
   const [reportOpen, setReportOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [loginAction, setLoginAction] = useState<LoginAction>("like");
   const [isLiked, setIsLiked] = useState(() => {
     if (data.likes && currentUser?.id) {
       return data.likes.some(
@@ -84,7 +104,10 @@ export default function PostCardRoot({
   const postSlug = slugify(data.postTitle);
   const postUrl = `/community/${data.id}/${postSlug}`;
 
-  const formattedPostDate = safeFormatDistance(data.postDate, dateFormatDistanceLocale);
+  const formattedPostDate = safeFormatDistance(
+    data.postDate,
+    dateFormatDistanceLocale,
+  );
 
   useEffect(() => {
     router.prefetch(postUrl);
@@ -96,15 +119,59 @@ export default function PostCardRoot({
     });
   };
 
+  const openLogin = (action: LoginAction) => {
+    setLoginAction(action);
+    // Same delay as the report dialog: "save" comes from the DropdownMenu.
+    requestAnimationFrame(() => setLoginOpen(true));
+  };
+
+  const handleLoginSuccess = async () => {
+    setLoginOpen(false);
+
+    try {
+      const user = await queryClient.fetchQuery({
+        queryKey: authKeys.user,
+        queryFn: authApi.getUser,
+        staleTime: 0,
+      });
+
+      // Both endpoints toggle, so skip them if it was already done before.
+      if (loginAction === "like") {
+        const alreadyLiked = data.likes?.some(
+          (like) => String(like.userId) === String(user.id),
+        );
+        if (!alreadyLiked) {
+          const { postLikes } = await toggleLike(String(data.id));
+          setLikesCount(postLikes);
+        }
+        setIsLiked(true);
+      } else {
+        if (!data.savedBy.includes(Number(user.id))) {
+          await toggleSave(Number(data.id), Number(user.id));
+        }
+        setIsSaved(true);
+      }
+    } catch {
+      toast({
+        title: "Erro",
+        description:
+          loginAction === "like"
+            ? "Você entrou, mas não foi possível curtir o post. Tente de novo."
+            : "Você entrou, mas não foi possível salvar o post. Tente de novo.",
+        variant: "error",
+      });
+    }
+  };
+
   const handleLike = async (e: React.MouseEvent) => {
     e.stopPropagation();
 
-    if (!currentUser) {
-      router.push("/login");
+    if (!getAccessToken()) {
+      openLogin("like");
       return;
     }
 
-    if (!data) return;
+    if (!currentUser || !data) return;
 
     const { postLikes } = await toggleLike(String(data.id));
     setIsLiked(!isLiked);
@@ -113,6 +180,12 @@ export default function PostCardRoot({
 
   const handleSave = async (e: React.MouseEvent) => {
     e.stopPropagation();
+
+    if (!getAccessToken()) {
+      openLogin("save");
+      return;
+    }
+
     if (!data || !currentUser?.id) return;
 
     const { saved } = await toggleSave(Number(data.id), Number(currentUser.id));
@@ -171,7 +244,9 @@ export default function PostCardRoot({
 
   return (
     <Col
-      onClick={!deleteOpen && !reportOpen ? handleCardClick : undefined}
+      onClick={
+        !deleteOpen && !reportOpen && !loginOpen ? handleCardClick : undefined
+      }
       className={clsx(
         "w-full cursor-pointer border-b-gray-100 py-5 transition-colors hover:bg-green-100/35 max-md:border-b md:rounded-2xl md:px-4 first-of-type:md:mt-4",
         isPending && "pointer-events-none opacity-60",
@@ -353,6 +428,12 @@ export default function PostCardRoot({
           </Button.Icon>
         </Row>
       </Row>
+      <QuickLoginDialog
+        open={loginOpen}
+        onOpenChange={setLoginOpen}
+        title={LOGIN_TITLES[loginAction]}
+        onSuccess={handleLoginSuccess}
+      />
       <ReportPostDialog
         open={reportOpen}
         onOpenChange={setReportOpen}

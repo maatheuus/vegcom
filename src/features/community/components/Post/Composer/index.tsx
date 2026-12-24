@@ -2,7 +2,6 @@ import {
   createPostClient,
   createPostWithImages,
 } from "@/features/community/api/communityApiClient";
-import AuthenticatedBlocker from "@/shared/components/ui/AuthenticatedBlocker";
 import { useToast } from "@/shared/hooks/use-toast";
 import { usePostComposerEditor } from "@/shared/hooks/usePostComposerEditor";
 import { Input } from "@/shared/ui/Input";
@@ -24,10 +23,14 @@ import PostComposerActions from "./Actions";
 import PostComposerTextArea from "./PostComposerTextArea";
 
 interface Props extends HTMLAttributes<HTMLDivElement> {
-  disabled?: boolean;
+  autoFocus?: boolean;
 }
 
-export default function PostComposer({ className, disabled, ...props }: Props) {
+export default function PostComposer({
+  className,
+  autoFocus,
+  ...props
+}: Props) {
   const { editor } = usePostComposerEditor();
   const { toast } = useToast();
   const imageInputRef = useRef<HTMLInputElement | null>(null);
@@ -39,10 +42,8 @@ export default function PostComposer({ className, disabled, ...props }: Props) {
   const isImageLimitReached = attachments.length >= 4;
 
   useEffect(() => {
-    if (editor) {
-      editor.setEditable(!disabled);
-    }
-  }, [editor, disabled]);
+    if (autoFocus) postTitleRef.current?.focus();
+  }, [autoFocus]);
 
   const MAX_TOTAL_MB = 10;
 
@@ -134,7 +135,7 @@ export default function PostComposer({ className, disabled, ...props }: Props) {
   const ABORT_MS = 30_000;
 
   const handleSubmit = async () => {
-    if (disabled || !editor) return;
+    if (!editor) return;
 
     const title = postTitleRef.current?.value || "";
     const type = attachments.length > 0 ? "RESOURCE" : "POST";
@@ -247,30 +248,19 @@ export default function PostComposer({ className, disabled, ...props }: Props) {
   };
 
   return (
-    <Col
-      id="post-composer"
-      className={clsx("relative overflow-hidden", className)}
-      {...props}
-    >
-      {disabled && <AuthenticatedBlocker />}
-      <div
-        className={clsx(
-          "relative transition-all duration-300",
-          disabled &&
-            "pointer-events-none z-10 blur-sm grayscale-[0.5] select-none",
-        )}
-      >
+    <Col className={clsx("relative overflow-hidden", className)} {...props}>
+      <div className="relative">
         <div className="relative">
           <div className={clsx("relative transition-all duration-300")}>
             <PostComposerTextArea editor={editor}>
               <ImageContainer
-                isLoading={disabled || isTransitioning}
+                isLoading={isTransitioning}
                 images={attachments}
                 onRemoveImage={handleRemoveImage}
               />
               <Input
                 ref={postTitleRef}
-                disabled={disabled || isTransitioning}
+                disabled={isTransitioning}
                 type="text"
                 placeholder="Título do post"
                 className="font-lora! border-none px-0 !text-xl font-semibold tracking-tight text-green-500 italic! placeholder:text-green-500/80 focus:!ring-0 disabled:opacity-50"
@@ -281,7 +271,7 @@ export default function PostComposer({ className, disabled, ...props }: Props) {
                 editor={editor}
                 className={clsx(
                   isTransitioning && "pointer-events-none opacity-50",
-                  "hidden-scrollbar font-maitree h-auto max-h-[20rem] min-h-24 w-full overflow-y-auto py-2 text-green-500 break-all",
+                  "hidden-scrollbar font-maitree h-auto max-h-[20rem] min-h-24 w-full overflow-y-auto py-2 [overflow-wrap:anywhere] text-green-500",
                   "[&_.is-editor-empty]:before:content-[attr(data-placeholder)]",
                   "[&_.is-editor-empty]:before:absolute",
                   "[&_.is-editor-empty]:before:text-green-500/80",
@@ -304,7 +294,7 @@ export default function PostComposer({ className, disabled, ...props }: Props) {
           addEmoji={addEmoji}
           isImageLimitReached={isImageLimitReached}
           handleSubmit={handleSubmit}
-          disabled={disabled || isTransitioning}
+          disabled={isTransitioning}
           isLoading={isTransitioning}
         />
 
