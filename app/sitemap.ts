@@ -1,4 +1,8 @@
 import { getPosts } from "@/features/community/api/communityApi";
+import {
+  getPlaces,
+  getUpcomingEvents,
+} from "@/features/directory/api/queries/getDirectoryApiServer";
 import { getRecipes } from "@/features/recipes/api/queries/getRecipesApiServer";
 import { MetadataRoute } from "next";
 
@@ -36,10 +40,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let dynamicRoutes: MetadataRoute.Sitemap = [];
 
   try {
-    const [recipesResponse, postsResponse] = await Promise.allSettled([
-      getRecipes(),
-      getPosts({ limit: 100 }),
-    ]);
+    const [recipesResponse, postsResponse, placesResponse, eventsResponse] =
+      await Promise.allSettled([
+        getRecipes(),
+        getPosts({ limit: 100 }),
+        getPlaces(),
+        getUpcomingEvents(),
+      ]);
 
     const dynamicRecipes: MetadataRoute.Sitemap =
       recipesResponse.status === "fulfilled" && recipesResponse.value.data
@@ -61,7 +68,36 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           }))
         : [];
 
-    dynamicRoutes = [...dynamicRecipes, ...dynamicPosts];
+    const dynamicPlaces: MetadataRoute.Sitemap =
+      placesResponse.status === "fulfilled"
+        ? placesResponse.value
+            .filter((place) => place.status === "active")
+            .map((place) => ({
+              url: `${baseUrl}/explore/places/${place.id}`,
+              lastModified: new Date(place.updatedAt),
+              changeFrequency: "weekly",
+              priority: 0.7,
+            }))
+        : [];
+
+    const dynamicEvents: MetadataRoute.Sitemap =
+      eventsResponse.status === "fulfilled"
+        ? eventsResponse.value
+            .filter((event) => event.status === "active")
+            .map((event) => ({
+              url: `${baseUrl}/explore/events/${event.id}`,
+              lastModified: new Date(event.createdAt),
+              changeFrequency: "weekly",
+              priority: 0.6,
+            }))
+        : [];
+
+    dynamicRoutes = [
+      ...dynamicRecipes,
+      ...dynamicPosts,
+      ...dynamicPlaces,
+      ...dynamicEvents,
+    ];
   } catch (error) {
     console.error("Failed to generate dynamic sitemap routes:", error);
   }

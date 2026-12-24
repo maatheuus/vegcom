@@ -1,3 +1,4 @@
+import { cn } from "@/shared/lib/utils";
 import clsx from "clsx";
 import {
   CalendarDays,
@@ -14,7 +15,11 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { CATEGORY_SINGULAR_LABELS } from "../../constants";
-import { addToCalendar, shareEvent } from "../../hooks/eventActions";
+import {
+  addToCalendar,
+  shareEvent,
+  sharePlace,
+} from "../../hooks/eventActions";
 import { haversineDistance } from "../../hooks/haversineDistance";
 import type { DirectoryEvent, Place, PlaceCategory } from "../../types";
 import { getGoogleMapsDirectionsUrl } from "../../utils/googleMaps";
@@ -24,6 +29,7 @@ import { formatEventDate } from "../EventsList/EventDetailsDialog";
 import { STATUS_CONFIG } from "../PlaceDetailPanel/PlaceDetailHeader";
 import { PlaceInfoList } from "../PlaceDetailPanel/PlaceInfoList";
 import { PlaceOwnerNotice } from "../PlaceDetailPanel/PlaceOwnerNotice";
+import { SaveButton } from "../SaveButton";
 
 export const CATEGORY_ICONS: Record<PlaceCategory, LucideIcon> = {
   restaurant: UtensilsCrossed,
@@ -102,19 +108,32 @@ export function PlaceDetails({
       <PlaceInfoList details={place.details} />
 
       {place.status !== "rejected" && (
-        <a
-          href={getGoogleMapsDirectionsUrl({
-            lat: place.lat,
-            lng: place.lng,
-            fallbackDestination: place.details.address ?? place.name,
-          })}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={primaryActionClassName}
-        >
-          <Navigation className="size-4" aria-hidden />
-          Como chegar
-        </a>
+        <div className="flex gap-2">
+          <a
+            href={getGoogleMapsDirectionsUrl({
+              lat: place.lat,
+              lng: place.lng,
+              fallbackDestination: place.details.address ?? place.name,
+            })}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={primaryActionClassName}
+          >
+            <Navigation className="size-4" aria-hidden />
+            Como chegar
+          </a>
+          <SaveButton kind="places" item={place} />
+          {!isOwnDraft && (
+            <button
+              type="button"
+              onClick={() => sharePlace(place)}
+              aria-label="Compartilhar local"
+              className={cn(eventSecondaryClassName, "w-11 px-0")}
+            >
+              <Share2 className="size-4" aria-hidden />
+            </button>
+          )}
+        </div>
       )}
 
       {place.details.description && (
@@ -159,83 +178,101 @@ export function EventDetails({
   event,
   isPast,
   onViewOnMap,
+  onDeleted,
 }: {
   event: DirectoryEvent;
   isPast: boolean;
   /** Agenda only: opens the map on this event. */
   onViewOnMap?: () => void;
+  onDeleted?: () => void;
 }) {
   // A API só devolve eventos pendentes/recusados para quem os criou.
   const isDraft = event.status === "pending" || event.status === "rejected";
+  const hasActions = !isDraft && !isPast;
   const hasAbout = Boolean(event.description || event.link);
 
   return (
-    // The actions sit in one row when the panel is wide enough.
+    // In a wide panel, save and share move up into the info card's corner.
     <div className="@container flex flex-col gap-4 px-2 pb-4">
-      <dl className="flex flex-col gap-2 rounded-2xl bg-green-100/70 px-4 py-3 text-sm text-green-500">
-        <div className="flex items-start gap-2.5">
-          <dt className="sr-only">Quando</dt>
-          <CalendarDays className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <dd className="font-semibold">{formatEventDate(event)}</dd>
-        </div>
-        <div className="flex items-start gap-2.5">
-          <dt className="sr-only">Onde</dt>
-          <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <dd className="flex min-w-0 flex-col items-start gap-0.5">
-            <span className="break-words">{event.location}</span>
-            {onViewOnMap && (
-              <button
-                type="button"
-                onClick={onViewOnMap}
-                className="min-h-8 text-xs font-bold text-green-500 underline decoration-green-200 underline-offset-4"
-              >
-                Ver no mapa
-              </button>
-            )}
-          </dd>
-        </div>
-      </dl>
+      <div className="relative flex flex-col gap-4">
+        <dl
+          className={clsx(
+            "flex flex-col gap-2 rounded-2xl bg-green-100/70 px-4 py-3 text-sm text-green-500",
+            hasActions && "@md:pr-32",
+          )}
+        >
+          <div className="flex items-start gap-2.5">
+            <dt className="sr-only">Quando</dt>
+            <CalendarDays className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <dd className="font-semibold">{formatEventDate(event)}</dd>
+          </div>
+          <div className="flex items-start gap-2.5">
+            <dt className="sr-only">Onde</dt>
+            <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <dd className="flex min-w-0 flex-col items-start gap-0.5">
+              <span className="break-words">{event.location}</span>
+              {onViewOnMap && (
+                <button
+                  type="button"
+                  onClick={onViewOnMap}
+                  className="min-h-8 text-xs font-bold text-green-500 underline decoration-green-200 underline-offset-4"
+                >
+                  Ver no mapa
+                </button>
+              )}
+            </dd>
+          </div>
+        </dl>
 
-      {isDraft ? (
-        <EventOwnerNotice event={event} />
-      ) : isPast ? (
-        <p className="text-sm text-green-200">Este evento já aconteceu.</p>
-      ) : (
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => addToCalendar(event)}
-            className={clsx(
-              eventPrimaryClassName,
-              "w-full @md:w-auto @md:flex-1",
-            )}
-          >
-            <CalendarPlus className="size-4" aria-hidden />
-            Adicionar na agenda
-          </button>
-          <a
-            href={getGoogleMapsDirectionsUrl({
-              lat: event.lat,
-              lng: event.lng,
-              fallbackDestination: event.location,
-            })}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={clsx(eventSecondaryClassName, "flex-1 @md:flex-none")}
-          >
-            <Navigation className="size-4" aria-hidden />
-            Como chegar
-          </a>
-          <button
-            type="button"
-            onClick={() => shareEvent(event)}
-            aria-label="Compartilhar evento"
-            className={clsx(eventSecondaryClassName, "w-11 px-0")}
-          >
-            <Share2 className="size-4" aria-hidden />
-          </button>
-        </div>
-      )}
+        {isDraft ? (
+          <EventOwnerNotice event={event} onDeleted={onDeleted} />
+        ) : isPast ? (
+          <p className="text-sm text-green-200">Este evento já aconteceu.</p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => addToCalendar(event)}
+              className={clsx(
+                eventPrimaryClassName,
+                "w-[calc(100%-3.25rem)] @md:w-auto @md:flex-1",
+              )}
+            >
+              <CalendarPlus className="size-4" aria-hidden />
+              Adicionar na agenda
+            </button>
+            <SaveButton
+              kind="events"
+              item={event}
+              className="@md:absolute @md:top-3.5 @md:right-16"
+            />
+            <a
+              href={getGoogleMapsDirectionsUrl({
+                lat: event.lat,
+                lng: event.lng,
+                fallbackDestination: event.location,
+              })}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={clsx(eventSecondaryClassName, "flex-1")}
+            >
+              <Navigation className="size-4" aria-hidden />
+              Como chegar
+            </a>
+            <button
+              type="button"
+              onClick={() => shareEvent(event)}
+              aria-label="Compartilhar evento"
+              className={cn(
+                eventSecondaryClassName,
+                "w-11 px-0 @md:absolute @md:top-3.5 @md:right-3.5",
+              )}
+            >
+              <Share2 className="size-4" aria-hidden />
+            </button>
+          </div>
+        )}
+      </div>
 
       {hasAbout && (
         <AboutSection description={event.description}>

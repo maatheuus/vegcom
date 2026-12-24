@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useCallback } from "react";
+import { memo, useCallback, useMemo } from "react";
 import { Marker, Tooltip } from "react-leaflet";
 import MarkerClusterGroup from "react-leaflet-cluster";
 import L from "leaflet";
@@ -27,6 +27,42 @@ function createClusterIcon(count: number): L.DivIcon {
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
   });
+}
+
+interface PlaceMarkerProps {
+  place: Place;
+  onPlaceSelect: (place: Place) => void;
+}
+
+/**
+ * `position` e `icon` precisam manter a referência entre renders: o react-leaflet
+ * compara por referência, e um array novo com as mesmas coordenadas conta como
+ * "marcador movido". O cluster então remove e recoloca o marcador, e quebra
+ * ("reading 'getLatLng'") quando não sobra outro no grupo.
+ */
+function PlaceMarker({ place, onPlaceSelect }: PlaceMarkerProps) {
+  const position = useMemo<L.LatLngTuple>(
+    () => [place.lat, place.lng],
+    [place.lat, place.lng],
+  );
+  const icon = useMemo(() => createMarkerIcon(place), [place]);
+
+  return (
+    <Marker
+      position={position}
+      icon={icon}
+      eventHandlers={{ click: () => onPlaceSelect(place) }}
+    >
+      <Tooltip
+        className="place-marker-tooltip"
+        direction="top"
+        offset={[0, -24]}
+        opacity={1}
+      >
+        {place.name}
+      </Tooltip>
+    </Marker>
+  );
 }
 
 interface PlaceMarkersClusterProps {
@@ -61,23 +97,11 @@ function PlaceMarkersClusterComponent({
       removeOutsideVisibleBounds
     >
       {places.map((place) => (
-        <Marker
+        <PlaceMarker
           key={place.id}
-          position={[place.lat, place.lng]}
-          icon={createMarkerIcon(place)}
-          eventHandlers={{
-            click: () => onPlaceSelect(place),
-          }}
-        >
-          <Tooltip
-            className="place-marker-tooltip"
-            direction="top"
-            offset={[0, -24]}
-            opacity={1}
-          >
-            {place.name}
-          </Tooltip>
-        </Marker>
+          place={place}
+          onPlaceSelect={onPlaceSelect}
+        />
       ))}
     </MarkerClusterGroup>
   );

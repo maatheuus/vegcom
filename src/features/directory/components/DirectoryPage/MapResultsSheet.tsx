@@ -6,6 +6,7 @@ import { CATEGORY_SINGULAR_LABELS, DIET_LABELS } from "../../constants";
 import { haversineDistance } from "../../hooks/haversineDistance";
 import { eventMatchesQuery } from "../../hooks/useMapContentFilters";
 import type { DirectoryEvent, Place } from "../../types";
+import { FullPageLink } from "../FullPageLink";
 import type { MapBounds } from "../MapContent";
 import type { MapContentFilter } from "../MapFilters";
 import {
@@ -324,24 +325,35 @@ export function MapResultsSheet({
           />
           <span
             className={clsx(
-              "mt-2.5 block truncate pr-28 text-green-500",
+              "mt-2.5 text-green-500",
+              // The peek height only fits one line.
+              snap === "peek" || !selection ? "block truncate" : "line-clamp-2",
               selection
-                ? "font-maitree text-lg leading-tight font-bold"
-                : "text-sm font-bold",
+                ? "font-maitree pr-32 pl-7 text-lg leading-tight font-bold"
+                : "pr-28 text-sm font-bold",
             )}
           >
             {title}
           </span>
         </button>
         {selection ? (
-          <button
-            type="button"
-            onClick={onCloseDetail}
-            className="absolute right-3 bottom-1.5 inline-flex min-h-9 items-center gap-0.5 rounded-full px-2 text-xs font-bold text-green-500 hover:bg-green-100"
-          >
-            <ChevronLeft className="size-4" aria-hidden />
-            Voltar à lista
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={onCloseDetail}
+              aria-label="Voltar à lista"
+              className="absolute top-3.75 left-2 inline-flex size-10 items-center justify-center rounded-full text-green-500 transition-[background-color,scale] duration-150 hover:bg-green-100 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none active:scale-[0.96]"
+            >
+              <ChevronLeft className="size-5" aria-hidden />
+            </button>
+            <div className="absolute top-4.75 right-5">
+              {selection.kind === "place" ? (
+                <FullPageLink kind="places" item={selection.place} />
+              ) : (
+                <FullPageLink kind="events" item={selection.event} />
+              )}
+            </div>
+          </>
         ) : (
           <button
             type="button"

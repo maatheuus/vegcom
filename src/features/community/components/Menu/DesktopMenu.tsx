@@ -1,3 +1,4 @@
+import LoginLink from "@/features/auth/components/Login/LoginLink";
 import { useLogout } from "@/features/auth/hooks/useLogout";
 import {
   DropdownMenu,
@@ -143,7 +144,7 @@ export default function DesktopMenu({
           </>
         ) : (
           <Row className="items-center gap-x-1.5">
-            <Link href="/login">
+            <LoginLink>
               <motion.span
                 className="font-lora relative cursor-pointer px-3 py-1.5 text-sm font-medium text-green-500 italic"
                 whileHover="hover"
@@ -158,7 +159,7 @@ export default function DesktopMenu({
                   transition={{ duration: 0.25 }}
                 />
               </motion.span>
-            </Link>
+            </LoginLink>
 
             <Link href="/signup">
               <motion.span

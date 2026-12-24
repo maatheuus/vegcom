@@ -71,6 +71,15 @@ const NotificationPopup = memo(function NotificationPopup({
           router.push(`/community/${notification.entityId}/${postSlug}`);
         }
       }
+
+      if (notification.type === "SYSTEM" && notification.entityId) {
+        if (notification.entityType === "PLACE") {
+          router.push(`/explore/places/${notification.entityId}`);
+        }
+        if (notification.entityType === "DIRECTORY_EVENT") {
+          router.push(`/explore/events/${notification.entityId}`);
+        }
+      }
     },
     [markAsRead, router],
   );

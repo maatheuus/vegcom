@@ -18,6 +18,7 @@ import {
   createPendingMarkerIcon,
   createSelectedMarkerIcon,
 } from "./markerIcons";
+import { CARTO_VOYAGER_TILE_URL, MAP_ATTRIBUTION } from "./mapTiles";
 import { PlaceMarkersCluster } from "./PlaceMarkersCluster";
 
 // Enquadra o Brasil inteiro (sem mostrar o continente todo)
@@ -44,12 +45,6 @@ function fitBrazil(map: L.Map, moveView = true): boolean {
 const USER_ZOOM = 11;
 // Casada com a regra em directory.module.css que desliga o clique nos marcadores.
 const PICK_MODE_CLASS = "pick-mode";
-const CARTO_BASEMAPS_API_KEY = process.env.NEXT_PUBLIC_CARTO_BASEMAPS_API_KEY;
-const CARTO_VOYAGER_TILE_URL = `https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png${
-  CARTO_BASEMAPS_API_KEY
-    ? `?key=${encodeURIComponent(CARTO_BASEMAPS_API_KEY)}`
-    : ""
-}`;
 
 /** Visible map area, as plain numbers so callers don't need Leaflet. */
 export interface MapBounds {
@@ -129,7 +124,7 @@ export function MapContent({
       <ZoomControl position="bottomright" />
       <AttributionControl position="bottomleft" prefix={false} />
       <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+        attribution={MAP_ATTRIBUTION}
         url={CARTO_VOYAGER_TILE_URL}
         updateWhenZooming={false}
         keepBuffer={4}

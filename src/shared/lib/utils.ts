@@ -22,7 +22,8 @@ export function safeFormatDistance(
 }
 
 export function getSafeRedirect(next: string | null | undefined, fallback = "/"): string {
-  return next && next.startsWith("/") ? next : fallback;
+  // "//host" and "/\host" also start with a slash but leave the site.
+  return next && /^\/(?![/\\])/.test(next) ? next : fallback;
 }
 
 export const dateFormatDistanceLocale: Locale = {
