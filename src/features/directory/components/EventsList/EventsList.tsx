@@ -11,6 +11,7 @@ import { replaceUrlParams, useUrlParams } from "../../hooks/useUrlParams";
 import type { DirectoryEvent } from "../../types";
 import { AddEventModal } from "../AddEventModal/AddEventModal";
 import { EventDetails } from "../DirectoryPage/MapResultsDetails";
+import { FullPageLink } from "../FullPageLink";
 import { AgendaEventRow } from "./AgendaEventRow";
 import { AgendaToolbar } from "./AgendaToolbar";
 import {
@@ -285,9 +286,12 @@ export function EventsList({
                 aria-label="Detalhes do evento"
                 className="sticky top-36 max-h-[calc(100dvh-15rem)] overflow-y-auto rounded-3xl border border-green-100 bg-white p-6"
               >
-                <h2 className="font-maitree mb-3 px-2 text-xl leading-snug font-bold break-words text-green-500">
-                  {shown.event.title}
-                </h2>
+                <div className="mb-3 flex items-baseline justify-between gap-4 px-2">
+                  <h2 className="font-maitree min-w-0 text-xl leading-snug font-bold break-words text-green-500">
+                    {shown.event.title}
+                  </h2>
+                  <FullPageLink kind="events" item={shown.event} />
+                </div>
                 <EventDetails
                   event={shown.event}
                   isPast={shown.isPast}

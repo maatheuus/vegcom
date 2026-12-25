@@ -19,3 +19,8 @@ export const createPostClient = async (
   const { data } = await api.post<PostCardDataProps>("/community", payload);
   return data;
 };
+
+export const getSavedPosts = async (): Promise<PostCardDataProps[]> => {
+  const { data } = await api.get<PostCardDataProps[]>("/community/saved");
+  return data;
+};

@@ -1,3 +1,4 @@
+import { getAccessToken } from "@/shared/api/axios/axiosInstance";
 import {
   keepPreviousData,
   useInfiniteQuery,
@@ -10,6 +11,8 @@ import type {
   CreatePlacePayload,
   CreatePlaceReportFollowUpPayload,
   CreatePlaceReportPayload,
+  DirectoryItem,
+  SavedDirectory,
   UpdateDirectoryEventPayload,
 } from "../../types";
 import { directoryApi, type GetEventsParams } from "../directoryApi";
@@ -18,6 +21,7 @@ export const directoryKeys = {
   all: ["directory"] as const,
   places: ["directory", "places"] as const,
   events: ["directory", "events"] as const,
+  saved: ["directory", "saved"] as const,
 };
 
 export const usePlaces = () => {
@@ -132,5 +136,52 @@ export const useDeleteEvent = () => {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: directoryKeys.events });
     },
+  });
+};
+
+export const useSavedDirectory = () => {
+  return useQuery({
+    queryKey: directoryKeys.saved,
+    queryFn: () => directoryApi.getSaved(),
+    enabled: !!getAccessToken(),
+    staleTime: 60_000,
+  });
+};
+
+const toggleItem = <T extends { id: number }>(items: T[], item: T) =>
+  items.some(({ id }) => id === item.id)
+    ? items.filter(({ id }) => id !== item.id)
+    : [item, ...items];
+
+export const useToggleSaved = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ kind, item }: DirectoryItem) =>
+      kind === "places"
+        ? directoryApi.toggleSavedPlace(item.id)
+        : directoryApi.toggleSavedEvent(item.id),
+    onMutate: async ({ kind, item }) => {
+      await queryClient.cancelQueries({ queryKey: directoryKeys.saved });
+      const previous = queryClient.getQueryData<SavedDirectory>(
+        directoryKeys.saved,
+      );
+
+      if (previous) {
+        queryClient.setQueryData<SavedDirectory>(
+          directoryKeys.saved,
+          kind === "places"
+            ? { ...previous, places: toggleItem(previous.places, item) }
+            : { ...previous, events: toggleItem(previous.events, item) },
+        );
+      }
+
+      return { previous };
+    },
+    onError: (_error, _variables, context) => {
+      queryClient.setQueryData(directoryKeys.saved, context?.previous);
+    },
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: directoryKeys.saved }),
   });
 };
