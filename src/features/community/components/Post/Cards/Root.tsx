@@ -8,6 +8,7 @@ import {
 } from "@/features/auth/api/queries/getAuthApiClient";
 import QuickLoginDialog from "@/features/auth/components/Login/QuickLoginDialog";
 import { toggleLike, toggleSave } from "@/features/community/api/communityApi";
+import { savedPostsKey } from "@/features/community/hooks/useSavedPosts";
 import { getAccessToken } from "@/shared/api/axios/axiosInstance";
 import { toast } from "@/shared/hooks/use-toast";
 import {
@@ -101,6 +102,12 @@ export default function PostCardRoot({
     }
   }, [data.likes, currentUser?.id]);
 
+  useEffect(() => {
+    if (currentUser?.id) {
+      setIsSaved(data.savedBy.includes(Number(currentUser.id)));
+    }
+  }, [data.savedBy, currentUser?.id]);
+
   const postSlug = slugify(data.postTitle);
   const postUrl = `/community/${data.id}/${postSlug}`;
 
@@ -123,6 +130,23 @@ export default function PostCardRoot({
     setLoginAction(action);
     // Same delay as the report dialog: "save" comes from the DropdownMenu.
     requestAnimationFrame(() => setLoginOpen(true));
+  };
+
+  const applySaved = (saved: boolean) => {
+    setIsSaved(saved);
+    queryClient.invalidateQueries({ queryKey: savedPostsKey });
+    // Only marks the feed as stale, so the list does not reload while reading.
+    queryClient.invalidateQueries({
+      queryKey: ["community-posts"],
+      refetchType: "none",
+    });
+    toast({
+      title: saved ? "Post salvo" : "Post removido dos salvos",
+      description: saved
+        ? "Você encontra ele em Salvos, na aba Posts."
+        : undefined,
+      variant: "success",
+    });
   };
 
   const handleLoginSuccess = async () => {
@@ -149,7 +173,7 @@ export default function PostCardRoot({
         if (!data.savedBy.includes(Number(user.id))) {
           await toggleSave(Number(data.id), Number(user.id));
         }
-        setIsSaved(true);
+        applySaved(true);
       }
     } catch {
       toast({
@@ -188,8 +212,21 @@ export default function PostCardRoot({
 
     if (!data || !currentUser?.id) return;
 
-    const { saved } = await toggleSave(Number(data.id), Number(currentUser.id));
-    setIsSaved(saved);
+    try {
+      const { saved } = await toggleSave(
+        Number(data.id),
+        Number(currentUser.id),
+      );
+      applySaved(saved);
+    } catch {
+      toast({
+        title: "Erro",
+        description: isSaved
+          ? "Não foi possível remover o post dos salvos. Tente de novo."
+          : "Não foi possível salvar o post. Tente de novo.",
+        variant: "error",
+      });
+    }
   };
 
   const handleDelete = (e: React.MouseEvent) => {
@@ -311,7 +348,7 @@ export default function PostCardRoot({
               className="cursor-pointer gap-x-3 py-2.5 hover:!bg-green-200/80 focus:!bg-green-200/80 focus:!text-green-50"
             >
               <BookmarkIcon size={18} weight={isSaved ? "fill" : "regular"} />
-              Salvar post
+              {isSaved ? "Remover dos salvos" : "Salvar post"}
             </DropdownMenuItem>
 
             {data.user?.id === currentUser?.id && (
