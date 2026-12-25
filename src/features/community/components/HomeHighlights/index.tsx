@@ -10,8 +10,9 @@ import { MapPin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { getNextOccurrence, getTodayInBrazil } from "./nextOccurrence";
+import { getTodayInBrazil } from "./nextOccurrence";
 import { getRelativeDay } from "./relativeDay";
+import { selectHighlights } from "./selectHighlights";
 
 // Rows on phones, columns from `md`. The 1px gap over the green background
 // draws the dividers, so they stay right when the recipe is hidden.
@@ -19,10 +20,13 @@ import { getRelativeDay } from "./relativeDay";
 const LIST_CLASS =
   "mt-3 grid gap-px overflow-hidden rounded-2xl border border-green-100 bg-green-100 md:mt-4 md:-mb-2 md:auto-cols-fr md:grid-flow-col";
 
+const CELL_CLASS =
+  "font-maitree flex min-w-0 items-center gap-2.5 bg-white transition-colors hover:bg-green-50 focus-visible:ring-2 focus-visible:ring-green-200 focus-visible:outline-none focus-visible:ring-inset";
+
 // From `lg` the right sidebar already lists recipes.
 const RECIPE_CLASS = "lg:hidden";
 
-const NEW_PLACE_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+const MAX_SLOTS = 2;
 
 const monthFormatter = new Intl.DateTimeFormat("pt-BR", {
   month: "short",
@@ -36,61 +40,72 @@ export default async function HomeHighlights() {
     getFeaturedRecipe("most_viewed_week"),
   ]);
 
-  // The API also returns the viewer's own pending and rejected submissions.
   const today = getTodayInBrazil();
-  const [nextEvent] =
-    eventsResult.status === "fulfilled"
-      ? eventsResult.value
-          .filter((event) => event.status === "active")
-          .map((event) => ({ event, date: getNextOccurrence(event, today) }))
-          .filter(({ date }) => date >= today)
-          .sort((a, b) => a.date.getTime() - b.date.getTime())
-      : [];
-  const [newestPlace] =
-    placesResult.status === "fulfilled"
-      ? placesResult.value
-          .filter((place) => place.status === "active")
-          .sort((a, b) => b.createdAt - a.createdAt)
-      : [];
+  const { events, moreEvents, place } = selectHighlights(
+    eventsResult.status === "fulfilled" ? eventsResult.value : [],
+    placesResult.status === "fulfilled" ? placesResult.value : [],
+    today,
+  );
+
   // The recipe only fills the slot left by a missing event or place.
+  const filledSlots = events.length + (place ? 1 : 0);
   const recipe =
-    recipeResult.status === "fulfilled" && !(nextEvent && newestPlace)
+    recipeResult.status === "fulfilled" && filledSlots < MAX_SLOTS
       ? recipeResult.value?.data
       : undefined;
 
-  if (!nextEvent && !newestPlace && !recipe) return null;
-
-  const isNewPlace =
-    newestPlace && Date.now() - newestPlace.createdAt < NEW_PLACE_WINDOW_MS;
+  if (!filledSlots && !recipe) return null;
 
   return (
     <nav
       aria-label="Destaques da comunidade"
-      className={cn(LIST_CLASS, !nextEvent && !newestPlace && RECIPE_CLASS)}
+      className={cn(
+        LIST_CLASS,
+        !filledSlots && RECIPE_CLASS,
+        moreEvents > 0 && "md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]",
+      )}
     >
-      {nextEvent && (
+      {events.map(({ event, date }) => (
         <Highlight
-          href={`/explore/events/${nextEvent.event.id}`}
-          context={`${getRelativeDay(nextEvent.date, today)} · ${nextEvent.event.city || nextEvent.event.location}`}
-          title={nextEvent.event.title}
+          key={event.id}
+          href={`/explore/events/${event.id}`}
+          context={`${getRelativeDay(date, today)} · ${event.city || event.location}`}
+          title={event.title}
           media={
             <span className="flex size-9 shrink-0 flex-col items-center justify-center rounded-[10px] bg-green-500 text-white">
               <span className="text-sm leading-none font-bold tabular-nums">
-                {nextEvent.date.getUTCDate()}
+                {date.getUTCDate()}
               </span>
               <span className="text-[10px] leading-none font-bold uppercase">
-                {monthFormatter.format(nextEvent.date).replace(".", "")}
+                {monthFormatter.format(date).replace(".", "")}
               </span>
             </span>
           }
         />
+      ))}
+
+      {moreEvents > 0 && (
+        <Link
+          href="/explore?tab=events"
+          className={cn(
+            CELL_CLASS,
+            "h-11 justify-between px-3 md:h-14 md:flex-col md:items-start md:justify-center md:gap-0 md:px-4",
+          )}
+        >
+          <span className="text-sm leading-tight font-bold text-green-500 tabular-nums">
+            {moreEvents === 1 ? "Mais 1 evento" : `Mais ${moreEvents} eventos`}
+          </span>
+          <span className="text-xs leading-tight text-green-200">
+            Ver agenda
+          </span>
+        </Link>
       )}
 
-      {newestPlace && (
+      {place && (
         <Highlight
-          href={`/explore/places/${newestPlace.id}`}
-          context={`${isNewPlace ? "Lugar novo" : "No mapa"} · ${CATEGORY_SINGULAR_LABELS[newestPlace.category]}`}
-          title={newestPlace.name}
+          href={`/explore/places/${place.id}`}
+          context={`Lugar novo · ${CATEGORY_SINGULAR_LABELS[place.category]}`}
+          title={place.name}
           media={
             <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-green-100 text-green-500">
               <MapPin className="size-4" aria-hidden />
@@ -153,13 +168,7 @@ interface HighlightProps {
 
 function Highlight({ href, title, context, media, className }: HighlightProps) {
   return (
-    <Link
-      href={href}
-      className={cn(
-        "font-maitree flex h-14 min-w-0 items-center gap-2.5 bg-white pr-3 pl-2.5 transition-colors hover:bg-green-50 focus-visible:ring-2 focus-visible:ring-green-200 focus-visible:outline-none focus-visible:ring-inset",
-        className,
-      )}
-    >
+    <Link href={href} className={cn(CELL_CLASS, "h-14 pr-3 pl-2.5", className)}>
       {media}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm leading-tight font-bold text-green-500">

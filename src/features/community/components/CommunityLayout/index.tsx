@@ -1,7 +1,6 @@
 "use client";
 
 import { useGetUser } from "@/features/auth/api/queries/getAuthApiClient";
-import { useCommunitySidebar } from "@/shared/hooks/useCommunitySidebar";
 import Button from "@/shared/ui/Button";
 import Col from "@/shared/ui/Layout/Helpers/Col";
 import Row from "@/shared/ui/Layout/Helpers/Row";
@@ -25,8 +24,6 @@ import {
 import type { CommunityPostType } from "../../types";
 import CreatePost from "../Post/Composer/CreatePost";
 import PostList from "../Post/List";
-import CommunitySidebar from "../Sidebar";
-import ToggleButton from "../Sidebar/ToggleButton";
 import type { Tab } from "../Tabs";
 import Announcements from "../Tabs/Announcements";
 import Resources from "../Tabs/Resources";
@@ -73,7 +70,6 @@ export default function CommunityLayout({
   const isAuthenticated = !!data?.id;
   const queryClient = useQueryClient();
   const queryKey = ["community-posts", selectedTab];
-  const { isOpen: sidebarOpen, toggle: toggleSidebar } = useCommunitySidebar();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -108,54 +104,36 @@ export default function CommunityLayout({
   return (
     <Row
       className={clsx(
-        "relative h-full min-h-0 w-full items-start lg:gap-x-8",
+        "relative h-full min-h-0 w-full items-start lg:justify-center lg:gap-x-8",
         className,
       )}
       {...props}
     >
-      <div className="relative hidden h-full lg:flex">
-        <CommunitySidebar
-          selectedTab={selectedTab}
-          onTabChange={setSelectedTab}
-          sidebarOpen={sidebarOpen}
-        />
-        <ToggleButton sidebarOpen={sidebarOpen} toggleSidebar={toggleSidebar} />
-      </div>
-
       {/* ── Center Content ── */}
-      <Col
-        className={clsx(
-          "h-full min-h-0 min-w-0 flex-1 rounded-lg bg-green-50 md:overflow-hidden",
-          !sidebarOpen && "lg:ml-8",
-        )}
-      >
+      <Col className="h-full min-h-0 min-w-0 flex-1 rounded-lg bg-green-50 md:overflow-hidden lg:max-w-[760px]">
+        <Suspense fallback={null}>
+          <TabsClient
+            tabs={tabs}
+            selectedTab={selectedTab}
+            setSelectedTab={setSelectedTab}
+          />
+        </Suspense>
+
         <CreatePost />
 
-        <Col className="min-h-0 flex-1">
-          <Suspense fallback={null}>
-            <div className="contents lg:hidden">
-              <TabsClient
-                tabs={tabs}
-                selectedTab={selectedTab}
-                setSelectedTab={setSelectedTab}
-              />
-            </div>
-          </Suspense>
-
-          <div
-            ref={scrollContainerRef}
-            className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-2"
-          >
-            {selectedTab === "POST" && highlights}
-            <div className="transition-opacity duration-200">
-              <CommunitySelectedTab
-                selectedTab={selectedTab}
-                tabs={tabs}
-                scrollContainerRef={scrollContainerRef}
-              />
-            </div>
+        <div
+          ref={scrollContainerRef}
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-2"
+        >
+          {selectedTab === "POST" && highlights}
+          <div className="transition-opacity duration-200">
+            <CommunitySelectedTab
+              selectedTab={selectedTab}
+              tabs={tabs}
+              scrollContainerRef={scrollContainerRef}
+            />
           </div>
-        </Col>
+        </div>
       </Col>
 
       <CommunityRightSidebar />

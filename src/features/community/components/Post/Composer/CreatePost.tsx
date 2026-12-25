@@ -1,17 +1,29 @@
 "use client";
 
 import { authApi } from "@/features/auth/api/authApi";
-import { authKeys } from "@/features/auth/api/queries/getAuthApiClient";
+import { getInitials } from "@/features/account/components/utils";
+import {
+  authKeys,
+  useGetUser,
+} from "@/features/auth/api/queries/getAuthApiClient";
 import QuickLoginDialog from "@/features/auth/components/Login/QuickLoginDialog";
 import { getAccessToken } from "@/shared/api/axios/axiosInstance";
-import { PencilSimpleIcon, XIcon } from "@phosphor-icons/react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/Avatar";
+import {
+  ImageIcon,
+  PencilSimpleIcon,
+  UserIcon,
+  XIcon,
+} from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import PostComposerSkeleton from "../../CommunityLayout/PostComposerSkeleton";
 
-const PostComposer = dynamic(() => import("./index"), {
+const loadPostComposer = () => import("./index");
+
+const PostComposer = dynamic(loadPostComposer, {
   ssr: false,
   loading: () => <PostComposerSkeleton />,
 });
@@ -23,11 +35,19 @@ const MobilePostComposer = dynamic(() => import("./MobileComposer"), {
 
 type OpenComposer = "inline" | "drawer" | null;
 
+const COLLAPSIBLE =
+  "grid transition-[grid-template-rows,opacity] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none";
+const EXPANDED = "grid-rows-[1fr] opacity-100 duration-300";
+const COLLAPSED = "grid-rows-[0fr] opacity-0 duration-200";
+const COLLAPSIBLE_CONTENT =
+  "min-h-0 min-w-0 overflow-clip [overflow-clip-margin:4px]";
+
 export default function CreatePost() {
   const [openComposer, setOpenComposer] = useState<OpenComposer>(null);
   const [hasOpenedInline, setHasOpenedInline] = useState(false);
   const [hasOpenedDrawer, setHasOpenedDrawer] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
+  const { data: user } = useGetUser();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const queryClient = useQueryClient();
 
@@ -71,37 +91,74 @@ export default function CreatePost() {
   };
 
   return (
-    <div id="post-composer" className="shrink-0">
-      <button
-        ref={triggerRef}
-        type="button"
-        onClick={handleOpen}
-        className={clsx(
-          "font-maitree flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-[20px] border border-green-500 bg-green-50 px-4 text-left text-green-500 hover:bg-green-100",
-          isInlineOpen && "hidden",
-        )}
+    <div
+      id="post-composer"
+      className="shrink-0 max-md:-order-1 md:pt-4 md:pr-2"
+    >
+      <div
+        className={clsx(COLLAPSIBLE, isInlineOpen ? COLLAPSED : EXPANDED)}
+        inert={isInlineOpen}
       >
-        <PencilSimpleIcon size={20} aria-hidden className="shrink-0" />
-        <span className="w-0 flex-1 truncate">
-          Compartilhe com a comunidade
-        </span>
-      </button>
+        <div className={COLLAPSIBLE_CONTENT}>
+          <button
+            ref={triggerRef}
+            type="button"
+            onClick={handleOpen}
+            onPointerEnter={loadPostComposer}
+            onFocus={loadPostComposer}
+            className="group font-maitree flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-[20px] text-left text-green-500 max-md:border max-md:border-green-500 max-md:bg-green-50 max-md:px-4 max-md:hover:bg-green-100"
+          >
+            <PencilSimpleIcon
+              size={20}
+              aria-hidden
+              className="shrink-0 md:hidden"
+            />
+            <span className="w-0 flex-1 truncate md:hidden">
+              Compartilhe com a comunidade
+            </span>
+
+            <Avatar className="hidden size-11 bg-green-100 md:flex" aria-hidden>
+              <AvatarImage src={user?.informations?.avatarUrl} alt="" />
+              <AvatarFallback className="text-green-500">
+                {user?.name ? getInitials(user.name) : <UserIcon size={20} />}
+              </AvatarFallback>
+            </Avatar>
+            <span className="hidden h-11 w-0 flex-1 items-center rounded-full border border-green-100 bg-white px-5 text-green-500/70 transition-colors group-hover:border-green-500/40 md:flex">
+              Compartilhe algo com a comunidade
+            </span>
+            <ImageIcon
+              size={24}
+              aria-hidden
+              className="mr-1 hidden shrink-0 md:block"
+            />
+          </button>
+        </div>
+      </div>
 
       {/* Fica montado ao fechar para não perder o que já foi escrito. */}
       {hasOpenedInline && (
-        <div className={clsx("relative", !isInlineOpen && "hidden")}>
-          <PostComposer
-            autoFocus={isInlineOpen}
-            className="rounded-[20px] border border-green-500 bg-green-50 [&_input[type=text]]:pr-10"
-          />
-          <button
-            type="button"
-            onClick={handleCloseInline}
-            aria-label="Fechar caixa de publicação"
-            className="absolute top-2 right-2 flex size-10 cursor-pointer items-center justify-center rounded-full text-green-500 hover:bg-green-100"
-          >
-            <XIcon size={18} weight="bold" aria-hidden />
-          </button>
+        <div
+          className={clsx(
+            COLLAPSIBLE,
+            "starting:grid-rows-[0fr] starting:opacity-0",
+            isInlineOpen ? EXPANDED : COLLAPSED,
+          )}
+          inert={!isInlineOpen}
+        >
+          <div className={clsx("relative", COLLAPSIBLE_CONTENT)}>
+            <PostComposer
+              autoFocus={isInlineOpen}
+              className="rounded-[20px] border border-green-500 bg-green-50 [&_input[type=text]]:pr-10"
+            />
+            <button
+              type="button"
+              onClick={handleCloseInline}
+              aria-label="Fechar caixa de publicação"
+              className="absolute top-2 right-2 flex size-10 cursor-pointer items-center justify-center rounded-full text-green-500 transition-[scale,background-color] hover:bg-green-100 active:scale-[0.96]"
+            >
+              <XIcon size={18} weight="bold" aria-hidden />
+            </button>
+          </div>
         </div>
       )}
 

@@ -22,9 +22,9 @@ export default function ExploreMapTab() {
       onClick={() => localStorage.setItem(MAP_FEATURE_SEEN_KEY, "true")}
       className={cn(
         buttonVariants({ variant: "text" }),
-        "group relative cursor-pointer p-0 before:absolute before:-inset-x-2 before:-inset-y-0.5 [&_svg]:size-fit",
+        "group relative cursor-pointer p-0 before:absolute before:-inset-x-2 before:-inset-y-0.5 lg:hidden [&_svg]:size-fit",
       )}
-      aria-label="Conheça o mapa vegano"
+      aria-label="Eventos e lugares veganos"
     >
       <span className="relative">
         <MapTrifoldIcon size={24} className="text-green-200" />
@@ -38,8 +38,8 @@ export default function ExploreMapTab() {
           </span>
         )}
       </span>
-      <span className="font-lora hidden italic group-hover:text-green-500 md:inline">
-        Mapa
+      <span className="font-lora hidden italic group-hover:text-green-500 md:inline md:text-green-600">
+        Eventos e lugares
       </span>
       {!hasSeenFeature && <span className="sr-only">Novo recurso</span>}
     </Link>

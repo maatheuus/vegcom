@@ -50,12 +50,17 @@ export default function Tabs({
     <Row
       className={clsx(
         "w-full items-center justify-between border-b border-b-black/10 px-4 py-2",
-        !isChatLayout && "max-[375px]:px-2",
+        !isChatLayout && "max-[375px]:px-2 md:px-0",
         className,
       )}
       {...props}
     >
-      <Row className="gap-x-3 min-[375px]:gap-x-4">
+      <Row
+        className={clsx(
+          "gap-x-3 min-[375px]:gap-x-4",
+          !isChatLayout && "md:gap-x-5 lg:gap-x-7",
+        )}
+      >
         {tabs.map((tab) => (
           <Button
             key={tab.key}
@@ -64,6 +69,7 @@ export default function Tabs({
             disabled={isTransitioning}
             className={clsx(
               "group relative cursor-pointer p-0 transition-all duration-200 after:absolute after:-bottom-2.5 after:left-0 after:h-0.5 after:rounded-full after:bg-green-200 after:transition-all after:duration-300 after:content-[''] [&_svg]:size-fit",
+              !isChatLayout && "md:after:bg-green-500",
               isChatLayout &&
                 "gap-x-1 rounded-full p-2 after:hidden [&_svg]:rounded-none hover:[&_svg]:text-green-500",
               isChatLayout &&
@@ -89,12 +95,16 @@ export default function Tabs({
             </span>
             <span
               className={clsx(
-                "font-lora hidden italic group-hover:text-green-500 md:inline",
+                "font-lora relative hidden italic group-hover:text-green-500 md:inline",
+                !isChatLayout &&
+                  (selectedTab === tab.key
+                    ? "md:font-bold md:text-green-500"
+                    : "md:text-green-600"),
                 isChatLayout && "text-green-50",
                 isChatLayout && selectedTab === tab.key && "text-green-500",
                 (tab as Tab).showNotification &&
                   (tab as Tab).notificationVariant === "color" &&
-                  "text-red-400 group-hover:text-red-500",
+                  "text-red-400 group-hover:text-red-500 md:text-red-400",
               )}
             >
               {tab.label}
@@ -107,7 +117,7 @@ export default function Tabs({
       {hasLink && (
         <Link
           href="/recipes"
-          className="font-lora shrink-0 text-sm font-semibold whitespace-nowrap text-green-200 italic underline transition-colors hover:text-green-500 min-[375px]:text-base"
+          className="font-lora shrink-0 text-sm font-semibold whitespace-nowrap text-green-200 italic underline transition-colors hover:text-green-500 min-[375px]:text-base lg:hidden"
         >
           Explorar receitas
         </Link>

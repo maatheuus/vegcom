@@ -163,12 +163,12 @@ const desktopSteps = [
     },
   },
   {
-    element: "#community-nav-link-explore",
+    element: "#nav-link-explore",
     popover: {
       title: "Novo: mapa vegano 🗺️",
       description:
         "Encontre lugares e eventos para viver o veganismo pelo Brasil. Clique aqui para começar a explorar.",
-      side: "right" as const,
+      side: "bottom" as const,
       align: "center" as const,
     },
   },

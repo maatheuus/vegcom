@@ -46,7 +46,7 @@ export default function TabsClient({
       selectedTab={selectedTab}
       setSelectedTab={handleTabChange as (tab: string) => void}
       isTransitioning={false}
-      className="sticky top-[4.5rem] z-20 bg-green-50 pt-5"
+      className="sticky top-[4.5rem] z-20 bg-green-50 pt-5 md:static md:pt-2"
     />
   );
 }

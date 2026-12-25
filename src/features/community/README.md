@@ -24,7 +24,7 @@ community/
 ├── components/
 │   ├── Background/                 # Decorative background element
 │   ├── CommunityLayout/
-│   │   ├── index.tsx               # Main layout: left sidebar + feed + right sidebar
+│   │   ├── index.tsx               # Main layout: feed + right sidebar
 │   │   ├── CommunitySelectedTab.tsx # Tab switcher for the feed view
 │   │   └── CommunityRightSidebar/
 │   │       ├── index.tsx           # Right sidebar wrapper
@@ -63,9 +63,7 @@ community/
 │   │           ├── ImageComponent.tsx  # Custom image node renderer
 │   │           └── ImageContainer.tsx  # Image upload container
 │   ├── Sidebar/
-│   │   ├── index.tsx               # Collapsible left sidebar wrapper
-│   │   ├── SubComponents.tsx       # Sidebar inner sections
-│   │   └── ToggleButton.tsx        # Open/close toggle
+│   │   └── SubComponents.tsx       # Shared divider
 │   ├── StarRating/index.tsx        # Star rating widget
 │   ├── Tabs/
 │   │   ├── index.tsx               # Tab root (All, Resources, Announcements)
