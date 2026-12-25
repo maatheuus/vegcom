@@ -9,17 +9,13 @@ import {
 import QuickLoginDialog from "@/features/auth/components/Login/QuickLoginDialog";
 import { getAccessToken } from "@/shared/api/axios/axiosInstance";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/Avatar";
-import {
-  ImageIcon,
-  PencilSimpleIcon,
-  UserIcon,
-  XIcon,
-} from "@phosphor-icons/react";
+import { ImageIcon, UserIcon, XIcon } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import PostComposerSkeleton from "../../CommunityLayout/PostComposerSkeleton";
+import { OPEN_COMPOSER_EVENT } from "./openComposer";
 
 const loadPostComposer = () => import("./index");
 
@@ -47,6 +43,8 @@ export default function CreatePost() {
   const [hasOpenedInline, setHasOpenedInline] = useState(false);
   const [hasOpenedDrawer, setHasOpenedDrawer] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
+  const [imagePickerRequest, setImagePickerRequest] = useState(0);
+  const [isPublishing, setIsPublishing] = useState(false);
   const { data: user } = useGetUser();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const queryClient = useQueryClient();
@@ -69,10 +67,34 @@ export default function CreatePost() {
     }
   };
 
-  const handleOpen = () => {
+  const handleOpen = ({ withImages = false } = {}) => {
+    setImagePickerRequest((current) => (withImages ? current + 1 : 0));
     if (getAccessToken()) showComposer();
     else setLoginOpen(true);
   };
+
+  // O botão de criar vive no menu, fora desta árvore: chega por evento na home
+  // ou por ?compose=1 quando a pessoa vem de outra página.
+  useEffect(() => {
+    const openFromMenu = () => {
+      handleOpen();
+      if (window.matchMedia("(min-width: 768px)").matches) {
+        document
+          .getElementById("post-composer")
+          ?.scrollIntoView({ block: "center" });
+      }
+    };
+
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("compose")) {
+      url.searchParams.delete("compose");
+      window.history.replaceState(null, "", url);
+      openFromMenu();
+    }
+
+    window.addEventListener(OPEN_COMPOSER_EVENT, openFromMenu);
+    return () => window.removeEventListener(OPEN_COMPOSER_EVENT, openFromMenu);
+  });
 
   const handleLoginSuccess = () => {
     setLoginOpen(false);
@@ -100,38 +122,37 @@ export default function CreatePost() {
         inert={isInlineOpen}
       >
         <div className={COLLAPSIBLE_CONTENT}>
-          <button
-            ref={triggerRef}
-            type="button"
-            onClick={handleOpen}
-            onPointerEnter={loadPostComposer}
-            onFocus={loadPostComposer}
-            className="group font-maitree flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-[20px] text-left text-green-500 max-md:border max-md:border-green-500 max-md:bg-green-50 max-md:px-4 max-md:hover:bg-green-100"
-          >
-            <PencilSimpleIcon
-              size={20}
-              aria-hidden
-              className="shrink-0 md:hidden"
-            />
-            <span className="w-0 flex-1 truncate md:hidden">
-              Compartilhe com a comunidade
-            </span>
-
-            <Avatar className="hidden size-11 bg-green-100 md:flex" aria-hidden>
-              <AvatarImage src={user?.informations?.avatarUrl} alt="" />
-              <AvatarFallback className="text-green-500">
-                {user?.name ? getInitials(user.name) : <UserIcon size={20} />}
-              </AvatarFallback>
-            </Avatar>
-            <span className="hidden h-11 w-0 flex-1 items-center rounded-full border border-green-100 bg-white px-5 text-green-500/70 transition-colors group-hover:border-green-500/40 md:flex">
-              Compartilhe algo com a comunidade
-            </span>
-            <ImageIcon
-              size={24}
-              aria-hidden
-              className="mr-1 hidden shrink-0 md:block"
-            />
-          </button>
+          <div className="flex items-center gap-1 max-md:hidden">
+            <button
+              ref={triggerRef}
+              type="button"
+              onClick={() => handleOpen()}
+              onPointerEnter={loadPostComposer}
+              onFocus={loadPostComposer}
+              className="group font-maitree flex min-h-12 w-0 flex-1 cursor-pointer items-center gap-3 rounded-[20px] text-left text-green-500"
+            >
+              <Avatar className="size-11 bg-green-100" aria-hidden>
+                <AvatarImage src={user?.informations?.avatarUrl} alt="" />
+                <AvatarFallback className="text-green-500">
+                  {user?.name ? getInitials(user.name) : <UserIcon size={20} />}
+                </AvatarFallback>
+              </Avatar>
+              <span className="flex h-11 w-0 flex-1 items-center rounded-full border border-green-100 bg-white px-5 text-green-500/70 transition-colors group-hover:border-green-500/40">
+                Compartilhe algo com a comunidade
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleOpen({ withImages: true })}
+              onPointerEnter={loadPostComposer}
+              onFocus={loadPostComposer}
+              aria-label="Publicar com foto"
+              title="Publicar com foto"
+              className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-green-500 transition-[scale,background-color] hover:bg-green-100 active:scale-[0.96]"
+            >
+              <ImageIcon size={24} aria-hidden />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -148,13 +169,16 @@ export default function CreatePost() {
           <div className={clsx("relative", COLLAPSIBLE_CONTENT)}>
             <PostComposer
               autoFocus={isInlineOpen}
+              imagePickerRequest={imagePickerRequest}
+              onPendingChange={setIsPublishing}
               className="rounded-[20px] border border-green-500 bg-green-50 [&_input[type=text]]:pr-10"
             />
             <button
               type="button"
               onClick={handleCloseInline}
+              disabled={isPublishing}
               aria-label="Fechar caixa de publicação"
-              className="absolute top-2 right-2 flex size-10 cursor-pointer items-center justify-center rounded-full text-green-500 transition-[scale,background-color] hover:bg-green-100 active:scale-[0.96]"
+              className="absolute top-2 right-2 flex size-10 cursor-pointer items-center justify-center rounded-full text-green-500 transition-[scale,background-color] hover:bg-green-100 active:scale-[0.96] disabled:pointer-events-none disabled:opacity-40"
             >
               <XIcon size={18} weight="bold" aria-hidden />
             </button>

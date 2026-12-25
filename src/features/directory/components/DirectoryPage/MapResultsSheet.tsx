@@ -17,13 +17,13 @@ import {
 
 export type SheetSnap = "peek" | "half" | "full";
 
-// Peek shows the header only (plus the phone's home-bar area). Full stops
+// Peek shows the header only (the bottom nav below it covers the phone's home-bar area). Full stops
 // below the search bar and chips.
 const PEEK_HEIGHT = 58;
 const FULL_TOP_GAP = 120;
 export const HALF_RATIO = 0.45;
 const SNAP_HEIGHTS: Record<SheetSnap, string> = {
-  peek: `calc(${PEEK_HEIGHT}px + env(safe-area-inset-bottom))`,
+  peek: `${PEEK_HEIGHT}px`,
   half: `${HALF_RATIO * 100}%`,
   full: `calc(100% - ${FULL_TOP_GAP}px)`,
 };
@@ -371,7 +371,7 @@ export function MapResultsSheet({
       <div
         key={selectionKey}
         className={clsx(
-          "hidden-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-[max(1rem,env(safe-area-inset-bottom))]",
+          "hidden-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4",
           !isFull && "touch-none",
         )}
       >

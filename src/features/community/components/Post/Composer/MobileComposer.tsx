@@ -5,6 +5,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/shared/ui/drawer";
+import { useState } from "react";
 import PostComposer from "./index";
 
 interface Props {
@@ -13,8 +14,15 @@ interface Props {
 }
 
 export default function MobilePostComposer({ open, onOpenChange }: Props) {
+  const [isPublishing, setIsPublishing] = useState(false);
+
   return (
-    <Drawer open={open} onOpenChange={onOpenChange} shouldScaleBackground>
+    <Drawer
+      open={open}
+      onOpenChange={onOpenChange}
+      dismissible={!isPublishing}
+      shouldScaleBackground
+    >
       <DrawerContent className="bg-green-50">
         <DrawerDescription className="sr-only">
           Use este formulário para criar uma nova publicação na comunidade
@@ -25,7 +33,10 @@ export default function MobilePostComposer({ open, onOpenChange }: Props) {
           </DrawerTitle>
         </DrawerHeader>
         <div className="p-4 pb-8">
-          <PostComposer className="rounded-xl border border-green-100 bg-green-50 shadow-none" />
+          <PostComposer
+            onPendingChange={setIsPublishing}
+            className="rounded-xl border border-green-100 bg-green-50 shadow-none"
+          />
         </div>
       </DrawerContent>
     </Drawer>

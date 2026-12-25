@@ -1,179 +1,127 @@
+"use client";
+
 import LoginLink from "@/features/auth/components/Login/LoginLink";
-import { useLogout } from "@/features/auth/hooks/useLogout";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/shared/ui/DropdownMenu";
-import Row from "@/shared/ui/Layout/Helpers/Row";
-import { UserCircleIcon } from "@phosphor-icons/react";
-import { motion } from "framer-motion";
+import { cn } from "@/shared/lib/utils";
+import { PlusIcon } from "@phosphor-icons/react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState } from "react";
+import AvatarMenu from "./AvatarMenu";
+import CreateMenu from "./CreateMenu";
 import NotificationPopup from "./NotificationPopup";
 import { menuConfig } from "./menuConfig";
-import { cls } from "./shared";
+import { useMainNav } from "./useMainNav";
 
-type Props = {
+/**
+ * Below `md` the bottom bar takes over. The links leave the flow but stay
+ * anchored to the same right edge, so they fade in place instead of jumping.
+ */
+const hiddenOnPhone =
+  "transition-[opacity,translate,visibility] duration-300 ease-out motion-reduce:transition-none max-md:pointer-events-none max-md:invisible max-md:absolute max-md:right-full max-md:mr-2 max-md:-translate-y-1 max-md:opacity-0 max-md:duration-150";
+
+const underline =
+  "after:absolute after:bottom-0 after:h-0.5 after:scale-x-0 after:rounded-md after:bg-green-200 after:transition-[scale] after:duration-300 hover:after:scale-x-100 motion-reduce:after:transition-none";
+
+type DesktopMenuProps = {
   isLoggedIn: boolean;
   isPremium: boolean;
-  isProfileIncomplete: boolean;
-  userName?: string;
 };
 
 export default function DesktopMenu({
   isLoggedIn,
   isPremium,
-  isProfileIncomplete,
-  userName,
-}: Props) {
-  const pathname = usePathname();
-  const [hoveredItem, setHoveredItem] = useState("");
-  const { upgradeLink, centerLinks } = menuConfig;
-  const { handleLogout } = useLogout();
+}: DesktopMenuProps) {
+  const { activeHref, isExploreNew, handleLinkClick, loginDialog } =
+    useMainNav();
+  const { upgradeLink } = menuConfig;
 
   return (
-    <>
-      {/* Nav Links */}
-      <Row className="hidden min-w-0 flex-1 justify-end gap-x-4 lg:flex">
-        <Row className="items-center justify-center gap-x-4">
-          {centerLinks.map(({ href, icon: Icon, label }) => {
-            const isActive = pathname.startsWith(href) && href !== "/";
+    <div className="relative flex shrink-0 items-center gap-x-2">
+      <div
+        className={cn(
+          "flex items-center gap-x-3 lg:mr-2 xl:gap-x-4",
+          hiddenOnPhone,
+        )}
+      >
+        <ul className="flex items-center gap-x-3 xl:gap-x-4">
+          {menuConfig.desktopLinks.map((link) => {
+            const isActive = link.href === activeHref;
             return (
-              <Link key={href} href={href} className="contents">
-                <div
-                  id={`nav-link-${href.replace("/", "").replace("-", "") || "community"}`}
-                  className={`relative cursor-pointer py-1 ${
-                    isActive ? "text-green-500" : "text-green-200"
-                  }`}
-                  onMouseEnter={() => setHoveredItem(href)}
-                  onMouseLeave={() => setHoveredItem("")}
+              <li key={link.id} className={link.className}>
+                <Link
+                  id={`nav-link-${link.id}`}
+                  href={link.href}
+                  aria-current={isActive ? "page" : undefined}
+                  onClick={(event) => handleLinkClick(event, link)}
+                  className={cn(
+                    "font-lora relative flex items-center gap-x-1 py-1 text-sm font-medium text-nowrap italic after:inset-x-0 xl:text-base",
+                    underline,
+                    isActive
+                      ? "text-green-500 after:scale-x-100"
+                      : "text-green-200",
+                  )}
                 >
-                  <div className="relative z-[1] flex items-center gap-x-1">
-                    <Icon size={18} />
-                    <span className="font-lora text-base font-medium text-nowrap text-current italic">
-                      {label}
-                    </span>
-                  </div>
-                  <motion.div
-                    className="absolute right-0 bottom-0 left-0 h-[2px] rounded-md bg-green-200"
-                    initial={{ scaleX: 0 }}
-                    animate={{
-                      scaleX: hoveredItem === href || isActive ? 1 : 0,
-                    }}
-                    transition={{ duration: 0.3 }}
-                  />
-                </div>
-              </Link>
+                  <span className="relative">
+                    <link.icon size={18} />
+                    {link.id === "explore" && isExploreNew && !isActive && (
+                      <span
+                        className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-red-500 ring-2 ring-green-50"
+                        aria-hidden
+                      />
+                    )}
+                  </span>
+                  {link.label}
+                </Link>
+              </li>
             );
           })}
-        </Row>
-      </Row>
+        </ul>
 
-      {/* Right Actions */}
-      <Row className="hidden shrink-0 items-center gap-x-2 lg:flex">
-        {isLoggedIn ? (
-          <>
-            <Link href={upgradeLink.href} className="group/plant contents">
-              <Row
-                className={`${cls.baseButton} items-center justify-center rounded-lg bg-green-200 p-1.5 text-green-50 group-hover/plant:bg-green-100`}
-              >
-                <upgradeLink.icon
-                  size={18}
-                  className="group-hover/plant:text-green-200"
-                />
-                {!isPremium && (
-                  <span
-                    className={`${cls.text} group-hover/plant:text-green-200`}
-                  >
-                    {upgradeLink.label}
-                  </span>
-                )}
-              </Row>
-            </Link>
+        <CreateMenu side="bottom">
+          <button
+            id="nav-create"
+            type="button"
+            aria-label="Criar"
+            className="relative flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-green-200 text-green-50 transition-[scale,background-color] duration-150 after:absolute after:-inset-0.5 hover:bg-green-500 active:scale-[0.96]"
+          >
+            <PlusIcon size={18} weight="bold" aria-hidden />
+          </button>
+        </CreateMenu>
+      </div>
 
-            <DropdownMenu>
-              <DropdownMenuTrigger className="group/user relative flex cursor-pointer items-center gap-x-2 rounded-lg border-0 bg-green-100 p-1.5 transition-colors duration-300 outline-none hover:bg-green-200">
-                <UserCircleIcon
-                  size={18}
-                  className="text-green-200 group-hover/user:text-green-50"
-                />
-                <span
-                  className={`${cls.text} max-w-[8rem] truncate text-green-200 group-hover/user:text-green-50`}
-                >
-                  {userName}
-                </span>
-                {isProfileIncomplete && (
-                  <>
-                    <span
-                      className="absolute -top-1 -right-1 size-2.5 rounded-full bg-orange-400 ring-2 ring-green-50"
-                      aria-hidden
-                    />
-                    <span className="sr-only">
-                      Perfil incompleto: complete suas informações
-                    </span>
-                  </>
-                )}
-              </DropdownMenuTrigger>
+      {isLoggedIn ? (
+        <>
+          <Link
+            href={upgradeLink.href}
+            aria-label={isPremium ? "Assinatura" : undefined}
+            className="font-lora hidden items-center gap-x-1 rounded-lg bg-green-200 p-1.5 text-base font-medium text-nowrap text-green-50 italic transition-colors duration-300 hover:bg-green-100 hover:text-green-200 lg:flex"
+          >
+            <upgradeLink.icon size={18} />
+            {!isPremium && upgradeLink.label}
+          </Link>
+          <div className="lg:order-last">
+            <NotificationPopup triggerClassName="size-9 items-center justify-center gap-0 p-0 after:absolute after:-inset-0.5" />
+          </div>
+        </>
+      ) : (
+        <>
+          <LoginLink
+            className={cn(
+              "font-lora relative flex h-10 items-center px-1.5 text-sm font-medium text-green-500 italic after:inset-x-1.5 after:bottom-1.5 lg:px-3 lg:after:inset-x-3",
+              underline,
+            )}
+          >
+            Entrar
+          </LoginLink>
+          <Link
+            href="/signup"
+            className="font-lora hidden items-center rounded-xl bg-green-500 px-4 py-1.5 text-sm font-medium text-green-50 italic transition-colors duration-300 hover:bg-green-200 lg:flex"
+          >
+            Cadastrar
+          </Link>
+        </>
+      )}
 
-              <DropdownMenuContent className="border-0 z-99! bg-green-100" align="end">
-                <Link href="/account" className="contents">
-                  <DropdownMenuItem
-                    className={`${cls.text} cursor-pointer text-green-500`}
-                  >
-                    Minha conta
-                  </DropdownMenuItem>
-                </Link>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="contents"
-                >
-                  <DropdownMenuItem
-                    className={`${cls.text} cursor-pointer text-green-500`}
-                  >
-                    Sair
-                  </DropdownMenuItem>
-                </button>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            <NotificationPopup triggerClassName="px-1.5 py-1.5" />
-          </>
-        ) : (
-          <Row className="items-center gap-x-1.5">
-            <LoginLink>
-              <motion.span
-                className="font-lora relative cursor-pointer px-3 py-1.5 text-sm font-medium text-green-500 italic"
-                whileHover="hover"
-              >
-                Entrar
-                <motion.span
-                  className="absolute bottom-1 left-3 right-3 h-[1.5px] origin-left rounded-full bg-green-200"
-                  variants={{
-                    hover: { scaleX: 1, opacity: 1 },
-                  }}
-                  initial={{ scaleX: 0, opacity: 0 }}
-                  transition={{ duration: 0.25 }}
-                />
-              </motion.span>
-            </LoginLink>
-
-            <Link href="/signup">
-              <motion.span
-                className="font-lora flex cursor-pointer items-center rounded-xl bg-green-500 px-4 py-1.5 text-sm font-medium text-green-50 italic"
-                whileHover={{ backgroundColor: "var(--color-green-200)", scale: 1.02 }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ duration: 0.2 }}
-              >
-                Cadastrar
-              </motion.span>
-            </Link>
-          </Row>
-        )}
-      </Row>
-    </>
+      <AvatarMenu />
+      {loginDialog}
+    </div>
   );
 }

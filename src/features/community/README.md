@@ -31,13 +31,16 @@ community/
 │   │       ├── RecipeSuggestions.tsx # Suggested recipes card
 │   │       └── ChatWidget.tsx      # Quick-access AI chat shortcut
 │   ├── Menu/
-│   │   ├── index.tsx               # Menu root (picks Desktop or Mobile)
-│   │   ├── DesktopMenu.tsx         # Left sidebar navigation for desktop
-│   │   ├── MobileMenu.tsx          # Bottom navigation bar for mobile
-│   │   ├── MobileMenuDrawer.tsx    # Slide-out drawer for mobile nav
-│   │   ├── NotificationPopup.tsx   # Notification bell + dropdown
-│   │   ├── menuConfig.ts           # Nav item definitions
-│   │   └── shared.ts               # Shared menu types/helpers
+│   │   ├── index.tsx              # Menu root (header + bottom bar)
+│   │   ├── DesktopMenu.tsx        # Top navigation from 768px up
+│   │   ├── BottomNav.tsx          # Bottom navigation bar for phones
+│   │   ├── CreateMenu.tsx         # "+" menu (post, recipe, place, event)
+│   │   ├── AvatarMenu.tsx         # Account menu behind the avatar
+│   │   ├── NotificationPopup.tsx  # Notification bell + dropdown
+│   │   ├── menuConfig.ts          # Nav item definitions
+│   │   ├── useMainNav.ts          # Nav items with active state
+│   │   ├── useQuickLogin.tsx      # Opens login in place when logged out
+│   │   └── useKeyboardOpenFlag.ts # Hides the bar while the keyboard is open
 │   ├── Post/
 │   │   ├── Cards/
 │   │   │   ├── index.tsx           # Renders the correct card variant

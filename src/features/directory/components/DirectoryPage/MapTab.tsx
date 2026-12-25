@@ -52,6 +52,7 @@ interface MapTabProps {
   focusEventRequest: { event: DirectoryEvent; request: number } | null;
   /** Goes up when the agenda's add-event form switches to adding a place. */
   addPlaceRequest: number;
+  addEventRequest: number;
 }
 
 export function MapTab({
@@ -62,6 +63,7 @@ export function MapTab({
   showEventsRequest,
   focusEventRequest,
   addPlaceRequest,
+  addEventRequest,
 }: MapTabProps) {
   const searchParams = useSearchParams();
   const { position: userPosition, state: geoState } = geolocation;
@@ -104,6 +106,7 @@ export function MapTab({
   const [handledFocusEvent, setHandledFocusEvent] = useState(0);
   // Starts at 0 so a request made before the map mounted is still handled.
   const [handledAddPlace, setHandledAddPlace] = useState(0);
+  const [handledAddEvent, setHandledAddEvent] = useState(0);
   const { data: places = [] } = usePlaces();
   const { data: upcomingEventsPage } = useEvents({
     page: 1,
@@ -299,6 +302,12 @@ export function MapTab({
   if (addPlaceRequest !== handledAddPlace) {
     setHandledAddPlace(addPlaceRequest);
     startAddingPlace();
+  }
+
+  if (addEventRequest !== handledAddEvent) {
+    setHandledAddEvent(addEventRequest);
+    setIsMapGuideOpen(false);
+    setIsAddEventOpen(true);
   }
 
   // Volta ao mapa mantendo o que já foi preenchido no formulário.

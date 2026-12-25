@@ -1,10 +1,8 @@
 import Button from "@/shared/ui/Button";
 import Row from "@/shared/ui/Layout/Helpers/Row";
 import clsx from "clsx";
-import Link from "next/link";
 import { type ElementType, type JSX } from "react";
 import type { CommunityPostType } from "../../types";
-import ExploreMapTab from "./ExploreMapTab";
 
 export interface Tab {
   key: CommunityPostType;
@@ -12,7 +10,6 @@ export interface Tab {
   icon: JSX.Element;
   component?: ElementType;
   showNotification?: boolean;
-  notificationVariant?: "dot" | "color";
 }
 
 export interface ChatTab {
@@ -26,7 +23,6 @@ interface Props {
   tabs: Tab[] | ChatTab[];
   selectedTab: CommunityPostType | string;
   setSelectedTab: (tab: CommunityPostType | string) => void;
-  hasLink?: boolean;
   isChatLayout?: boolean;
   isTransitioning?: boolean;
 }
@@ -36,7 +32,6 @@ export default function Tabs({
   selectedTab,
   setSelectedTab,
   tabs,
-  hasLink = true,
   isChatLayout,
   isTransitioning = false,
   ...props
@@ -82,46 +77,35 @@ export default function Tabs({
             <span
               className={clsx(
                 "relative",
-                (tab as Tab).showNotification &&
-                  (tab as Tab).notificationVariant === "color" &&
-                  "[&_svg]:text-red-400",
+                (tab as Tab).showNotification && "[&_svg]:text-green-200",
               )}
             >
               {tab.icon}
-              {(tab as Tab).showNotification &&
-                (tab as Tab).notificationVariant !== "color" && (
-                  <span className="absolute top-1/2 -right-1.5 size-1.5 -translate-y-1/2 rounded-full bg-red-500 md:-right-1" />
-                )}
+              {(tab as Tab).showNotification && (
+                <span
+                  className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-red-500 ring-2 ring-green-50"
+                  aria-hidden
+                />
+              )}
             </span>
             <span
               className={clsx(
-                "font-lora relative hidden italic group-hover:text-green-500 md:inline",
+                "font-lora relative italic group-hover:text-green-500",
+                isChatLayout && "hidden md:inline",
                 !isChatLayout &&
                   (selectedTab === tab.key
-                    ? "md:font-bold md:text-green-500"
-                    : "md:text-green-600"),
+                    ? "font-bold text-green-500"
+                    : "text-green-600"),
                 isChatLayout && "text-green-50",
                 isChatLayout && selectedTab === tab.key && "text-green-500",
-                (tab as Tab).showNotification &&
-                  (tab as Tab).notificationVariant === "color" &&
-                  "text-red-400 group-hover:text-red-500 md:text-red-400",
+                (tab as Tab).showNotification && "font-bold text-green-200",
               )}
             >
               {tab.label}
             </span>
           </Button>
         ))}
-        {!isChatLayout && <ExploreMapTab />}
       </Row>
-
-      {hasLink && (
-        <Link
-          href="/recipes"
-          className="font-lora shrink-0 text-sm font-semibold whitespace-nowrap text-green-200 italic underline transition-colors hover:text-green-500 min-[375px]:text-base lg:hidden"
-        >
-          Explorar receitas
-        </Link>
-      )}
     </Row>
   );
 }

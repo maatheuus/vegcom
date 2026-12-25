@@ -24,11 +24,16 @@ import PostComposerTextArea from "./PostComposerTextArea";
 
 interface Props extends HTMLAttributes<HTMLDivElement> {
   autoFocus?: boolean;
+  /** Abre o seletor de imagens sempre que muda para um valor maior que zero. */
+  imagePickerRequest?: number;
+  onPendingChange?: (isPending: boolean) => void;
 }
 
 export default function PostComposer({
   className,
   autoFocus,
+  imagePickerRequest = 0,
+  onPendingChange,
   ...props
 }: Props) {
   const { editor } = usePostComposerEditor();
@@ -44,6 +49,17 @@ export default function PostComposer({
   useEffect(() => {
     if (autoFocus) postTitleRef.current?.focus();
   }, [autoFocus]);
+
+  useEffect(() => {
+    if (!imagePickerRequest) return;
+    const frame = requestAnimationFrame(() => imageInputRef.current?.click());
+    return () => cancelAnimationFrame(frame);
+  }, [imagePickerRequest]);
+
+  useEffect(() => {
+    onPendingChange?.(isTransitioning);
+    return () => onPendingChange?.(false);
+  }, [isTransitioning, onPendingChange]);
 
   const MAX_TOTAL_MB = 10;
 

@@ -144,7 +144,7 @@ export default function CommunityLayout({
         icon={<ArrowUpIcon size={24} weight="bold" />}
         className={clsx(
           "fixed bottom-6 z-50 h-14 w-14 rounded-full shadow-xl transition-all duration-300",
-          "left-6 md:right-16 md:left-auto",
+          "left-6 max-md:bottom-[calc(var(--bottom-nav-height)+1rem)] md:right-16 md:left-auto",
           showScrollTop
             ? "translate-y-0 opacity-100"
             : "pointer-events-none translate-y-10 opacity-0",
