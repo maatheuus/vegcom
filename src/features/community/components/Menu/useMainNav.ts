@@ -35,6 +35,8 @@ export function useMainNav() {
       ? tapped.href
       : allLinks.find((link) => matchesLink(link, pathname))?.href;
 
+  // Use as onClickCapture: the top loading bar listens on the link itself, so a
+  // click has to be cancelled before it gets there or the bar starts anyway.
   const handleLinkClick = (event: MouseEvent, link: NavLink) => {
     const opensElsewhere =
       event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;

@@ -1,11 +1,13 @@
 import { BrotoCustomIcon } from "@icons";
 import { useGetUser } from "@/features/auth/api/queries/getAuthApiClient";
 import MarkdownRenderer from "@/features/chat/components/chat/ChatHandler/MarkdownRenderer";
+import { useQuickLogin } from "@/features/community/components/Menu/useQuickLogin";
 import { QuickLoginModal } from "@/features/directory/components/QuickLoginModal";
 import {
   useGenerateResponse,
   useGetUsageStats,
 } from "@/shared/api/ai/queries/getAiApiClient";
+import { getAccessToken } from "@/shared/api/axios/axiosInstance";
 import Col from "@/shared/ui/Layout/Helpers/Col";
 import Row from "@/shared/ui/Layout/Helpers/Row";
 import Text from "@/shared/ui/Text";
@@ -18,7 +20,8 @@ import {
 } from "@phosphor-icons/react";
 import clsx from "clsx";
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState, type MouseEvent } from "react";
 
 interface Message {
   role: "user" | "assistant";
@@ -26,6 +29,7 @@ interface Message {
 }
 
 export default function ChatWidget() {
+  const router = useRouter();
   const { data: user } = useGetUser();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -34,6 +38,7 @@ export default function ChatWidget() {
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const { mutateAsync: generateResponse, isPending } = useGenerateResponse();
   const { data: usageStats } = useGetUsageStats();
+  const { requireLogin, loginDialog } = useQuickLogin();
 
   const isAuthenticated = !!user?.id;
   const isAtLimit = usageStats?.remaining === 0;
@@ -51,7 +56,8 @@ export default function ChatWidget() {
 
       if (response?.chatId) setChatId(response.chatId);
 
-      if (response?.recipes?.length > 0) setHasRecipes(true);
+      if (response?.recipes?.length > 0 || response?.siteRecipes?.length)
+        setHasRecipes(true);
 
       setMessages((prev) => [
         ...prev,
@@ -73,6 +79,17 @@ export default function ChatWidget() {
       e.preventDefault();
       handleSend();
     }
+  };
+
+  const handleOpenChatClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    const opensElsewhere =
+      event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+    if (opensElsewhere || getAccessToken()) return;
+
+    event.preventDefault();
+    requireLogin("Entre para conversar com o Broto", () =>
+      router.push("/chat"),
+    );
   };
 
   return (
@@ -98,6 +115,8 @@ export default function ChatWidget() {
         {messages.length === 0 && (
           <Link
             href="/chat"
+            // Capture runs before the top loading bar's own click listener.
+            onClickCapture={handleOpenChatClick}
             aria-label="Abrir conversa com o Broto"
             className="relative ml-auto text-green-200 transition-colors after:absolute after:top-1/2 after:left-1/2 after:size-10 after:-translate-1/2 hover:text-green-500"
           >
@@ -187,7 +206,7 @@ export default function ChatWidget() {
                 type={Text.Type.BodyFour}
                 className="font-maitree text-green-500"
               >
-                Ver receitas geradas →
+                Ver receitas →
               </Text>
             </Link>
           )}
@@ -239,6 +258,7 @@ export default function ChatWidget() {
         onClose={() => setIsLoginOpen(false)}
         onAuthenticated={() => setIsLoginOpen(false)}
       />
+      {loginDialog}
     </Col>
   );
 }
