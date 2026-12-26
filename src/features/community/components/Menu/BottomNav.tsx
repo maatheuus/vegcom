@@ -69,7 +69,7 @@ export default function BottomNav() {
                   href={link.href}
                   id={`bottom-nav-${link.id}`}
                   aria-current={isActive ? "page" : undefined}
-                  onClick={(event) => handleLinkClick(event, link)}
+                  onClickCapture={(event) => handleLinkClick(event, link)}
                   className="flex h-full flex-col items-center justify-center gap-0.5 text-green-500 transition-[scale] duration-150 select-none active:scale-[0.96]"
                 >
                   <span className="relative flex h-7 w-12 items-center justify-center">

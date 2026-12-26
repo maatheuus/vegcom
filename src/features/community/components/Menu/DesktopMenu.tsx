@@ -50,7 +50,7 @@ export default function DesktopMenu({
                   id={`nav-link-${link.id}`}
                   href={link.href}
                   aria-current={isActive ? "page" : undefined}
-                  onClick={(event) => handleLinkClick(event, link)}
+                  onClickCapture={(event) => handleLinkClick(event, link)}
                   className={cn(
                     "font-lora relative flex items-center gap-x-1 py-1 text-sm font-medium text-nowrap italic after:inset-x-0 xl:text-base",
                     underline,
