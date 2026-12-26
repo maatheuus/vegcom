@@ -13,6 +13,8 @@ import {
 } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import RecipeEmbed, { type GeneratedRecipe } from "../embeds/RecipeEmbed";
+import SiteEventCard from "../embeds/SiteEventCard";
+import SitePlaceCard from "../embeds/SitePlaceCard";
 import SiteRecipeCard from "../embeds/SiteRecipeCard";
 import type { MessageGroup } from "../utils/groupMessages";
 import { buildChatShareMessage, messageToPlainText } from "../utils/plainText";
@@ -52,6 +54,9 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
   const generatedRecipes = currentMessage.metadata?.recipes as
     GeneratedRecipe[] | undefined;
   const siteRecipes = currentMessage.metadata?.siteRecipes;
+  const sitePlaces = currentMessage.metadata?.sitePlaces;
+  const siteEvents = currentMessage.metadata?.siteEvents;
+  const siteResults = { siteRecipes, sitePlaces, siteEvents };
   const totalVersions = group.versions.length;
 
   const messageText =
@@ -60,7 +65,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
   const handleCopy = async () => {
     const text = isUser
       ? currentMessage.content
-      : messageToPlainText(messageText, generatedRecipes, siteRecipes);
+      : messageToPlainText(messageText, generatedRecipes, siteResults);
 
     try {
       await navigator.clipboard.writeText(text);
@@ -86,7 +91,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
     const text = buildChatShareMessage(
       messageText,
       generatedRecipes,
-      siteRecipes,
+      siteResults,
     );
     const title =
       generatedRecipes?.length === 1
@@ -152,6 +157,22 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
             <div className="mt-4 flex w-full flex-col gap-2">
               {siteRecipes.map((recipe) => (
                 <SiteRecipeCard key={recipe.slug} recipe={recipe} />
+              ))}
+            </div>
+          )}
+
+          {sitePlaces && sitePlaces.length > 0 && !isUser && (
+            <div className="mt-4 flex w-full flex-col gap-2">
+              {sitePlaces.map((place) => (
+                <SitePlaceCard key={place.id} place={place} />
+              ))}
+            </div>
+          )}
+
+          {siteEvents && siteEvents.length > 0 && !isUser && (
+            <div className="mt-4 flex w-full flex-col gap-2">
+              {siteEvents.map((event) => (
+                <SiteEventCard key={event.id} event={event} />
               ))}
             </div>
           )}

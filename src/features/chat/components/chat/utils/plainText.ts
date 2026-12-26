@@ -1,5 +1,9 @@
-import type { SiteRecipe } from "@/features/chat/api/types";
+import type { Metadata } from "@/features/chat/api/types";
 import type { GeneratedRecipe } from "../embeds/RecipeEmbed";
+import { formatSiteEventDate } from "./siteEventDate";
+
+/** What Broto found on VegCom for this answer. */
+type SiteResults = Pick<Metadata, "siteRecipes" | "sitePlaces" | "siteEvents">;
 
 const capitalize = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1);
@@ -95,27 +99,50 @@ export function recipeToPlainText(recipe: GeneratedRecipe) {
   return sections.filter(Boolean).join("\n\n");
 }
 
-/** "Receitas na VegCom:" with the page of each one. */
-function siteRecipesToPlainText(recipes: SiteRecipe[]) {
-  if (recipes.length === 0) return "";
+/** "Receitas na VegCom:" with the page of each one, then places and events. */
+function siteResultsToPlainText({
+  siteRecipes = [],
+  sitePlaces = [],
+  siteEvents = [],
+}: SiteResults) {
+  const { origin } = window.location;
+  const list = (title: string, lines: string[]) =>
+    lines.length > 0 ? [title, ...lines].join("\n") : "";
+
   return [
-    "Receitas na VegCom:",
-    ...recipes.map(
-      ({ title, slug }) =>
-        `- ${title}: ${window.location.origin}/recipes/${slug}`,
+    list(
+      "Receitas na VegCom:",
+      siteRecipes.map(
+        ({ title, slug }) => `- ${title}: ${origin}/recipes/${slug}`,
+      ),
     ),
-  ].join("\n");
+    list(
+      "Locais na VegCom:",
+      sitePlaces.map(
+        ({ name, id }) => `- ${name}: ${origin}/explore/places/${id}`,
+      ),
+    ),
+    list(
+      "Eventos na VegCom:",
+      siteEvents.map(
+        (event) =>
+          `- ${event.title} (${formatSiteEventDate(event)}): ${origin}/explore/events/${event.id}`,
+      ),
+    ),
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 }
 
 /** Full answer: the text plus every recipe that came with it. */
 export function messageToPlainText(
   content: string,
   recipes: GeneratedRecipe[] = [],
-  siteRecipes: SiteRecipe[] = [],
+  siteResults: SiteResults = {},
 ) {
   return [
     markdownToPlainText(content),
-    siteRecipesToPlainText(siteRecipes),
+    siteResultsToPlainText(siteResults),
     ...recipes.map(recipeToPlainText),
   ]
     .filter(Boolean)
@@ -126,12 +153,12 @@ export function messageToPlainText(
 export function buildChatShareMessage(
   content: string,
   recipes: GeneratedRecipe[] = [],
-  siteRecipes: SiteRecipe[] = [],
+  siteResults: SiteResults = {},
 ) {
   const body =
     recipes.length > 0
       ? recipes.map(recipeToPlainText).join("\n\n")
-      : messageToPlainText(content, [], siteRecipes);
+      : messageToPlainText(content, [], siteResults);
 
   return `${body}\n\nFeito com o Broto, o assistente vegano da VegCom.`;
 }
