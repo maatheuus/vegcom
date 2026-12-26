@@ -8,9 +8,10 @@ import { formatDeletionNotice } from "../utils/rejection";
 
 interface EventOwnerNoticeProps {
   event: DirectoryEvent;
+  onDeleted?: () => void;
 }
 
-export function EventOwnerNotice({ event }: EventOwnerNoticeProps) {
+export function EventOwnerNotice({ event, onDeleted }: EventOwnerNoticeProps) {
   const [isConfirming, setIsConfirming] = useState(false);
   const { mutateAsync: deleteEvent, isPending } = useDeleteEvent();
 
@@ -22,6 +23,7 @@ export function EventOwnerNotice({ event }: EventOwnerNoticeProps) {
         title: "Evento excluído",
         description: "Ele foi removido do mapa.",
       });
+      onDeleted?.();
     } catch (error) {
       // 403 aqui = evento com denúncias; dono/status já garantidos pelo backend.
       if (isForbiddenError(error)) {

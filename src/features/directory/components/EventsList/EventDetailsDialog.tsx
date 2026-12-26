@@ -1,5 +1,6 @@
 import { Drawer } from "vaul";
 import type { DirectoryEvent } from "../../types";
+import { FullPageLink } from "../FullPageLink";
 import { EventDetails } from "../DirectoryPage/MapResultsDetails";
 
 // Event dates come as UTC midnight ("2026-08-11T00:00:00.000Z"), so they are
@@ -49,9 +50,12 @@ export function EventDetailsDialog({
             className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-green-200/70"
             aria-hidden
           />
-          <Drawer.Title className="font-maitree px-5 pt-3 pb-2 text-lg leading-snug font-bold break-words text-green-500">
-            {event?.title}
-          </Drawer.Title>
+          <div className="flex items-baseline justify-between gap-3 px-5 pt-3 pb-2">
+            <Drawer.Title className="font-maitree min-w-0 text-lg leading-snug font-bold break-words text-green-500">
+              {event?.title}
+            </Drawer.Title>
+            {event && <FullPageLink kind="events" item={event} />}
+          </div>
           <Drawer.Description className="sr-only">
             Detalhes do evento
           </Drawer.Description>

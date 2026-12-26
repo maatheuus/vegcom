@@ -1,8 +1,9 @@
 import clsx from "clsx";
-import { UtensilsCrossed, X } from "lucide-react";
+import { Navigation, X, type LucideIcon } from "lucide-react";
 import { CATEGORY_SINGULAR_LABELS } from "../../constants";
 import type { Place, PlaceStatus } from "../../types";
 import { DietTag } from "../DietTag";
+import { FullPageLink } from "../FullPageLink";
 
 export const STATUS_CONFIG: Record<
   PlaceStatus,
@@ -27,33 +28,32 @@ export const STATUS_CONFIG: Record<
 
 interface PlaceDetailHeaderProps {
   place: Place;
-  isMobile: boolean;
+  icon: LucideIcon;
+  /** Distance from the user, when they shared their location. */
+  distanceKm?: number;
   onClose: () => void;
 }
 
 export function PlaceDetailHeader({
   place,
-  isMobile,
+  icon: Icon,
+  distanceKm,
   onClose,
 }: PlaceDetailHeaderProps) {
   const status = STATUS_CONFIG[place.status];
 
   return (
-    <div className="relative z-10 flex shrink-0 items-start justify-between gap-4 border-b border-green-100 bg-white px-5 pt-6 pb-4 sm:pt-5">
-      {isMobile && (
-        <span
-          className="absolute top-2 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-green-200/70"
-          aria-hidden
-        />
-      )}
-      <div className="min-w-0 flex-1">
-        <div className="mb-2 flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-500">
-            <UtensilsCrossed className="h-3 w-3" aria-hidden />
-            {CATEGORY_SINGULAR_LABELS[place.category] ?? place.category}
+    <div className="flex shrink-0 flex-col gap-4 bg-green-100 px-5 pt-5 pb-5">
+      <div className="flex items-center gap-3">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white text-green-500 shadow-[0_1px_2px_rgba(27,78,48,0.08),0_4px_12px_rgba(27,78,48,0.08)]">
+          <Icon className="size-5" aria-hidden />
+        </span>
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="text-sm font-bold text-green-500">
+            {CATEGORY_SINGULAR_LABELS[place.category]}
           </span>
           <DietTag diet={place.diet} />
-          {status && (
+          {place.status !== "active" && (
             <span
               className={clsx(
                 "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
@@ -64,23 +64,30 @@ export function PlaceDetailHeader({
             </span>
           )}
         </div>
-        <h2
-          className={clsx(
-            "font-maitree text-xl font-bold text-balance text-green-500",
-            isMobile ? "line-clamp-2" : "truncate",
-          )}
+        <button
+          type="button"
+          onClick={onClose}
+          className="flex size-10 shrink-0 items-center justify-center self-start rounded-full text-green-500 transition-[background-color,scale] duration-150 hover:bg-white focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none active:scale-[0.96]"
+          aria-label="Fechar"
         >
-          {place.name}
-        </h2>
+          <X className="size-5" />
+        </button>
       </div>
-      <button
-        type="button"
-        onClick={onClose}
-        className="flex size-10 shrink-0 items-center justify-center rounded-full text-green-500 transition-[background-color,color,scale] duration-150 hover:bg-green-100 hover:text-green-500 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-none active:scale-[0.96]"
-        aria-label="Fechar"
-      >
-        <X className="h-5 w-5" />
-      </button>
+
+      <div className="flex flex-col gap-1">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="font-maitree line-clamp-2 min-w-0 text-2xl leading-tight font-bold text-balance text-green-500">
+            {place.name}
+          </h2>
+          <FullPageLink kind="places" item={place} />
+        </div>
+        {distanceKm !== undefined && (
+          <p className="flex items-center gap-1.5 text-sm font-medium text-green-200 tabular-nums">
+            <Navigation className="size-3.5" aria-hidden />A {distanceKm} km de
+            você
+          </p>
+        )}
+      </div>
     </div>
   );
 }

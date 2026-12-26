@@ -1,4 +1,5 @@
 "use client";
+import LoginLink from "@/features/auth/components/Login/LoginLink";
 import { useLogout } from "@/features/auth/hooks/useLogout";
 import { SignOutIcon, UserCircleIcon } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -63,16 +64,21 @@ export function MobileMenuDrawer({
             <div className="my-2 h-px w-full bg-green-200 opacity-50" />
 
             <motion.div {...itemMotion(centerLinks.length)}>
-              <Link
-                href={isLoggedIn ? "/account" : "/login"}
-                onClick={onLinkClick}
-                className={cls.mobileLink}
-              >
-                <UserCircleIcon size={22} className="text-green-600" />
-                <span className={cls.mobileLabel}>
-                  {isLoggedIn ? "Minha Conta" : "Entrar"}
-                </span>
-              </Link>
+              {isLoggedIn ? (
+                <Link
+                  href="/account"
+                  onClick={onLinkClick}
+                  className={cls.mobileLink}
+                >
+                  <UserCircleIcon size={22} className="text-green-600" />
+                  <span className={cls.mobileLabel}>Minha Conta</span>
+                </Link>
+              ) : (
+                <LoginLink onClick={onLinkClick} className={cls.mobileLink}>
+                  <UserCircleIcon size={22} className="text-green-600" />
+                  <span className={cls.mobileLabel}>Entrar</span>
+                </LoginLink>
+              )}
             </motion.div>
 
             {isLoggedIn && (
