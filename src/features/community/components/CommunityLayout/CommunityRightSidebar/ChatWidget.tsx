@@ -51,7 +51,8 @@ export default function ChatWidget() {
 
       if (response?.chatId) setChatId(response.chatId);
 
-      if (response?.recipes?.length > 0) setHasRecipes(true);
+      if (response?.recipes?.length > 0 || response?.siteRecipes?.length)
+        setHasRecipes(true);
 
       setMessages((prev) => [
         ...prev,
@@ -187,7 +188,7 @@ export default function ChatWidget() {
                 type={Text.Type.BodyFour}
                 className="font-maitree text-green-500"
               >
-                Ver receitas geradas →
+                Ver receitas →
               </Text>
             </Link>
           )}

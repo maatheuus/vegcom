@@ -1,7 +1,20 @@
 import type { Recipe } from "@/entities/recipe";
+import type { Difficulty } from "@/features/recipes/api/types";
+
+/** A published VegCom recipe that Broto found for the person. */
+export interface SiteRecipe {
+  slug: string;
+  title: string;
+  description: string;
+  image: string | null;
+  cookTime: string;
+  difficulty: Difficulty;
+}
 
 export interface Metadata {
   recipes: Recipe[];
+  /** Absent when no VegCom recipe was suggested, and on older replies. */
+  siteRecipes?: SiteRecipe[];
   error: null | string;
   chatId: number;
   messageContent: string;

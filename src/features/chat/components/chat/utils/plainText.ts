@@ -1,3 +1,4 @@
+import type { SiteRecipe } from "@/features/chat/api/types";
 import type { GeneratedRecipe } from "../embeds/RecipeEmbed";
 
 const capitalize = (text: string) =>
@@ -94,25 +95,43 @@ export function recipeToPlainText(recipe: GeneratedRecipe) {
   return sections.filter(Boolean).join("\n\n");
 }
 
+/** "Receitas na VegCom:" with the page of each one. */
+function siteRecipesToPlainText(recipes: SiteRecipe[]) {
+  if (recipes.length === 0) return "";
+  return [
+    "Receitas na VegCom:",
+    ...recipes.map(
+      ({ title, slug }) =>
+        `- ${title}: ${window.location.origin}/recipes/${slug}`,
+    ),
+  ].join("\n");
+}
+
 /** Full answer: the text plus every recipe that came with it. */
 export function messageToPlainText(
   content: string,
   recipes: GeneratedRecipe[] = [],
+  siteRecipes: SiteRecipe[] = [],
 ) {
-  return [markdownToPlainText(content), ...recipes.map(recipeToPlainText)]
+  return [
+    markdownToPlainText(content),
+    siteRecipesToPlainText(siteRecipes),
+    ...recipes.map(recipeToPlainText),
+  ]
     .filter(Boolean)
     .join("\n\n");
 }
 
-// No URL in the text: share sheets take the URL separately and would repeat it.
+// No site URL in the text: share sheets take the URL separately and would repeat it.
 export function buildChatShareMessage(
   content: string,
   recipes: GeneratedRecipe[] = [],
+  siteRecipes: SiteRecipe[] = [],
 ) {
   const body =
     recipes.length > 0
       ? recipes.map(recipeToPlainText).join("\n\n")
-      : markdownToPlainText(content);
+      : messageToPlainText(content, [], siteRecipes);
 
   return `${body}\n\nFeito com o Broto, o assistente vegano da VegCom.`;
 }

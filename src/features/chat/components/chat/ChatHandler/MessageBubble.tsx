@@ -13,6 +13,7 @@ import {
 } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import RecipeEmbed, { type GeneratedRecipe } from "../embeds/RecipeEmbed";
+import SiteRecipeCard from "../embeds/SiteRecipeCard";
 import type { MessageGroup } from "../utils/groupMessages";
 import { buildChatShareMessage, messageToPlainText } from "../utils/plainText";
 import { BrotoAvatar, BrotoMobileLabel } from "./BrotoAvatar";
@@ -50,6 +51,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
   const currentMessage = group.versions[currentIndex];
   const generatedRecipes = currentMessage.metadata?.recipes as
     GeneratedRecipe[] | undefined;
+  const siteRecipes = currentMessage.metadata?.siteRecipes;
   const totalVersions = group.versions.length;
 
   const messageText =
@@ -58,7 +60,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
   const handleCopy = async () => {
     const text = isUser
       ? currentMessage.content
-      : messageToPlainText(messageText, generatedRecipes);
+      : messageToPlainText(messageText, generatedRecipes, siteRecipes);
 
     try {
       await navigator.clipboard.writeText(text);
@@ -81,7 +83,11 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
   };
 
   const handleShare = async () => {
-    const text = buildChatShareMessage(messageText, generatedRecipes);
+    const text = buildChatShareMessage(
+      messageText,
+      generatedRecipes,
+      siteRecipes,
+    );
     const title =
       generatedRecipes?.length === 1
         ? generatedRecipes[0].title
@@ -121,7 +127,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
           className={`relative rounded-2xl ${
             isUser
               ? "bg-green-500 px-4 py-3 text-green-50"
-              : "w-full text-green-900 md:bg-green-100 md:px-4 md:py-3"
+              : "w-full bg-green-100 px-4 py-3 text-green-900"
           }`}
         >
           {isUser ? (
@@ -140,6 +146,14 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                 currentMessage.content
               }
             />
+          )}
+
+          {siteRecipes && siteRecipes.length > 0 && !isUser && (
+            <div className="mt-4 flex w-full flex-col gap-2">
+              {siteRecipes.map((recipe) => (
+                <SiteRecipeCard key={recipe.slug} recipe={recipe} />
+              ))}
+            </div>
           )}
 
           {generatedRecipes && generatedRecipes.length > 0 && !isUser && (
