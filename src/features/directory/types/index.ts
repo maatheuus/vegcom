@@ -145,3 +145,11 @@ export interface CreateDirectoryEventPayload {
 }
 
 export type UpdateDirectoryEventPayload = Partial<CreateDirectoryEventPayload>;
+
+export interface SavedDirectory {
+  places: Place[];
+  events: DirectoryEvent[];
+}
+
+export type DirectoryItem =
+  { kind: "places"; item: Place } | { kind: "events"; item: DirectoryEvent };

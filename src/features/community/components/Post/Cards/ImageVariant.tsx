@@ -3,6 +3,7 @@ import Col from "@/shared/ui/Layout/Helpers/Col";
 import Text from "@/shared/ui/Text";
 import { prepareHtmlContent } from "@/shared/utils";
 import Image from "next/image";
+import PostBody from "./PostBody";
 import PostCardRoot from "./Root";
 
 import ImageCarouselModal from "@/shared/ui/ImageCarouselModal";
@@ -136,29 +137,31 @@ export default function PostCardImage({ data }: Props) {
             as="h2"
             type={Text.Type.BodyTwo}
             weight={Text.Weight.Medium}
-            className="font-lora font-semibold break-all"
+            className="font-lora font-semibold [overflow-wrap:anywhere]"
           >
             {data.postTitle}
           </Text>
 
-          {contentHTML ? (
-            <div
-              className="font-maitree mt-2 text-base break-all text-green-500 [&>p]:text-justify [&>p]:hyphens-auto"
-              lang="pt-BR"
-              dangerouslySetInnerHTML={{
-                __html: prepareHtmlContent(contentHTML),
-              }}
-            />
-          ) : (
-            <Text
-              as="p"
-              type={Text.Type.BodyFour}
-              weight={Text.Weight.Normal}
-              className="font-maitree mt-2 text-justify text-base break-all hyphens-auto whitespace-pre-wrap"
-            >
-              {content}
-            </Text>
-          )}
+          <PostBody>
+            {contentHTML ? (
+              <div
+                className="font-maitree mt-2 text-base [overflow-wrap:anywhere] text-green-500 [&>p]:text-justify [&>p]:hyphens-auto"
+                lang="pt-BR"
+                dangerouslySetInnerHTML={{
+                  __html: prepareHtmlContent(contentHTML),
+                }}
+              />
+            ) : (
+              <Text
+                as="p"
+                type={Text.Type.BodyFour}
+                weight={Text.Weight.Normal}
+                className="font-maitree mt-2 text-justify text-base [overflow-wrap:anywhere] hyphens-auto whitespace-pre-wrap"
+              >
+                {content}
+              </Text>
+            )}
+          </PostBody>
 
           <ImageGrid images={images} onOpen={openImage} />
         </Col>

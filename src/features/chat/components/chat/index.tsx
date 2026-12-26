@@ -254,10 +254,10 @@ export default function ChatWindow({
                     <BrotoAvatar />
                     <div className="w-full md:max-w-[85%]">
                       <BrotoMobileLabel />
-                      <div className="w-full rounded-2xl text-green-900 md:w-fit md:bg-green-100 md:px-4 md:py-3">
+                      <div className="w-full rounded-2xl bg-green-100 px-4 py-3 text-green-900 md:w-fit">
                         <MarkdownRenderer content={streamingContent} />
                       </div>
-                      <LoadingDots className="px-0 md:px-4" />
+                      <LoadingDots />
                     </div>
                   </div>
                 ) : (

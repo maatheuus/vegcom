@@ -68,7 +68,7 @@ export default function MarkdownRenderer({
         remarkPlugins={[remarkGfm]}
         components={{
           p: ({ children }) => (
-            <p className="font-maitree text-xs leading-relaxed text-inherit [&+p]:mt-1">
+            <p className="font-maitree text-sm leading-relaxed text-inherit [&+p]:mt-1">
               {children}
             </p>
           ),
@@ -82,12 +82,12 @@ export default function MarkdownRenderer({
             </h1>
           ),
           h2: ({ children }) => (
-            <h2 className="font-lora mt-2 mb-1 text-xs font-semibold text-inherit first:mt-0">
+            <h2 className="font-lora mt-2 mb-1 text-sm font-semibold text-inherit first:mt-0">
               {children}
             </h2>
           ),
           h3: ({ children }) => (
-            <h3 className="font-lora mt-1.5 mb-1 text-xs font-semibold text-inherit first:mt-0">
+            <h3 className="font-lora mt-1.5 mb-1 text-sm font-semibold text-inherit first:mt-0">
               {children}
             </h3>
           ),
@@ -98,7 +98,7 @@ export default function MarkdownRenderer({
             <ol className="my-1 list-decimal space-y-0.5 pl-4">{children}</ol>
           ),
           li: ({ children }) => (
-            <li className="font-maitree text-xs leading-relaxed text-inherit">
+            <li className="font-maitree text-sm leading-relaxed text-inherit">
               {children}
             </li>
           ),

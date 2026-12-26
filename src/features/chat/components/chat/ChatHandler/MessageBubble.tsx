@@ -13,6 +13,9 @@ import {
 } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import RecipeEmbed, { type GeneratedRecipe } from "../embeds/RecipeEmbed";
+import SiteEventCard from "../embeds/SiteEventCard";
+import SitePlaceCard from "../embeds/SitePlaceCard";
+import SiteRecipeCard from "../embeds/SiteRecipeCard";
 import type { MessageGroup } from "../utils/groupMessages";
 import { buildChatShareMessage, messageToPlainText } from "../utils/plainText";
 import { BrotoAvatar, BrotoMobileLabel } from "./BrotoAvatar";
@@ -50,6 +53,10 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
   const currentMessage = group.versions[currentIndex];
   const generatedRecipes = currentMessage.metadata?.recipes as
     GeneratedRecipe[] | undefined;
+  const siteRecipes = currentMessage.metadata?.siteRecipes;
+  const sitePlaces = currentMessage.metadata?.sitePlaces;
+  const siteEvents = currentMessage.metadata?.siteEvents;
+  const siteResults = { siteRecipes, sitePlaces, siteEvents };
   const totalVersions = group.versions.length;
 
   const messageText =
@@ -58,7 +65,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
   const handleCopy = async () => {
     const text = isUser
       ? currentMessage.content
-      : messageToPlainText(messageText, generatedRecipes);
+      : messageToPlainText(messageText, generatedRecipes, siteResults);
 
     try {
       await navigator.clipboard.writeText(text);
@@ -81,7 +88,11 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
   };
 
   const handleShare = async () => {
-    const text = buildChatShareMessage(messageText, generatedRecipes);
+    const text = buildChatShareMessage(
+      messageText,
+      generatedRecipes,
+      siteResults,
+    );
     const title =
       generatedRecipes?.length === 1
         ? generatedRecipes[0].title
@@ -121,7 +132,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
           className={`relative rounded-2xl ${
             isUser
               ? "bg-green-500 px-4 py-3 text-green-50"
-              : "w-full text-green-900 md:bg-green-100 md:px-4 md:py-3"
+              : "w-full bg-green-100 px-4 py-3 text-green-900"
           }`}
         >
           {isUser ? (
@@ -140,6 +151,30 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                 currentMessage.content
               }
             />
+          )}
+
+          {siteRecipes && siteRecipes.length > 0 && !isUser && (
+            <div className="mt-4 flex w-full flex-col gap-2">
+              {siteRecipes.map((recipe) => (
+                <SiteRecipeCard key={recipe.slug} recipe={recipe} />
+              ))}
+            </div>
+          )}
+
+          {sitePlaces && sitePlaces.length > 0 && !isUser && (
+            <div className="mt-4 flex w-full flex-col gap-2">
+              {sitePlaces.map((place) => (
+                <SitePlaceCard key={place.id} place={place} />
+              ))}
+            </div>
+          )}
+
+          {siteEvents && siteEvents.length > 0 && !isUser && (
+            <div className="mt-4 flex w-full flex-col gap-2">
+              {siteEvents.map((event) => (
+                <SiteEventCard key={event.id} event={event} />
+              ))}
+            </div>
           )}
 
           {generatedRecipes && generatedRecipes.length > 0 && !isUser && (

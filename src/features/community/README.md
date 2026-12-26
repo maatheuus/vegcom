@@ -24,20 +24,23 @@ community/
 ├── components/
 │   ├── Background/                 # Decorative background element
 │   ├── CommunityLayout/
-│   │   ├── index.tsx               # Main layout: left sidebar + feed + right sidebar
+│   │   ├── index.tsx               # Main layout: feed + right sidebar
 │   │   ├── CommunitySelectedTab.tsx # Tab switcher for the feed view
 │   │   └── CommunityRightSidebar/
 │   │       ├── index.tsx           # Right sidebar wrapper
 │   │       ├── RecipeSuggestions.tsx # Suggested recipes card
 │   │       └── ChatWidget.tsx      # Quick-access AI chat shortcut
 │   ├── Menu/
-│   │   ├── index.tsx               # Menu root (picks Desktop or Mobile)
-│   │   ├── DesktopMenu.tsx         # Left sidebar navigation for desktop
-│   │   ├── MobileMenu.tsx          # Bottom navigation bar for mobile
-│   │   ├── MobileMenuDrawer.tsx    # Slide-out drawer for mobile nav
-│   │   ├── NotificationPopup.tsx   # Notification bell + dropdown
-│   │   ├── menuConfig.ts           # Nav item definitions
-│   │   └── shared.ts               # Shared menu types/helpers
+│   │   ├── index.tsx              # Menu root (header + bottom bar)
+│   │   ├── DesktopMenu.tsx        # Top navigation from 768px up
+│   │   ├── BottomNav.tsx          # Bottom navigation bar for phones
+│   │   ├── CreateMenu.tsx         # "+" menu (post, recipe, place, event)
+│   │   ├── AvatarMenu.tsx         # Account menu behind the avatar
+│   │   ├── NotificationPopup.tsx  # Notification bell + dropdown
+│   │   ├── menuConfig.ts          # Nav item definitions
+│   │   ├── useMainNav.ts          # Nav items with active state
+│   │   ├── useQuickLogin.tsx      # Opens login in place when logged out
+│   │   └── useKeyboardOpenFlag.ts # Hides the bar while the keyboard is open
 │   ├── Post/
 │   │   ├── Cards/
 │   │   │   ├── index.tsx           # Renders the correct card variant
@@ -63,9 +66,7 @@ community/
 │   │           ├── ImageComponent.tsx  # Custom image node renderer
 │   │           └── ImageContainer.tsx  # Image upload container
 │   ├── Sidebar/
-│   │   ├── index.tsx               # Collapsible left sidebar wrapper
-│   │   ├── SubComponents.tsx       # Sidebar inner sections
-│   │   └── ToggleButton.tsx        # Open/close toggle
+│   │   └── SubComponents.tsx       # Shared divider
 │   ├── StarRating/index.tsx        # Star rating widget
 │   ├── Tabs/
 │   │   ├── index.tsx               # Tab root (All, Resources, Announcements)

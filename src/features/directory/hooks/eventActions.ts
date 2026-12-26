@@ -1,5 +1,5 @@
 import { toast } from "@/shared/hooks/use-toast";
-import type { DirectoryEvent } from "../types";
+import type { DirectoryEvent, Place } from "../types";
 
 function formatCalendarDate(date: Date) {
   return date.toISOString().slice(0, 10).replaceAll("-", "");
@@ -68,12 +68,24 @@ export async function shareEvent(event: DirectoryEvent) {
   ];
   const moreInfo = event.link ? `\n\nMais informações: ${event.link}` : "";
   const text = `Confira este evento na VegCom!\n\n${details.join("\n")}${moreInfo}`;
-  // Opens this event in the agenda.
-  const url = `${window.location.origin}/explore?event=${event.id}`;
+
+  await shareLink(event.title, text, `/explore/events/${event.id}`);
+}
+
+/** Compartilha a página do local. */
+export async function sharePlace(place: Place) {
+  const { address } = place.details;
+  const text = `Confira este lugar na VegCom!\n\n${place.name}${address ? `\nEndereço: ${address}` : ""}`;
+
+  await shareLink(place.name, text, `/explore/places/${place.id}`);
+}
+
+async function shareLink(title: string, text: string, path: string) {
+  const url = `${window.location.origin}${path}`;
 
   try {
     if (navigator.share) {
-      await navigator.share({ title: event.title, text, url });
+      await navigator.share({ title, text, url });
       return;
     }
     await navigator.clipboard.writeText(`${text}\n\n${url}`);

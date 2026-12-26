@@ -1,7 +1,6 @@
 "use client";
 
 import { useGetUser } from "@/features/auth/api/queries/getAuthApiClient";
-import { useCommunitySidebar } from "@/shared/hooks/useCommunitySidebar";
 import Button from "@/shared/ui/Button";
 import Col from "@/shared/ui/Layout/Helpers/Col";
 import Row from "@/shared/ui/Layout/Helpers/Row";
@@ -13,7 +12,6 @@ import {
 } from "@phosphor-icons/react";
 import { useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import dynamic from "next/dynamic";
 import {
   Suspense,
   useCallback,
@@ -21,31 +19,21 @@ import {
   useRef,
   useState,
   type HtmlHTMLAttributes,
+  type ReactNode,
 } from "react";
 import type { CommunityPostType } from "../../types";
+import CreatePost from "../Post/Composer/CreatePost";
 import PostList from "../Post/List";
-import CommunitySidebar from "../Sidebar";
-import ToggleButton from "../Sidebar/ToggleButton";
 import type { Tab } from "../Tabs";
 import Announcements from "../Tabs/Announcements";
 import Resources from "../Tabs/Resources";
 import TabsClient from "../Tabs/TabsClient";
 import CommunityRightSidebar from "./CommunityRightSidebar";
 import CommunitySelectedTab from "./CommunitySelectedTab";
-import PostComposerSkeleton from "./PostComposerSkeleton";
-
-const PostComposer = dynamic(() => import("../Post/Composer"), {
-  ssr: false,
-  loading: () => <PostComposerSkeleton />,
-});
-
-const MobilePostComposer = dynamic(
-  () => import("../Post/Composer/MobileComposer"),
-  { ssr: false, loading: () => null },
-);
 
 interface Props extends HtmlHTMLAttributes<HTMLDivElement> {
   className?: string;
+  highlights?: ReactNode;
 }
 
 export const tabs: Tab[] = [
@@ -69,7 +57,11 @@ export const tabs: Tab[] = [
   },
 ];
 
-export default function CommunityLayout({ className, ...props }: Props) {
+export default function CommunityLayout({
+  className,
+  highlights,
+  ...props
+}: Props) {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [selectedTab, setSelectedTab] = useState<CommunityPostType>("POST");
@@ -78,7 +70,6 @@ export default function CommunityLayout({ className, ...props }: Props) {
   const isAuthenticated = !!data?.id;
   const queryClient = useQueryClient();
   const queryKey = ["community-posts", selectedTab];
-  const { isOpen: sidebarOpen, toggle: toggleSidebar } = useCommunitySidebar();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -113,61 +104,36 @@ export default function CommunityLayout({ className, ...props }: Props) {
   return (
     <Row
       className={clsx(
-        "relative h-full min-h-0 w-full items-start lg:gap-x-8",
+        "relative h-full min-h-0 w-full items-start lg:justify-center lg:gap-x-8",
         className,
       )}
       {...props}
     >
-      <div className="relative hidden h-full lg:flex">
-        <CommunitySidebar
-          selectedTab={selectedTab}
-          onTabChange={setSelectedTab}
-          sidebarOpen={sidebarOpen}
-        />
-        <ToggleButton sidebarOpen={sidebarOpen} toggleSidebar={toggleSidebar} />
-      </div>
-
       {/* ── Center Content ── */}
-      <Col
-        className={clsx(
-          "h-full min-h-0 min-w-0 flex-1 rounded-lg bg-green-50 md:overflow-hidden",
-          !sidebarOpen && "lg:ml-8",
-        )}
-      >
-        <PostComposer
-          disabled={!isAuthenticated}
-          className={clsx(
-            "z-40 hidden shrink-0 rounded-[20px] border border-green-500 bg-green-50 md:block",
-            !isAuthenticated && "cursor-not-allowed",
-          )}
-        />
+      <Col className="h-full min-h-0 min-w-0 flex-1 rounded-lg bg-green-50 md:overflow-hidden lg:max-w-[760px]">
+        <Suspense fallback={null}>
+          <TabsClient
+            tabs={tabs}
+            selectedTab={selectedTab}
+            setSelectedTab={setSelectedTab}
+          />
+        </Suspense>
 
-        {isAuthenticated && <MobilePostComposer />}
+        <CreatePost />
 
-        <Col className="min-h-0 flex-1">
-          <Suspense fallback={null}>
-            <div className="contents lg:hidden">
-              <TabsClient
-                tabs={tabs}
-                selectedTab={selectedTab}
-                setSelectedTab={setSelectedTab}
-              />
-            </div>
-          </Suspense>
-
-          <div
-            ref={scrollContainerRef}
-            className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-2"
-          >
-            <div className="transition-opacity duration-200">
-              <CommunitySelectedTab
-                selectedTab={selectedTab}
-                tabs={tabs}
-                scrollContainerRef={scrollContainerRef}
-              />
-            </div>
+        <div
+          ref={scrollContainerRef}
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-2"
+        >
+          {selectedTab === "POST" && highlights}
+          <div className="transition-opacity duration-200">
+            <CommunitySelectedTab
+              selectedTab={selectedTab}
+              tabs={tabs}
+              scrollContainerRef={scrollContainerRef}
+            />
           </div>
-        </Col>
+        </div>
       </Col>
 
       <CommunityRightSidebar />
@@ -178,7 +144,7 @@ export default function CommunityLayout({ className, ...props }: Props) {
         icon={<ArrowUpIcon size={24} weight="bold" />}
         className={clsx(
           "fixed bottom-6 z-50 h-14 w-14 rounded-full shadow-xl transition-all duration-300",
-          "left-6 md:right-16 md:left-auto",
+          "left-6 max-md:bottom-[calc(var(--bottom-nav-height)+1rem)] md:right-16 md:left-auto",
           showScrollTop
             ? "translate-y-0 opacity-100"
             : "pointer-events-none translate-y-10 opacity-0",

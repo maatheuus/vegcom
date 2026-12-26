@@ -1,7 +1,7 @@
 import { recipeApi } from "@/features/recipes";
 import Col from "@/shared/ui/Layout/Helpers/Col";
-import Text from "@/shared/ui/Text";
 import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 import ChatWidget from "./ChatWidget";
 import RecipeSuggestions from "./RecipeSuggestions";
 
@@ -13,23 +13,21 @@ export default function CommunityRightSidebar() {
   });
 
   return (
-    <aside className="sticky top-20 hidden h-full w-full max-w-[260px] shrink-0 self-start overflow-hidden border-l border-green-200/50 bg-green-50 lg:block">
-      <Col className="h-full gap-y-4 overflow-y-auto py-2 pl-5">
+    <aside className="sticky top-20 hidden h-full w-full max-w-[260px] shrink-0 self-start overflow-hidden bg-green-50 lg:block xl:max-w-[320px]">
+      <Col className="h-full gap-y-4 overflow-y-auto py-2">
         <ChatWidget />
         <RecipeSuggestions data={data} isLoading={isLoading} />
-        <div className="mt-auto border-t border-green-200/30 pt-3">
-          <Text
-            type={Text.Type.BodyFive}
-            className="font-maitree text-[10px] text-green-800/50"
+        <div className="font-maitree px-1 text-xs leading-relaxed text-green-600">
+          <Link
+            href="/privacy"
+            className="underline underline-offset-2 transition-colors hover:text-green-500"
           >
-            © {new Date().getFullYear()} VegCom. Todos os direitos reservados.
-          </Text>
-          <Text
-            type={Text.Type.BodyFive}
-            className="font-maitree text-[10px] text-green-800/40"
-          >
-            Dedicado ao meu grande amigo, obrigado por tudo Rafa!
-          </Text>
+            Privacidade
+          </Link>
+          <p>
+            © {new Date().getFullYear()} VegCom. Dedicado ao meu grande amigo,
+            obrigado por tudo Rafa!
+          </p>
         </div>
       </Col>
     </aside>
