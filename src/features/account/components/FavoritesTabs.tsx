@@ -1,6 +1,7 @@
 "use client";
 
 import RecipeActions from "@/features/account/components/(recipes)/RecipeActions";
+import { SavedPostsList } from "@/features/community/components/Post/List/SavedPostsList";
 import { SavedDirectoryList } from "@/features/directory/components/SavedDirectoryList";
 import { cn } from "@/shared/lib/utils";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -9,6 +10,7 @@ const TABS = [
   { key: "recipes", label: "Receitas" },
   { key: "places", label: "Lugares" },
   { key: "events", label: "Eventos" },
+  { key: "posts", label: "Posts" },
 ] as const;
 
 export default function FavoritesTabs() {
@@ -31,7 +33,7 @@ export default function FavoritesTabs() {
             aria-selected={activeTab === key}
             onClick={() => router.replace(`?tab=${key}`, { scroll: false })}
             className={cn(
-              "min-h-10 flex-1 cursor-pointer rounded-full px-5 text-sm font-bold transition-[background-color,color] duration-150 focus-visible:ring-2 focus-visible:ring-green-200 focus-visible:outline-none",
+              "min-h-10 flex-1 cursor-pointer rounded-full px-2 text-sm font-bold transition-[background-color,color] duration-150 focus-visible:ring-2 focus-visible:ring-green-200 focus-visible:outline-none max-[359px]:px-1 max-[359px]:text-xs sm:px-5",
               activeTab === key
                 ? "bg-green-500 text-white shadow-sm"
                 : "text-green-200 hover:text-green-500",
@@ -44,6 +46,8 @@ export default function FavoritesTabs() {
 
       {activeTab === "recipes" ? (
         <RecipeActions isFavorites />
+      ) : activeTab === "posts" ? (
+        <SavedPostsList />
       ) : (
         <SavedDirectoryList kind={activeTab} />
       )}

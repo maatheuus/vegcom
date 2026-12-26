@@ -105,6 +105,17 @@
   --color-black-100: #110B11;
 }
 
+/* Room the phone tab bar takes at the bottom, home indicator included. */
+:root {
+  --bottom-nav-height: 0px;
+}
+
+@media (max-width: 47.99rem) {
+  :root:not([data-keyboard-open]) {
+    --bottom-nav-height: calc(4rem + env(safe-area-inset-bottom));
+  }
+}
+
 .animate-fade-icon svg {
   @apply duration-500 transition-all translate-x-[0%];
 }

@@ -2,6 +2,7 @@ import type { PostCardDataProps } from "@/shared/types";
 import Col from "@/shared/ui/Layout/Helpers/Col";
 import Text from "@/shared/ui/Text";
 import { prepareHtmlContent } from "@/shared/utils";
+import PostBody from "./PostBody";
 import PostCardRoot from "./Root";
 
 interface Props {
@@ -9,10 +10,6 @@ interface Props {
 }
 
 export default function PostCardDefault({ data }: Props) {
-  const hasImages = data.postContent.postResources?.images?.length > 0;
-
-  if (hasImages) return null;
-
   const content = data.postContent.postResources?.content;
   const contentHTML = data.postContent.postResources?.contentHTML;
 
@@ -23,29 +20,31 @@ export default function PostCardDefault({ data }: Props) {
           as="h2"
           type={Text.Type.BodyTwo}
           weight={Text.Weight.Medium}
-          className="font-lora font-semibold break-all italic"
+          className="font-lora font-semibold [overflow-wrap:anywhere] italic"
         >
           {data.postTitle}
         </Text>
 
-        {contentHTML ? (
-          <div
-            className="[&>p]:font-maitree mt-2 [&>p]:text-justify [&>p]:text-base [&>p]:break-all [&>p]:hyphens-auto [&>p]:whitespace-pre-wrap"
-            lang="pt-BR"
-            dangerouslySetInnerHTML={{
-              __html: prepareHtmlContent(contentHTML),
-            }}
-          />
-        ) : (
-          <Text
-            as="p"
-            type={Text.Type.BodyFour}
-            weight={Text.Weight.Normal}
-            className="font-maitree mt-2 text-justify text-base break-all hyphens-auto whitespace-pre-wrap"
-          >
-            {content}
-          </Text>
-        )}
+        <PostBody>
+          {contentHTML ? (
+            <div
+              className="[&>p]:font-maitree mt-2 [overflow-wrap:anywhere] [&>p]:text-justify [&>p]:text-base [&>p]:hyphens-auto [&>p]:whitespace-pre-wrap"
+              lang="pt-BR"
+              dangerouslySetInnerHTML={{
+                __html: prepareHtmlContent(contentHTML),
+              }}
+            />
+          ) : (
+            <Text
+              as="p"
+              type={Text.Type.BodyFour}
+              weight={Text.Weight.Normal}
+              className="font-maitree mt-2 text-justify text-base [overflow-wrap:anywhere] hyphens-auto whitespace-pre-wrap"
+            >
+              {content}
+            </Text>
+          )}
+        </PostBody>
       </Col>
     </PostCardRoot>
   );

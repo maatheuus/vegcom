@@ -3,12 +3,16 @@ import {
   type PaginatedPosts,
 } from "@/features/community/api/communityApi";
 import CommunityLayout from "@/features/community/components/CommunityLayout";
+import HomeHighlights, {
+  HomeHighlightsSkeleton,
+} from "@/features/community/components/HomeHighlights";
 import { LIMIT } from "@/features/community/hooks/useFetchPosts";
 import GtagPageViewConversion from "@/shared/components/GtagPageViewConversion";
 import OnboardingTour from "@/shared/components/ui/OnboardingTour";
 import Layout from "@/shared/ui/Layout/";
 import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query";
 import { Metadata } from "next";
+import { Suspense } from "react";
 
 export const metadata: Metadata = {
   title: "Comunidade Vegana — Posts, Dicas e Conexões Plant-Based",
@@ -73,7 +77,14 @@ export default async function Home() {
       />
       <section className="col-start-1 col-end-16 h-full min-h-0">
         <HydrationBoundary state={dehydrate(queryClient)}>
-          <CommunityLayout className="h-full min-h-0" />
+          <CommunityLayout
+            className="h-full min-h-0"
+            highlights={
+              <Suspense fallback={<HomeHighlightsSkeleton />}>
+                <HomeHighlights />
+              </Suspense>
+            }
+          />
         </HydrationBoundary>
       </section>
     </Layout.Default>

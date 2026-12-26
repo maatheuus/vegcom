@@ -46,7 +46,7 @@ export function Default({
   return (
     <Col
       className={clsx(
-        "w-full bg-green-50",
+        "w-full bg-green-50 pb-[var(--bottom-nav-height)]",
         noFooter ? "h-dvh overflow-hidden" : "min-h-dvh",
       )}
     >

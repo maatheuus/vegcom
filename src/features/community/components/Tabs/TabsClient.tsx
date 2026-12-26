@@ -31,11 +31,7 @@ export default function TabsClient({
       return { ...tab, showNotification: hasUnreadAnnouncement };
     }
     if (tab.key === "RESOURCE") {
-      return {
-        ...tab,
-        showNotification: hasUnreadResource,
-        notificationVariant: "color" as const,
-      };
+      return { ...tab, showNotification: hasUnreadResource };
     }
     return tab;
   });
@@ -46,7 +42,7 @@ export default function TabsClient({
       selectedTab={selectedTab}
       setSelectedTab={handleTabChange as (tab: string) => void}
       isTransitioning={false}
-      className="sticky top-[4.5rem] z-20 bg-green-50 pt-5"
+      className="sticky top-[4.5rem] z-20 -mt-4 bg-green-50 pt-5 md:static md:mt-0 md:pt-2"
     />
   );
 }

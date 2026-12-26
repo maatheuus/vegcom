@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import { MotionConfig } from "framer-motion";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useGeolocation } from "../../hooks/useGeolocation";
 import { useUrlParams } from "../../hooks/useUrlParams";
 import type { DirectoryEvent, Tab } from "../../types";
@@ -19,6 +19,7 @@ export function DirectoryPage() {
   const [isMapExpanded, setIsMapExpanded] = useState(false);
   const [showEventsRequest, setShowEventsRequest] = useState(0);
   const [addPlaceRequest, setAddPlaceRequest] = useState(0);
+  const [addEventRequest, setAddEventRequest] = useState(0);
   const [focusEventRequest, setFocusEventRequest] = useState<{
     event: DirectoryEvent;
     request: number;
@@ -61,6 +62,16 @@ export function DirectoryPage() {
     setParams({ tab: tab === "map" ? "map" : null, ...otherParams });
   };
 
+  // Atalhos "Local" e "Evento" do botão de criar do menu.
+  const addParam = searchParams.get("add");
+  useEffect(() => {
+    if (addParam !== "place" && addParam !== "event") return;
+    if (addParam === "place") setAddPlaceRequest((count) => count + 1);
+    else setAddEventRequest((count) => count + 1);
+    handleTabChange("map", { add: null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [addParam]);
+
   return (
     <MotionConfig reducedMotion="user">
       <DirectoryLayout
@@ -78,6 +89,7 @@ export function DirectoryPage() {
               showEventsRequest={showEventsRequest}
               focusEventRequest={focusEventRequest}
               addPlaceRequest={addPlaceRequest}
+              addEventRequest={addEventRequest}
             />
           </div>
         )}

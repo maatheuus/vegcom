@@ -1,7 +1,7 @@
 export default function PostComposerSkeleton() {
   return (
     <div className="z-40 hidden shrink-0 animate-pulse rounded-[20px] border border-green-500 bg-green-50 md:block">
-      <div className="px-4 pt-4 pb-2">
+      <div className="min-h-47 px-4 pt-4 pb-2">
         <div className="mb-3 h-6 w-2/5 rounded-md bg-green-200/60" />
 
         <div className="space-y-2">

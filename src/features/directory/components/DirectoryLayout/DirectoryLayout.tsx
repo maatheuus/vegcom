@@ -1,5 +1,6 @@
 "use client";
 
+import BottomNav from "@/features/community/components/Menu/BottomNav";
 import styles from "../../directory.module.css";
 import type { Tab } from "../../types";
 import { DesktopTopBar } from "./DesktopTopBar";
@@ -22,7 +23,7 @@ export function DirectoryLayout({
   // Responsivo por CSS (breakpoint md = 768px), não por JS: evita o flash de
   // hidratação em que o layout mobile piscava no desktop ao recarregar.
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-green-50">
+    <div className="flex h-dvh flex-col overflow-hidden bg-green-50 pb-[var(--bottom-nav-height)]">
       <div className="md:hidden">
         <MobileHeader activeTab={activeTab} onTabChange={onTabChange} />
       </div>
@@ -45,6 +46,7 @@ export function DirectoryLayout({
         )}
         {children}
       </main>
+      <BottomNav />
     </div>
   );
 }

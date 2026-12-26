@@ -21,9 +21,10 @@ Avatar.displayName = AvatarPrimitive.Root.displayName;
 const AvatarImage = React.forwardRef<
   React.ElementRef<typeof AvatarPrimitive.Image>,
   React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Image>
->(({ className, ...props }, ref) => (
+>(({ className, src, ...props }, ref) => (
   <AvatarPrimitive.Image
     ref={ref}
+    src={src || undefined}
     className={cn("aspect-square h-full w-full object-cover", className)}
     {...props}
   />
@@ -37,7 +38,7 @@ const AvatarFallback = React.forwardRef<
   <AvatarPrimitive.Fallback
     ref={ref}
     className={cn(
-      "bg-mute font-lora flex h-full w-full items-center justify-center rounded-full text-base md:text-lg text-green-50",
+      "bg-mute font-lora flex h-full w-full items-center justify-center rounded-full text-base text-green-50 md:text-lg",
       className,
     )}
     {...props}

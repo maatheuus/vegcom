@@ -7,31 +7,8 @@ import { useEffect } from "react";
 
 const TOUR_KEY = "vegcom_onboarding_done";
 
-function isVisible(element: HTMLElement | null) {
-  if (!element) return false;
-
-  const { width, height } = element.getBoundingClientRect();
-  return (
-    width > 0 &&
-    height > 0 &&
-    window.getComputedStyle(element).display !== "none"
-  );
-}
-
 function isMobile() {
-  const trigger = document.getElementById("mobile-menu-trigger");
-  return isVisible(trigger);
-}
-
-async function openMobileMenuIfNeeded() {
-  const trigger = document.getElementById("mobile-menu-trigger");
-  if (!trigger) return;
-
-  const alreadyOpen = !!document.getElementById("mobile-nav-link-recipes");
-  if (alreadyOpen) return;
-
-  trigger.click();
-  await new Promise((resolve) => setTimeout(resolve, 350));
+  return window.matchMedia("(max-width: 767px)").matches;
 }
 
 export default function OnboardingTour() {
@@ -39,8 +16,6 @@ export default function OnboardingTour() {
     const hasSeenTour = localStorage.getItem(TOUR_KEY);
 
     if (hasSeenTour) return;
-
-    const mobile = isMobile();
 
     const driverObj = driver({
       showProgress: true,
@@ -51,19 +26,10 @@ export default function OnboardingTour() {
       prevBtnText: "Anterior",
       doneBtnText: "Começar!",
       progressText: "{{current}} de {{total}}",
-      steps: mobile ? mobileSteps : desktopSteps,
+      steps: isMobile() ? mobileSteps : desktopSteps,
       onDestroyStarted: () => {
         localStorage.setItem(TOUR_KEY, "true");
         driverObj.destroy();
-      },
-      onNextClick: async (_el, _step, { driver: d }) => {
-        const currentIndex = d.getActiveIndex() ?? -1;
-
-        if (mobile && currentIndex === 3) {
-          await openMobileMenuIfNeeded();
-        }
-
-        d.moveNext();
       },
     });
 
@@ -86,70 +52,53 @@ const mobileSteps = [
     },
   },
   {
-    element: "#community-map-tab",
+    element: "#bottom-nav-explore",
     popover: {
       title: "Novo: mapa vegano 🗺️",
       description:
-        "Encontre lugares e eventos para viver o veganismo pelo Brasil. Toque no ícone do mapa quando quiser explorar.",
-      side: "bottom" as const,
+        "Encontre lugares e eventos para viver o veganismo pelo Brasil. Toque em Explorar quando quiser.",
+      side: "top" as const,
       align: "center" as const,
     },
   },
   {
+    element: "#bottom-nav-create",
     popover: {
-      title: "Faça uma publicação ✍️",
+      title: "Crie e compartilhe ✍️",
       description:
-        "Compartilhe posts com a comunidade! Depois de fazer login, toque no botão verde (+) no canto inferior direito para criar sua primeira publicação.",
-    },
-  },
-  {
-    element: "#mobile-menu-trigger",
-    popover: {
-      title: "Menu de navegação",
-      description:
-        "Toque aqui para abrir o menu e acessar todas as áreas da VegCom. Clique em Próximo para continuar.",
-      side: "bottom" as const,
+        "Toque no botão verde (+) para fazer um post, publicar uma receita ou adicionar um local ou evento ao mapa.",
+      side: "top" as const,
       align: "end" as const,
     },
   },
   {
-    element: "#mobile-nav-link-recipes",
+    element: "#bottom-nav-recipes",
     popover: {
       title: "Receitas 🍽️",
       description:
         "Explore receitas veganas e vegetarianas compartilhadas pela comunidade. Encontre opções por ingrediente, categoria ou tempo de preparo.",
-      side: "bottom" as const,
+      side: "top" as const,
       align: "start" as const,
     },
   },
   {
-    element: "#mobile-nav-link-newrecipe",
-    popover: {
-      title: "Nova receita 👨‍🍳",
-      description:
-        "Tem uma receita especial? Compartilhe com a comunidade adicionando ingredientes, modo de preparo e fotos.",
-      side: "bottom" as const,
-      align: "start" as const,
-    },
-  },
-  {
-    element: "#mobile-nav-link-chat",
+    element: "#bottom-nav-chat",
     popover: {
       title: "IA vegana e vegetariana 🤖",
       description:
         "Receba ajuda de uma IA focada em veganismo e vegetarianismo. Tire dúvidas, peça sugestões de receitas e tenha respostas mais alinhadas com a sua alimentação, sem precisar se esforçar muito.",
-      side: "bottom" as const,
-      align: "start" as const,
+      side: "top" as const,
+      align: "center" as const,
     },
   },
   {
-    element: "#mobile-nav-link-curiosities",
+    element: "#nav-avatar",
     popover: {
-      title: "Curiosidades 💡",
+      title: "Sua conta e curiosidades 💡",
       description:
-        "Descubra conteúdos sobre veganismo, vegetarianismo, sustentabilidade e alimentação consciente.",
+        "Aqui ficam sua conta, sua assinatura e as Curiosidades sobre veganismo, sustentabilidade e alimentação consciente.",
       side: "bottom" as const,
-      align: "start" as const,
+      align: "end" as const,
     },
   },
 ];
@@ -163,12 +112,12 @@ const desktopSteps = [
     },
   },
   {
-    element: "#community-nav-link-explore",
+    element: "#nav-link-explore",
     popover: {
       title: "Novo: mapa vegano 🗺️",
       description:
         "Encontre lugares e eventos para viver o veganismo pelo Brasil. Clique aqui para começar a explorar.",
-      side: "right" as const,
+      side: "bottom" as const,
       align: "center" as const,
     },
   },
@@ -193,11 +142,11 @@ const desktopSteps = [
     },
   },
   {
-    element: "#nav-link-newrecipe",
+    element: "#nav-create",
     popover: {
-      title: "Nova receita 👨‍🍳",
+      title: "Crie e compartilhe 👨‍🍳",
       description:
-        "Tem uma receita especial? Compartilhe com a comunidade adicionando ingredientes, modo de preparo e fotos.",
+        "Faça um post, publique uma receita ou adicione um local ou evento ao mapa.",
       side: "bottom" as const,
       align: "center" as const,
     },

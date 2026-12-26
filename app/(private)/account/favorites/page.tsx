@@ -12,7 +12,7 @@ export default function Page() {
     <AccountLayout>
       <Header
         title="Favoritos"
-        subTitle="Receitas, lugares e eventos que você salvou"
+        subTitle="Receitas, lugares, eventos e posts que você salvou"
         hideMobileActions
         actions={[
           {
