@@ -15,9 +15,13 @@ export default function PostList({ data = [] }: Props) {
 
   return (
     <Col className="space-y-4">
-      {data.map((card, index) => (
-        <PostCard.Default key={index} data={card} />
-      ))}
+      {data.map((card, index) =>
+        card.postContent.postResources?.images?.length > 0 ? (
+          <PostCard.Image key={index} data={card} />
+        ) : (
+          <PostCard.Default key={index} data={card} />
+        ),
+      )}
     </Col>
   );
 }

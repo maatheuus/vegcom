@@ -1,4 +1,5 @@
 import { InstagramLogoIcon } from "@phosphor-icons/react";
+import clsx from "clsx";
 import {
   Clock,
   DollarSign,
@@ -24,14 +25,26 @@ function CopyableValue({ value, label }: { value: string; label: string }) {
   );
 }
 
-export function PlaceInfoList({ details }: { details: PlaceDetails }) {
+export function PlaceInfoList({
+  details,
+  variant = "card",
+}: {
+  details: PlaceDetails;
+  variant?: "card" | "plain";
+}) {
   const { address, schedule, phone, instagram, priceRange, website } = details;
   const instagramProfile = instagram ? getInstagramProfile(instagram) : null;
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl bg-green-100/70 px-4 py-3">
+    <div
+      className={clsx(
+        "flex flex-col gap-3",
+        variant === "card" && "rounded-2xl bg-green-100/70 px-4 py-3",
+      )}
+    >
       {address && (
         <InfoRow
+          variant={variant}
           icon={<MapPin className={ICON_CLASS} aria-hidden />}
           label="Endereço"
           value={<CopyableValue value={address} label="endereço" />}
@@ -39,6 +52,7 @@ export function PlaceInfoList({ details }: { details: PlaceDetails }) {
       )}
       {schedule && (
         <InfoRow
+          variant={variant}
           icon={<Clock className={ICON_CLASS} aria-hidden />}
           label="Horários"
           value={schedule}
@@ -46,6 +60,7 @@ export function PlaceInfoList({ details }: { details: PlaceDetails }) {
       )}
       {phone && (
         <InfoRow
+          variant={variant}
           icon={<Phone className={ICON_CLASS} aria-hidden />}
           label="Telefone"
           value={<CopyableValue value={phone} label="telefone" />}
@@ -53,6 +68,7 @@ export function PlaceInfoList({ details }: { details: PlaceDetails }) {
       )}
       {instagramProfile && (
         <InfoRow
+          variant={variant}
           icon={<InstagramLogoIcon className={ICON_CLASS} aria-hidden />}
           label="Instagram"
           value={
@@ -70,6 +86,7 @@ export function PlaceInfoList({ details }: { details: PlaceDetails }) {
       )}
       {priceRange && (
         <InfoRow
+          variant={variant}
           icon={<DollarSign className={ICON_CLASS} aria-hidden />}
           label="Faixa de preço"
           value={`${"$".repeat(priceRange)} · ${PRICE_RANGE_LABELS[priceRange]}`}
@@ -77,6 +94,7 @@ export function PlaceInfoList({ details }: { details: PlaceDetails }) {
       )}
       {website && (
         <InfoRow
+          variant={variant}
           icon={<Globe className={ICON_CLASS} aria-hidden />}
           label="Site"
           value={website}

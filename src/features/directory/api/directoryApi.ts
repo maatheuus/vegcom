@@ -9,6 +9,7 @@ import type {
   Place,
   PlaceCategory,
   PlaceReportReceipt,
+  SavedDirectory,
   UpdateDirectoryEventPayload,
 } from "../types";
 
@@ -134,6 +135,25 @@ export const directoryApi = {
   deleteEvent: async (eventId: number): Promise<{ id: number }> => {
     const { data } = await api.delete<{ id: number }>(
       `/directory/events/${eventId}`,
+    );
+    return data;
+  },
+
+  getSaved: async (): Promise<SavedDirectory> => {
+    const { data } = await api.get<SavedDirectory>("/directory/saved");
+    return data;
+  },
+
+  toggleSavedPlace: async (placeId: number): Promise<{ saved: boolean }> => {
+    const { data } = await api.post<{ saved: boolean }>(
+      `/directory/places/${placeId}/save`,
+    );
+    return data;
+  },
+
+  toggleSavedEvent: async (eventId: number): Promise<{ saved: boolean }> => {
+    const { data } = await api.post<{ saved: boolean }>(
+      `/directory/events/${eventId}/save`,
     );
     return data;
   },

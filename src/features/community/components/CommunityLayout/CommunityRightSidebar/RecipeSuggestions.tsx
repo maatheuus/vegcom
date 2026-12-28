@@ -4,11 +4,7 @@ import type { GetRecipesResponse } from "@/features/recipes/api/types";
 import Col from "@/shared/ui/Layout/Helpers/Col";
 import Row from "@/shared/ui/Layout/Helpers/Row";
 import Text from "@/shared/ui/Text";
-import {
-  ArrowBendUpRightIcon,
-  ChefHatIcon,
-  ClockIcon,
-} from "@phosphor-icons/react";
+import { ArrowBendUpRightIcon } from "@phosphor-icons/react";
 import Image from "next/image";
 import Link from "next/link";
 import { memo } from "react";
@@ -20,16 +16,15 @@ interface RecipeSuggestionsProps {
 const RecipeSuggestions = memo(
   ({ data, isLoading }: RecipeSuggestionsProps) => {
     const recipes = data?.data
-      ? [...data.data].sort(() => Math.random() - 0.5).slice(0, 4)
+      ? [...data.data].sort(() => Math.random() - 0.5).slice(0, 3)
       : [];
 
     return (
-      <Col className="gap-y-3 rounded-xl border border-green-200/60 bg-green-50 p-3">
+      <Col className="gap-y-3 rounded-2xl border border-green-100 bg-white p-4">
         <Row className="items-center gap-x-2">
-          <ChefHatIcon size={15} className="text-green-500" />
           <Text
             as="p"
-            type={Text.Type.BodyFive}
+            type={Text.Type.BodyFour}
             weight={Text.Weight.Bold}
             className="font-lora text-green-500 italic"
           >
@@ -37,9 +32,10 @@ const RecipeSuggestions = memo(
           </Text>
           <Link
             href="/recipes"
-            className="ml-auto text-green-500/60 transition-colors hover:text-green-500"
+            aria-label="Ver todas as receitas"
+            className="relative ml-auto text-green-500/60 transition-colors after:absolute after:top-1/2 after:left-1/2 after:size-10 after:-translate-1/2 hover:text-green-500"
           >
-            <ArrowBendUpRightIcon size={13} />
+            <ArrowBendUpRightIcon size={14} aria-hidden />
           </Link>
         </Row>
 
@@ -48,7 +44,7 @@ const RecipeSuggestions = memo(
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-10 animate-pulse rounded-lg bg-green-100"
+                className="h-14 animate-pulse rounded-lg bg-green-100"
               />
             ))}
           </Col>
@@ -68,9 +64,9 @@ const RecipeSuggestions = memo(
                 href={`/recipes/${recipe.slug}`}
                 className="group block"
               >
-                <Row className="items-center gap-x-2.5 rounded-lg p-1.5 transition-colors hover:bg-green-100/60">
+                <Row className="-mx-1.5 items-center gap-x-3 rounded-xl p-1.5 transition-colors hover:bg-green-100/60">
                   {recipe.images?.[0] && (
-                    <div className="relative size-9 shrink-0 overflow-hidden rounded-md">
+                    <div className="relative size-11 shrink-0 overflow-hidden rounded-lg">
                       <Image
                         src={recipe.images[0]}
                         alt={recipe.title}
@@ -83,22 +79,19 @@ const RecipeSuggestions = memo(
                     <Text
                       as="p"
                       type={Text.Type.BodyFive}
-                      weight={Text.Weight.Medium}
+                      weight={Text.Weight.Bold}
                       className="font-lora line-clamp-1 text-green-500"
                     >
                       {recipe.title}
                     </Text>
                     {recipe.cookTime && (
-                      <Row className="items-center gap-x-1">
-                        <ClockIcon size={10} className="text-green-500/60" />
-                        <Text
-                          as="span"
-                          type={Text.Type.BodyFive}
-                          className="font-maitree text-green-500/60"
-                        >
-                          {recipe.cookTime}
-                        </Text>
-                      </Row>
+                      <Text
+                        as="span"
+                        type={Text.Type.BodyFive}
+                        className="font-maitree text-green-500/60"
+                      >
+                        {recipe.cookTime}
+                      </Text>
                     )}
                   </Col>
                 </Row>

@@ -1,11 +1,13 @@
 import { BrotoCustomIcon } from "@icons";
 import { useGetUser } from "@/features/auth/api/queries/getAuthApiClient";
 import MarkdownRenderer from "@/features/chat/components/chat/ChatHandler/MarkdownRenderer";
+import { useQuickLogin } from "@/features/community/components/Menu/useQuickLogin";
 import { QuickLoginModal } from "@/features/directory/components/QuickLoginModal";
 import {
   useGenerateResponse,
   useGetUsageStats,
 } from "@/shared/api/ai/queries/getAiApiClient";
+import { getAccessToken } from "@/shared/api/axios/axiosInstance";
 import Col from "@/shared/ui/Layout/Helpers/Col";
 import Row from "@/shared/ui/Layout/Helpers/Row";
 import Text from "@/shared/ui/Text";
@@ -18,7 +20,8 @@ import {
 } from "@phosphor-icons/react";
 import clsx from "clsx";
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState, type MouseEvent } from "react";
 
 interface Message {
   role: "user" | "assistant";
@@ -26,6 +29,7 @@ interface Message {
 }
 
 export default function ChatWidget() {
+  const router = useRouter();
   const { data: user } = useGetUser();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -34,6 +38,7 @@ export default function ChatWidget() {
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const { mutateAsync: generateResponse, isPending } = useGenerateResponse();
   const { data: usageStats } = useGetUsageStats();
+  const { requireLogin, loginDialog } = useQuickLogin();
 
   const isAuthenticated = !!user?.id;
   const isAtLimit = usageStats?.remaining === 0;
@@ -51,7 +56,8 @@ export default function ChatWidget() {
 
       if (response?.chatId) setChatId(response.chatId);
 
-      if (response?.recipes?.length > 0) setHasRecipes(true);
+      if (response?.recipes?.length > 0 || response?.siteRecipes?.length)
+        setHasRecipes(true);
 
       setMessages((prev) => [
         ...prev,
@@ -75,22 +81,33 @@ export default function ChatWidget() {
     }
   };
 
+  const handleOpenChatClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    const opensElsewhere =
+      event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+    if (opensElsewhere || getAccessToken()) return;
+
+    event.preventDefault();
+    requireLogin("Entre para conversar com o Broto", () =>
+      router.push("/chat"),
+    );
+  };
+
   return (
-    <Col className="gap-y-3 rounded-xl border border-green-200/60 bg-green-50 p-3">
+    <Col className="gap-y-3 rounded-2xl border border-green-100 bg-white p-4">
       <Row className="items-center gap-x-2">
-        <BrotoCustomIcon size={16} className="text-green-500" />
+        <BrotoCustomIcon size={18} className="text-green-500" />
         <Text
           as="p"
-          type={Text.Type.BodyFive}
+          type={Text.Type.BodyFour}
           weight={Text.Weight.Bold}
           className="font-lora text-green-500 italic"
         >
-          Chat VegCom
+          Broto
         </Text>
         {messages.length > 0 && (
           <Link
             href={chatId ? `/chat/${chatId}` : "/chat"}
-            className="font-maitree ml-auto text-xs text-green-500/60 transition-colors hover:text-green-500"
+            className="font-maitree relative ml-auto text-sm text-green-200 transition-colors after:absolute after:-inset-x-2 after:-inset-y-2.5 hover:text-green-500"
           >
             Ver completo →
           </Link>
@@ -98,9 +115,12 @@ export default function ChatWidget() {
         {messages.length === 0 && (
           <Link
             href="/chat"
-            className="ml-auto text-green-500/40 transition-colors hover:text-green-500"
+            // Capture runs before the top loading bar's own click listener.
+            onClickCapture={handleOpenChatClick}
+            aria-label="Abrir conversa com o Broto"
+            className="relative ml-auto text-green-200 transition-colors after:absolute after:top-1/2 after:left-1/2 after:size-10 after:-translate-1/2 hover:text-green-500"
           >
-            <ArrowBendUpRightIcon size={13} />
+            <ArrowBendUpRightIcon size={16} aria-hidden />
           </Link>
         )}
       </Row>
@@ -109,8 +129,8 @@ export default function ChatWidget() {
         <>
           <Text
             as="p"
-            type={Text.Type.BodyFive}
-            className="font-maitree text-green-500/60"
+            type={Text.Type.BodyFour}
+            className="font-maitree text-pretty text-green-600"
           >
             Tire dúvidas sobre receitas, ingredientes e a vida vegana e
             vegetariana.
@@ -118,13 +138,13 @@ export default function ChatWidget() {
           <button
             type="button"
             onClick={() => setIsLoginOpen(true)}
-            className="flex items-center gap-x-1.5 rounded-lg border border-green-200/60 bg-green-100/40 px-3 py-2 transition-colors hover:bg-green-100"
+            className="flex min-h-10 items-center gap-x-2 rounded-xl bg-green-100/70 px-3 py-2 transition-colors hover:bg-green-100"
           >
-            <LockSimpleIcon size={12} className="text-green-500/50" />
+            <LockSimpleIcon size={16} className="shrink-0 text-green-500" />
             <Text
               as="span"
-              type={Text.Type.BodyFive}
-              className="font-maitree text-green-500/60"
+              type={Text.Type.BodyFour}
+              className="font-maitree text-green-500"
             >
               Faça login para usar o chat
             </Text>
@@ -135,22 +155,22 @@ export default function ChatWidget() {
           {messages.length === 0 ? (
             <Text
               as="p"
-              type={Text.Type.BodyFive}
-              className="font-maitree text-green-500/70"
+              type={Text.Type.BodyFour}
+              className="font-maitree text-pretty text-green-600"
             >
               Tire dúvidas sobre receitas, ingredientes e a vida vegana e
               vegetariana.
             </Text>
           ) : (
-            <div className="hidden-scrollbar flex max-h-[260px] flex-col gap-y-2 overflow-y-auto overscroll-contain">
+            <div className="hidden-scrollbar flex max-h-[300px] flex-col gap-y-2.5 overflow-y-auto overscroll-contain">
               {messages.map((msg, idx) => (
                 <div
                   key={idx}
                   className={clsx(
-                    "font-maitree rounded-xl px-3 py-2 text-xs leading-relaxed",
+                    "font-maitree rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed",
                     msg.role === "user"
-                      ? "ml-4 self-end bg-green-500 text-green-50"
-                      : "mr-4 bg-green-100/70 text-green-600",
+                      ? "ml-6 self-end rounded-br-md bg-green-500 text-green-50"
+                      : "mr-2 self-start rounded-bl-md bg-green-100/70 text-green-500",
                   )}
                 >
                   <MarkdownRenderer content={msg.content} variant="compact" />
@@ -158,15 +178,15 @@ export default function ChatWidget() {
               ))}
 
               {isPending && (
-                <div className="mr-4 flex items-center gap-x-1.5 rounded-xl bg-green-100/70 px-3 py-2">
+                <div className="mr-2 flex items-center gap-x-2 self-start rounded-2xl rounded-bl-md bg-green-100/70 px-3.5 py-2.5">
                   <CircleNotchIcon
-                    size={12}
+                    size={14}
                     className="animate-spin text-green-500"
                   />
                   <Text
                     as="span"
-                    type={Text.Type.BodyFive}
-                    className="font-maitree text-green-500/60"
+                    type={Text.Type.BodyFour}
+                    className="font-maitree text-green-600"
                   >
                     Pensando...
                   </Text>
@@ -178,33 +198,21 @@ export default function ChatWidget() {
           {hasRecipes && chatId > 0 && (
             <Link
               href={`/chat/${chatId}`}
-              className="flex items-center gap-x-2 rounded-lg border border-green-300/60 bg-green-100/60 px-3 py-2 transition-colors hover:bg-green-100"
+              className="flex min-h-10 items-center gap-x-2 rounded-xl border border-green-100 px-3 py-2 transition-colors hover:bg-green-100/70"
             >
-              <ChefHatIcon size={13} className="shrink-0 text-green-500" />
+              <ChefHatIcon size={16} className="shrink-0 text-green-500" />
               <Text
                 as="span"
-                type={Text.Type.BodyFive}
-                className="font-maitree text-green-600"
+                type={Text.Type.BodyFour}
+                className="font-maitree text-green-500"
               >
-                Ver receitas geradas →
+                Ver receitas →
               </Text>
             </Link>
           )}
 
-          {usageStats && (
-            <Text
-              as="p"
-              type={Text.Type.BodyFive}
-              className="font-maitree text-green-500/60"
-            >
-              {isAtLimit
-                ? "Limite de mensagens atingido."
-                : `${usageStats.remaining} mensagens restantes`}
-            </Text>
-          )}
-
-          <Row className="w-full items-center gap-x-1.5">
-            <div className="flex w-full items-center rounded-lg border border-green-200 bg-white/40 px-2.5 py-1.5 focus-within:border-green-200">
+          <Row className="w-full items-center gap-x-2">
+            <div className="flex h-10 w-full min-w-0 items-center rounded-full border border-green-200/40 bg-green-50 px-4 transition-colors focus-within:border-green-200">
               <input
                 name="chat"
                 value={input}
@@ -212,21 +220,35 @@ export default function ChatWidget() {
                 onKeyDown={handleKeyDown}
                 placeholder={isAtLimit ? "Limite atingido" : "Pergunte algo..."}
                 disabled={isPending || isAtLimit}
-                className="font-maitree w-full min-w-0 bg-transparent text-xs text-green-500 placeholder:text-green-500/80 focus:outline-none focus-visible:ring-1 focus-visible:ring-green-500 disabled:opacity-50"
+                className="font-maitree w-full min-w-0 bg-transparent text-sm text-green-500 placeholder:text-green-600 focus:outline-none disabled:opacity-50"
               />
             </div>
             <button
+              type="button"
+              aria-label="Enviar pergunta"
               onClick={handleSend}
               disabled={!input.trim() || isPending || isAtLimit}
-              className="w-fit text-green-500/50 transition-colors hover:text-green-500 disabled:opacity-50"
+              className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-green-500 text-green-50 transition-[scale,background-color] hover:bg-green-200 active:scale-[0.96] disabled:pointer-events-none disabled:bg-green-100 disabled:text-green-500/50"
             >
               {isPending ? (
-                <CircleNotchIcon size={14} className="animate-spin" />
+                <CircleNotchIcon size={16} className="animate-spin" />
               ) : (
-                <PaperPlaneRightIcon size={14} />
+                <PaperPlaneRightIcon size={16} aria-hidden />
               )}
             </button>
           </Row>
+
+          {usageStats && (
+            <Text
+              as="p"
+              type={Text.Type.BodyFive}
+              className="font-maitree text-green-600 tabular-nums"
+            >
+              {isAtLimit
+                ? "Limite de mensagens atingido."
+                : `${usageStats.remaining} mensagens restantes`}
+            </Text>
+          )}
         </>
       )}
       <QuickLoginModal
@@ -236,6 +258,7 @@ export default function ChatWidget() {
         onClose={() => setIsLoginOpen(false)}
         onAuthenticated={() => setIsLoginOpen(false)}
       />
+      {loginDialog}
     </Col>
   );
 }

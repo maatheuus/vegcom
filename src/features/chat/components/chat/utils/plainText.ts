@@ -1,4 +1,9 @@
+import type { Metadata } from "@/features/chat/api/types";
 import type { GeneratedRecipe } from "../embeds/RecipeEmbed";
+import { formatSiteEventDate } from "./siteEventDate";
+
+/** What Broto found on VegCom for this answer. */
+type SiteResults = Pick<Metadata, "siteRecipes" | "sitePlaces" | "siteEvents">;
 
 const capitalize = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1);
@@ -94,25 +99,66 @@ export function recipeToPlainText(recipe: GeneratedRecipe) {
   return sections.filter(Boolean).join("\n\n");
 }
 
-/** Full answer: the text plus every recipe that came with it. */
-export function messageToPlainText(
-  content: string,
-  recipes: GeneratedRecipe[] = [],
-) {
-  return [markdownToPlainText(content), ...recipes.map(recipeToPlainText)]
+/** "Receitas na VegCom:" with the page of each one, then places and events. */
+function siteResultsToPlainText({
+  siteRecipes = [],
+  sitePlaces = [],
+  siteEvents = [],
+}: SiteResults) {
+  const { origin } = window.location;
+  const list = (title: string, lines: string[]) =>
+    lines.length > 0 ? [title, ...lines].join("\n") : "";
+
+  return [
+    list(
+      "Receitas na VegCom:",
+      siteRecipes.map(
+        ({ title, slug }) => `- ${title}: ${origin}/recipes/${slug}`,
+      ),
+    ),
+    list(
+      "Locais na VegCom:",
+      sitePlaces.map(
+        ({ name, id }) => `- ${name}: ${origin}/explore/places/${id}`,
+      ),
+    ),
+    list(
+      "Eventos na VegCom:",
+      siteEvents.map(
+        (event) =>
+          `- ${event.title} (${formatSiteEventDate(event)}): ${origin}/explore/events/${event.id}`,
+      ),
+    ),
+  ]
     .filter(Boolean)
     .join("\n\n");
 }
 
-// No URL in the text: share sheets take the URL separately and would repeat it.
+/** Full answer: the text plus every recipe that came with it. */
+export function messageToPlainText(
+  content: string,
+  recipes: GeneratedRecipe[] = [],
+  siteResults: SiteResults = {},
+) {
+  return [
+    markdownToPlainText(content),
+    siteResultsToPlainText(siteResults),
+    ...recipes.map(recipeToPlainText),
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
+// No site URL in the text: share sheets take the URL separately and would repeat it.
 export function buildChatShareMessage(
   content: string,
   recipes: GeneratedRecipe[] = [],
+  siteResults: SiteResults = {},
 ) {
   const body =
     recipes.length > 0
       ? recipes.map(recipeToPlainText).join("\n\n")
-      : markdownToPlainText(content);
+      : messageToPlainText(content, [], siteResults);
 
   return `${body}\n\nFeito com o Broto, o assistente vegano da VegCom.`;
 }

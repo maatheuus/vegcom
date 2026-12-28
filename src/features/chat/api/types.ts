@@ -1,7 +1,43 @@
 import type { Recipe } from "@/entities/recipe";
+import type { PlaceCategory, PlaceDiet } from "@/features/directory/types";
+import type { Difficulty } from "@/features/recipes/api/types";
+
+/** A published VegCom recipe that Broto found for the person. */
+export interface SiteRecipe {
+  slug: string;
+  title: string;
+  description: string;
+  image: string | null;
+  cookTime: string;
+  difficulty: Difficulty;
+}
+
+/** A place from Explorar that Broto found for the person. */
+export interface SitePlace {
+  id: number;
+  name: string;
+  category: PlaceCategory;
+  diet: PlaceDiet;
+  address: string;
+}
+
+/** An event from Explorar that Broto found for the person. */
+export interface SiteEvent {
+  id: number;
+  title: string;
+  /** Next occurrence, at midnight UTC. */
+  date: string;
+  monthly: boolean;
+  location: string;
+}
 
 export interface Metadata {
   recipes: Recipe[];
+  /** Absent when no VegCom recipe was suggested, and on older replies. */
+  siteRecipes?: SiteRecipe[];
+  /** Absent when no place or event was suggested, and on older replies. */
+  sitePlaces?: SitePlace[];
+  siteEvents?: SiteEvent[];
   error: null | string;
   chatId: number;
   messageContent: string;

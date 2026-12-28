@@ -68,7 +68,6 @@ export default function TabsLayout() {
           selectedTab={activeTab}
           setSelectedTab={handleTabChange}
           className="w-fit border-none px-1 py-1 [&_div]:gap-x-1"
-          hasLink={false}
           isChatLayout
           isTransitioning={isTransitioning}
         />

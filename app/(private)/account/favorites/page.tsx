@@ -1,16 +1,18 @@
 "use client";
 
-import RecipeActions from "@/features/account/components/(recipes)/RecipeActions";
 import AccountLayout from "@/features/account/components/AccountLayout";
+import FavoritesTabs from "@/features/account/components/FavoritesTabs";
 import Header from "@/features/account/components/Header";
+import Loading from "@/shared/components/ui/Loadings/Loading";
 import { PlusCircleIcon } from "@phosphor-icons/react";
+import { Suspense } from "react";
 
 export default function Page() {
   return (
     <AccountLayout>
       <Header
-        title="Receitas Favoritas"
-        subTitle="Suas receitas salvas e favoritas"
+        title="Favoritos"
+        subTitle="Receitas, lugares, eventos e posts que você salvou"
         hideMobileActions
         actions={[
           {
@@ -21,7 +23,9 @@ export default function Page() {
         ]}
       />
 
-      <RecipeActions isFavorites />
+      <Suspense fallback={<Loading size={24} color="green-500" />}>
+        <FavoritesTabs />
+      </Suspense>
     </AccountLayout>
   );
 }

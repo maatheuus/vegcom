@@ -33,7 +33,12 @@ const loginErrorMessages: Partial<Record<keyof typeof AUTH_ERRORS, string>> = {
   [AUTH_ERRORS.AUTH_INVALID_CREDENTIALS]: "E-mail ou senha incorretos.",
 };
 
-export default function LoginForm() {
+interface LoginFormProps {
+  /** Runs after login in place of the redirect. */
+  onSuccess?: () => void;
+}
+
+export default function LoginForm({ onSuccess }: LoginFormProps) {
   const [showingPassword, setShowingPassword] = useState<boolean>(false);
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
@@ -56,6 +61,10 @@ export default function LoginForm() {
       try {
         await signinMutation.mutateAsync(credentials);
         router.refresh();
+        if (onSuccess) {
+          onSuccess();
+          return;
+        }
         toast({
           title: "Sucesso!",
           description: "Você será redirecionado.",

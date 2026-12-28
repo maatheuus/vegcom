@@ -66,7 +66,6 @@ Custom React hooks used by multiple features.
 |------|---------|
 | `use-toast.ts` | Toast notification system — success, error, and info messages |
 | `useCitiesSearch.ts` | Autocomplete search for Brazilian cities (account settings) |
-| `useCommunitySidebar.ts` | Community sidebar open/close state |
 | `useDebounce.ts` | Delays updating a value until input stops (search bars) |
 | `useLinkPreviews.ts` | Generates Open Graph link preview metadata |
 | `usePagination.ts` | Page number state and derived values for paginated lists |
